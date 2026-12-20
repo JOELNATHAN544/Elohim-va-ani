@@ -8,7 +8,7 @@
 
 ## Status
 
-Early scaffolding (pre-MVP). The Dart source, docs and the Bible database are in place. The Android/iOS platform folders have **not** been generated yet, see [Getting started](#getting-started).
+Early scaffolding (pre-MVP). The Dart source, docs, Bible database and the Android and iOS platform projects are in place. The reader and daily verse screens exist as a first skeleton; the rest of MVP 1 is in progress (see the [roadmap](docs/ROADMAP.md)).
 
 ## Features
 
@@ -38,12 +38,16 @@ Requires the [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable
 ```bash
 git clone https://github.com/JOELNATHAN544/Elohim-va-ani.git
 cd Elohim-va-ani
-flutter create . --org com.elohimvaani --project-name elohim_vaani   # once: generates android/ and ios/
-flutter pub get                                                       # assets/db/bible.db is already included
-flutter run
+flutter pub get      # assets/db/bible.db is already included
+flutter run          # pick an Android emulator/device or an iOS simulator
 ```
 
-`flutter create .` keeps the existing `lib/` and `pubspec.yaml` and only adds the missing platform files. If it overwrites `lib/main.dart` with the default counter app, restore it with `git checkout lib/main.dart`.
+The `android/` and `ios/` projects are already committed (bundle id `com.elohimvaani.elohim_vaani`), so no `flutter create` step is needed. Checks:
+
+```bash
+flutter analyze
+flutter test
+```
 
 ## Project layout
 
@@ -58,6 +62,8 @@ lib/
     reader/               read book / chapter / verses
     daily_verse/          verse of the day
 assets/db/bible.db        bundled Bible texts (OEB, KJV)
+android/  ios/            Flutter platform projects
+test/                     unit and widget tests
 tools/build_bible_db.py   builds or extends the Bible database from CSV
 docs/                     architecture and roadmap
 ```

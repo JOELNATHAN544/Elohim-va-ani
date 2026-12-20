@@ -1,7 +1,7 @@
 # Roadmap
 
 ## MVP 1: Read and meditate (Android + iOS)
-- [ ] Bible database build script and bundled English text (WEB)
+- [x] Bible database build script and bundled English texts (OEB default, KJV)
 - [ ] Reader: choose book and chapter, scroll verses
 - [ ] Daily verse screen
 - [ ] Remember last reading position

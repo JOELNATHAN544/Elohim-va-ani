@@ -4,15 +4,18 @@
 Usage:
     python3 tools/build_bible_db.py data/web.csv assets/db/bible.db [TRANSLATION]
 
-CSV columns (with header row): book,chapter,verse,text
-  book    integer 1..66 in canonical order (1 = Genesis, 66 = Revelation)
+CSV columns (header row, case-insensitive): book,chapter,verse,text
+  book    integer 1..66 in canonical order (1 = Genesis, 66 = Revelation),
+          OR a book name. With names, books are numbered by order of first
+          appearance, so the file must list all 66 books in canonical order
+          (the scrollmapper/bible_databases CSVs do).
   chapter integer
   verse   integer
   text    verse text
 
-TRANSLATION defaults to WEB. Run the script again with another CSV and code
+TRANSLATION defaults to OEB. Run the script again with another CSV and code
 (for example KJV) to add more translations to the same database file.
-Only use public-domain texts (WEB, KJV, Louis Segond 1910, ...).
+Only use public-domain texts (OEB, KJV, Louis Segond 1910, ...).
 """
 import csv
 import sqlite3
@@ -23,7 +26,7 @@ def main() -> None:
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     csv_path, db_path = sys.argv[1], sys.argv[2]
-    translation = sys.argv[3] if len(sys.argv) > 3 else "WEB"
+    translation = sys.argv[3] if len(sys.argv) > 3 else "OEB"
 
     con = sqlite3.connect(db_path)
     con.execute(
@@ -36,11 +39,20 @@ def main() -> None:
              PRIMARY KEY (translation, book, chapter, verse)
            )"""
     )
+    rows = []
+    book_ids: dict[str, int] = {}
     with open(csv_path, newline="", encoding="utf-8") as f:
-        rows = [
-            (translation, int(r["book"]), int(r["chapter"]), int(r["verse"]), r["text"].strip())
-            for r in csv.DictReader(f)
-        ]
+        reader = csv.DictReader(f)
+        reader.fieldnames = [n.strip().lower() for n in reader.fieldnames or []]
+        for r in reader:
+            raw = r["book"].strip()
+            if raw.isdigit():
+                book = int(raw)
+            else:
+                book = book_ids.setdefault(raw, len(book_ids) + 1)
+            rows.append((translation, book, int(r["chapter"]), int(r["verse"]), r["text"].strip()))
+    if max(r[1] for r in rows) != 66:
+        sys.exit("Expected 66 books, check the CSV book column.")
     con.executemany("INSERT OR REPLACE INTO verses VALUES (?,?,?,?,?)", rows)
     con.commit()
     con.execute("VACUUM")

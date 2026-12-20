@@ -21,7 +21,7 @@
 
 ```sql
 CREATE TABLE verses (
-  translation TEXT NOT NULL,   -- 'WEB', 'KJV', later 'WLC', 'LSG'
+  translation TEXT NOT NULL,   -- 'OEB', 'KJV', later 'WLC', 'LSG'
   book        INTEGER NOT NULL, -- 1..66, canonical order
   chapter     INTEGER NOT NULL,
   verse       INTEGER NOT NULL,

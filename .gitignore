@@ -22,8 +22,7 @@ ios/Flutter/Generated.xcconfig
 *.jks
 key.properties
 
-# Source data and generated DB (build with tools/build_bible_db.py)
+# Raw source data (the built assets/db/bible.db IS committed)
 /data/
-assets/db/*.db
 
 .DS_Store

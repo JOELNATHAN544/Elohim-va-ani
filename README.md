@@ -42,7 +42,7 @@ flutter pub get      # assets/db/bible.db is already included
 flutter run          # pick an Android emulator/device or an iOS simulator
 ```
 
-The `android/` and `ios/` projects are already committed (bundle id `com.elohimvaani.elohim_vaani`), so no `flutter create` step is needed. Checks:
+The `android/` and `ios/` projects are already committed (Android id `com.elohimvaani.elohim_vaani`, iOS bundle id `com.elohimvaani.elohimVaani`), so no `flutter create` step is needed. Checks:
 
 ```bash
 flutter analyze

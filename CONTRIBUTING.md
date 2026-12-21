@@ -20,12 +20,15 @@ The Android and iOS projects are already in the repository. iOS builds need a Ma
 CI runs these three commands and fails the pull request if any of them fails, so run them first:
 
 ```bash
-dart format --set-exit-if-changed lib test
+dart format --set-exit-if-changed lib test integration_test
 flutter analyze
-flutter test
+flutter test --coverage
+python3 tools/check_coverage.py coverage/lcov.info --core-min 80 --total-min 80
 ```
 
-Format with `dart format lib test` (it rewrites the files for you). Do not format files you did not change, so reviews stay small.
+Format with `dart format lib test integration_test` (it rewrites the files for you). Do not format files you did not change, so reviews stay small.
+
+The Android emulator integration test (`integration_test/`) runs on `main` and on pull requests labelled `run-integration`. Run it locally with `flutter test integration_test -d <device id>`.
 
 ## Finding work
 
@@ -46,7 +49,8 @@ Pick an issue from the [project board](https://github.com/JOELNATHAN544/Elohim-v
 - Each feature lives in `lib/features/<name>` and owns its screens, state and logic. Shared code goes in `lib/core`.
 - Use Riverpod for state and `go_router` for navigation, as the rest of the app does.
 - Import `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.
-- Keep screens usable with large text and a screen reader: add labels to icon buttons and do not rely on color alone.
+- Keep screens usable with large text and a screen reader: follow the rules in [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
+- UI text goes in `lib/l10n/app_en.arb` (run `flutter gen-l10n`), never directly in widgets.
 - **Privacy:** never log note text, tokens or e-mail addresses. Use `AppLog`, which is silent in release builds. See [docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md).
 
 ## Bible data

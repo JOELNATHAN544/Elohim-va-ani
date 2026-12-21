@@ -10,6 +10,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   flutter_riverpod: ^2.5.1
   sqflite: ^2.3.3
   path: ^1.9.0
@@ -25,12 +28,15 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.8
   sqflite_common_ffi: ^2.4.8
 
 flutter:
+  generate: true
   uses-material-design: true
   assets:
     - assets/db/

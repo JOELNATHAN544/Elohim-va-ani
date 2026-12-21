@@ -13,6 +13,7 @@ import '../../core/providers.dart';
 import '../../core/settings/reading_position.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/context_l10n.dart';
 import '../../core/widgets/async_value_view.dart';
 import 'chapter_picker.dart';
 
@@ -158,7 +159,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     if (!mounted) return;
     setState(() => _selected = null);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Copied'), duration: Duration(seconds: 2)),
+      SnackBar(
+        content: Text(context.l10n.copied),
+        duration: const Duration(seconds: 2),
+      ),
     );
   }
 
@@ -195,7 +199,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         ),
         actions: [
           PopupMenuButton<String>(
-            tooltip: 'Translation',
+            tooltip: context.l10n.translationTooltip,
             initialValue: settings.translation,
             onSelected: ref.read(settingsProvider.notifier).setTranslation,
             itemBuilder: (_) => [
@@ -220,7 +224,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             Expanded(
               child: AsyncValueView<List<Verse>>(
                 value: verses,
-                errorMessage: 'Could not load this chapter.',
+                errorMessage: context.l10n.errorChapter,
                 onRetry: () {
                   ref.invalidate(bibleRepositoryProvider);
                   ref.invalidate(chapterProvider(loc));
@@ -250,13 +254,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
   Widget _chapterBody(List<Verse> verses, double scale) {
     if (verses.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: AppSpacing.screen,
-          child: Text(
-            'No text found for this chapter in the selected translation.',
-            textAlign: TextAlign.center,
-          ),
+          child: Text(context.l10n.noChapterText, textAlign: TextAlign.center),
         ),
       );
     }
@@ -283,7 +284,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
               start: AppSpacing.sm,
             ),
             child: Text(
-              '$missing  (not in this translation)',
+              context.l10n.verseMissing(missing),
               style: verseStyle.copyWith(
                 fontStyle: FontStyle.italic,
                 color: scheme.onSurfaceVariant,
@@ -300,6 +301,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         Semantics(
           button: true,
           selected: isSelected,
+          // Read the verse as one phrase: "Verse 16: For God so loved...".
+          label: context.l10n.verseSemantics(v.verse, v.text),
+          excludeSemantics: true,
           child: InkWell(
             borderRadius: BorderRadius.circular(8),
             onTap: () =>
@@ -361,19 +365,30 @@ class _ChapterNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      // Each button gets half the width, so large text shrinks the label
+      // area instead of overflowing the row.
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          TextButton.icon(
-            onPressed: onPrevious,
-            icon: const Icon(Icons.chevron_left),
-            label: const Text('Previous'),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: onPrevious,
+                icon: const Icon(Icons.chevron_left),
+                label: Text(context.l10n.previous),
+              ),
+            ),
           ),
-          TextButton.icon(
-            onPressed: onNext,
-            iconAlignment: IconAlignment.end,
-            icon: const Icon(Icons.chevron_right),
-            label: const Text('Next'),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton.icon(
+                onPressed: onNext,
+                iconAlignment: IconAlignment.end,
+                icon: const Icon(Icons.chevron_right),
+                label: Text(context.l10n.next),
+              ),
+            ),
           ),
         ],
       ),
@@ -398,13 +413,13 @@ class _VerseActionBar extends StatelessWidget {
             TextButton.icon(
               onPressed: onCopy,
               icon: const Icon(Icons.copy),
-              label: const Text('Copy'),
+              label: Text(context.l10n.copy),
             ),
             const Spacer(),
             IconButton(
               onPressed: onClose,
               icon: const Icon(Icons.close),
-              tooltip: 'Clear selection',
+              tooltip: context.l10n.clearSelection,
             ),
           ],
         ),

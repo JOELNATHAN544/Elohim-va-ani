@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -8,6 +9,16 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/logging/app_log.dart';
+import '../../l10n/app_localizations.dart';
+
+/// Strings for notifications, which are built without a [BuildContext].
+/// Uses the device language, or English if the app does not support it.
+AppLocalizations reminderStrings() {
+  final locale = PlatformDispatcher.instance.locale;
+  return AppLocalizations.delegate.isSupported(locale)
+      ? lookupAppLocalizations(locale)
+      : lookupAppLocalizations(const Locale('en'));
+}
 
 /// A notification ready to be scheduled.
 class ScheduledReminder {
@@ -157,8 +168,8 @@ class LocalNotificationService implements NotificationService {
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             _channelId,
-            'Verse of the day',
-            channelDescription: 'A daily Bible verse at the time you choose.',
+            reminderStrings().verseOfTheDay,
+            channelDescription: reminderStrings().reminderSubtitle,
             styleInformation: BigTextStyleInformation(r.body),
           ),
           iOS: const DarwinNotificationDetails(),

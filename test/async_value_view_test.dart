@@ -3,6 +3,7 @@ import 'package:elohim_vaani/core/providers.dart';
 import 'package:elohim_vaani/core/settings/settings.dart';
 import 'package:elohim_vaani/core/theme/app_theme.dart';
 import 'package:elohim_vaani/features/reader/reader_screen.dart';
+import 'package:elohim_vaani/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,11 @@ Future<Widget> host(BibleRepository repo) async {
     ],
     child: MaterialApp(
       theme: AppTheme.light,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
       home: const ReaderScreen(book: 1, chapter: 1),
     ),
   );

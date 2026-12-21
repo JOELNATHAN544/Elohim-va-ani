@@ -31,6 +31,7 @@ Future<int> syncReminders({
     await service.cancelAll();
     return 0;
   }
+  final l10n = reminderStrings();
   final reminders = <ScheduledReminder>[];
   for (final planned in planReminders(
     now: now,
@@ -47,7 +48,7 @@ Future<int> syncReminders({
       ScheduledReminder(
         id: planned.id,
         when: planned.when,
-        title: 'Verse of the day',
+        title: l10n.verseOfTheDay,
         body: passage.shareText,
         payload: AppRoutes.verse(
           planned.reference.book,

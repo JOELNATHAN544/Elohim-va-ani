@@ -26,3 +26,6 @@ key.properties
 /data/
 
 .DS_Store
+
+# Test coverage output
+/coverage/

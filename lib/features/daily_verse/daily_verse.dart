@@ -13,6 +13,7 @@ import '../../core/services/share_service.dart';
 import '../../core/settings/reading_position.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/context_l10n.dart';
 import '../../core/widgets/async_value_view.dart';
 import 'verse_list.dart';
 
@@ -83,20 +84,20 @@ class DailyVerseScreen extends ConsumerWidget {
     final styles = AppTextStyles.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Verse of the day')),
+      appBar: AppBar(title: Text(context.l10n.verseOfTheDay)),
       body: AsyncValueView<DailyPassage?>(
         value: passage,
-        errorMessage: 'Could not load the verse.',
+        errorMessage: context.l10n.errorVerse,
         onRetry: () {
           ref.invalidate(bibleRepositoryProvider);
           ref.invalidate(dailyPassageProvider);
         },
         data: (p) => p == null
-            ? const Center(
+            ? Center(
                 child: Padding(
                   padding: AppSpacing.screen,
                   child: Text(
-                    'Today\'s verse is not available in this translation.',
+                    context.l10n.verseUnavailable,
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -128,12 +129,12 @@ class DailyVerseScreen extends ConsumerWidget {
                             FilledButton.tonalIcon(
                               onPressed: () => _copy(context, p),
                               icon: const Icon(Icons.copy),
-                              label: const Text('Copy'),
+                              label: Text(context.l10n.copy),
                             ),
                             FilledButton.tonalIcon(
                               onPressed: () => _share(context, ref, p),
                               icon: const Icon(Icons.share),
-                              label: const Text('Share'),
+                              label: Text(context.l10n.share),
                             ),
                           ],
                         ),
@@ -146,7 +147,7 @@ class DailyVerseScreen extends ConsumerWidget {
                               verse: p.reference.firstVerse,
                             ),
                           ),
-                          child: const Text('Read in context'),
+                          child: Text(context.l10n.readInContext),
                         ),
                         if (last != null)
                           TextButton(
@@ -158,7 +159,10 @@ class DailyVerseScreen extends ConsumerWidget {
                               ),
                             ),
                             child: Text(
-                              'Continue reading ${bookById(last.book).name} ${last.chapter}',
+                              context.l10n.continueReading(
+                                bookById(last.book).name,
+                                last.chapter,
+                              ),
                             ),
                           ),
                       ],
@@ -174,7 +178,10 @@ class DailyVerseScreen extends ConsumerWidget {
     await Clipboard.setData(ClipboardData(text: p.shareText));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Copied'), duration: Duration(seconds: 2)),
+      SnackBar(
+        content: Text(context.l10n.copied),
+        duration: const Duration(seconds: 2),
+      ),
     );
   }
 
@@ -187,9 +194,8 @@ class DailyVerseScreen extends ConsumerWidget {
       await ref.read(shareServiceProvider).shareText(p.shareText);
     } catch (_) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open the share sheet.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.shareFailed)));
     }
   }
 }

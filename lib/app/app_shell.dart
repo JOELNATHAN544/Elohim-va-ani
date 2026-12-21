@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/context_l10n.dart';
+
 /// Bottom navigation around the app's top-level sections. Each section keeps
 /// its own navigation state while the user switches tabs.
 class AppShell extends StatelessWidget {
@@ -19,21 +21,21 @@ class AppShell extends StatelessWidget {
           // Tapping the current tab returns to its first screen.
           initialLocation: index == shell.currentIndex,
         ),
-        destinations: const [
+        destinations: [
           NavigationDestination(
             icon: Icon(Icons.menu_book_outlined),
             selectedIcon: Icon(Icons.menu_book),
-            label: 'Read',
+            label: context.l10n.navRead,
           ),
           NavigationDestination(
             icon: Icon(Icons.wb_sunny_outlined),
             selectedIcon: Icon(Icons.wb_sunny),
-            label: 'Daily',
+            label: context.l10n.navDaily,
           ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),
             selectedIcon: Icon(Icons.settings),
-            label: 'Settings',
+            label: context.l10n.navSettings,
           ),
         ],
       ),

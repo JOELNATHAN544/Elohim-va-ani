@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/data/books.dart';
 import '../../core/data/chapter_navigation.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/context_l10n.dart';
 
 /// Lets the user choose any book, then any chapter of it. Returns the chosen
 /// chapter, or null if dismissed.
@@ -85,7 +86,9 @@ class _BookList extends StatelessWidget {
                 AppSpacing.xs,
               ),
               child: Text(
-                b.id == 1 ? 'Old Testament' : 'New Testament',
+                b.id == 1
+                    ? context.l10n.oldTestament
+                    : context.l10n.newTestament,
                 style: headerStyle,
               ),
             ),
@@ -120,11 +123,11 @@ class _ChapterGrid extends StatelessWidget {
         ListTile(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            tooltip: 'All books',
+            tooltip: context.l10n.allBooks,
             onPressed: onBack,
           ),
           title: Text(book.name),
-          subtitle: Text('${book.chapters} chapters'),
+          subtitle: Text(context.l10n.chaptersCount(book.chapters)),
         ),
         Expanded(
           child: GridView.builder(
@@ -142,7 +145,11 @@ class _ChapterGrid extends StatelessWidget {
                 minimumSize: const Size(48, 48),
               ),
               onPressed: () => onPick(i + 1),
-              child: Text('${i + 1}'),
+              child: Semantics(
+                label: context.l10n.chapterNumber(i + 1),
+                excludeSemantics: true,
+                child: Text('${i + 1}'),
+              ),
             ),
           ),
         ),

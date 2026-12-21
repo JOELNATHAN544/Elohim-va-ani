@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/errors/crash_reporting.dart';
 import '../../core/providers.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
@@ -115,16 +117,46 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => _pickTime(context, ref),
           ),
           const SizedBox(height: AppSpacing.lg),
-          _Heading(context.l10n.comingSoon),
+          _Heading(context.l10n.privacySection),
           SwitchListTile(
-            value: false,
-            onChanged: null,
+            key: const Key('crash-switch'),
+            value: settings.crashReportingOptIn,
+            onChanged: (on) => _toggleCrashReports(context, ref, on),
             title: Text(context.l10n.crashReports),
             subtitle: Text(context.l10n.crashReportsSubtitle),
           ),
+          if (kDebugMode && settings.crashReportingOptIn)
+            ListTile(
+              key: const Key('test-crash'),
+              leading: const Icon(Icons.bug_report_outlined),
+              title: Text(context.l10n.sendTestCrash),
+              onTap: ref.read(crashBackendProvider).testCrash,
+            ),
         ],
       ),
     );
+  }
+
+  Future<void> _toggleCrashReports(
+    BuildContext context,
+    WidgetRef ref,
+    bool on,
+  ) async {
+    final notifier = ref.read(settingsProvider.notifier);
+    final backend = ref.read(crashBackendProvider);
+    if (!on) {
+      // Stop collecting straight away, before anything else.
+      await backend.setEnabled(false);
+      await notifier.setCrashReportingOptIn(false);
+      return;
+    }
+    if (await backend.setEnabled(true)) {
+      await notifier.setCrashReportingOptIn(true);
+    } else if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.crashReportsUnavailable)),
+      );
+    }
   }
 
   Future<void> _toggleReminder(

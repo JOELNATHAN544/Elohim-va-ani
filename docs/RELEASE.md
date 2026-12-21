@@ -26,7 +26,7 @@ This is the working checklist for getting the app to testers and the stores (iss
 - [ ] iOS distribution certificate and provisioning profile (or fastlane match)
 - [ ] Store the keystore (base64), its passwords and the App Store Connect API key as **GitHub Actions secrets**
 - [ ] A support contact for the store listings that is not a personal address
-- [ ] Firebase project for crash reporting (#24)
+- [ ] Firebase project for crash reporting (#24), see [FIREBASE.md](FIREBASE.md); store the two config files as base64 GitHub Actions secrets
 
 ## Release workflow (not built yet)
 

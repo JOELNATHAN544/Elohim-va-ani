@@ -167,11 +167,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notifications are turned off for this app. Allow them in your phone settings to get the reminder.';
 
   @override
-  String get comingSoon => 'Coming soon';
+  String get privacySection => 'Privacy';
 
   @override
   String get crashReports => 'Share crash reports';
 
   @override
-  String get crashReportsSubtitle => 'Planned: opt-in and anonymous.';
+  String get crashReportsSubtitle =>
+      'Off by default. If you turn it on, anonymous crash details (phone model, system version and what went wrong) are sent to Google Firebase. No name, notes or reading history.';
+
+  @override
+  String get crashReportsUnavailable =>
+      'Crash reports cannot be turned on in this version of the app.';
+
+  @override
+  String get sendTestCrash => 'Send a test crash (debug builds only)';
 }

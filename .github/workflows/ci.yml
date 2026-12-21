@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+    # `labeled` lets adding the build-ios label start the iOS build on an open PR.
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
 permissions:

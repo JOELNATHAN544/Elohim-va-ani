@@ -23,7 +23,7 @@
 
 - [ ] New or changed behaviour has tests
 - [ ] Docs updated (`README.md`, `docs/`) if behaviour, data or architecture changed
-- [ ] If Bible data changed: rebuilt with `tools/build_bible_db.py` and committed `bible.db` **and** `content_version.txt`
+- [ ] If Bible data changed: rebuilt with `tools/build_bible_db.py` and committed every regenerated file in `assets/db/`
 - [ ] If the `user.db` schema changed: added a migration and a migration test
 - [ ] No secrets, keys, or personal data in the diff
 - [ ] Only public-domain or properly licensed text is added

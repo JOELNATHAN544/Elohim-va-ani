@@ -16,8 +16,12 @@ CSV columns (header row, case-insensitive): book,chapter,verse,text
 TRANSLATION defaults to OEB. Run the script again with another CSV and code
 (for example KJV) to add more translations to the same database file.
 Only use public-domain texts (OEB, KJV, Louis Segond 1910, ...).
+
+Each run bumps the database's content version (PRAGMA user_version) and writes it
+to content_version.txt next to the database. Commit both files together.
 """
 import csv
+import os
 import sqlite3
 import sys
 
@@ -56,7 +60,15 @@ def main() -> None:
     con.executemany("INSERT OR REPLACE INTO verses VALUES (?,?,?,?,?)", rows)
     con.commit()
     con.execute("VACUUM")
+    # Content version: bumped on every build. The app replaces an installed
+    # database whose version is lower than the bundled one.
+    version = con.execute("PRAGMA user_version").fetchone()[0] + 1
+    con.execute(f"PRAGMA user_version = {version}")
     con.close()
+    version_file = os.path.join(os.path.dirname(os.path.abspath(db_path)), "content_version.txt")
+    with open(version_file, "w", encoding="utf-8") as f:
+        f.write(f"{version}\n")
+    print(f"Content version {version} (also written to {version_file})")
     print(f"Wrote {len(rows)} verses ({translation}) to {db_path}")
 
 

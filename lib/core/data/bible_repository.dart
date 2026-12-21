@@ -1,10 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../models/verse.dart';
+import 'bible_db_installer.dart';
 
 /// Read access to Bible text. UI code depends on this interface only, so the
 /// data source (local SQLite today, maybe a server later) can change freely.
@@ -30,19 +29,24 @@ class SqliteBibleRepository implements BibleRepository {
   final Database _db;
 
   static const _assetPath = 'assets/db/bible.db';
+  static const _versionAssetPath = 'assets/db/content_version.txt';
   static const _fileName = 'bible.db';
 
-  /// Copies the bundled database to the app's storage on first run, then opens it.
+  /// Installs the bundled database if it is missing or older than the one in
+  /// the app bundle (see [BibleDbInstaller]), then opens it read-only.
   static Future<SqliteBibleRepository> open() async {
     final dir = await getDatabasesPath();
     final target = p.join(dir, _fileName);
 
-    if (!await File(target).exists()) {
-      await Directory(dir).create(recursive: true);
+    final bundled = BibleDbInstaller.parseBundledVersion(
+      await rootBundle.loadString(_versionAssetPath),
+    );
+    final installed = await BibleDbInstaller.installedVersion(target);
+    if (BibleDbInstaller.needsInstall(installed: installed, bundled: bundled)) {
       final data = await rootBundle.load(_assetPath);
-      await File(target).writeAsBytes(
+      await BibleDbInstaller.install(
+        target,
         data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-        flush: true,
       );
     }
     return SqliteBibleRepository._(await openDatabase(target, readOnly: true));

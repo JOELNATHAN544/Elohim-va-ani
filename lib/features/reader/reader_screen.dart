@@ -36,7 +36,8 @@ class ReaderScreen extends ConsumerWidget {
     final book = bookById(pos.book);
 
     void setPosition(int b, int c) =>
-        ref.read(readingPositionProvider.notifier).state = ReadingPosition(b, c);
+        ref.read(readingPositionProvider.notifier).state =
+            ReadingPosition(b, c);
 
     return Scaffold(
       appBar: AppBar(
@@ -71,7 +72,8 @@ class ReaderScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Could not load the chapter.\n$e')),
         data: (verses) => verses.isEmpty
-            ? const Center(child: Text('No text found. Build the Bible database first.'))
+            ? const Center(
+                child: Text('No text found. Build the Bible database first.'))
             : ListView.builder(
                 padding: const EdgeInsets.all(16),
                 itemCount: verses.length,

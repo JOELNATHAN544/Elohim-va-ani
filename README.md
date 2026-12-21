@@ -1,5 +1,7 @@
 # Elohim va'ani (אֱלֹהִים וַאֲנִי)
 
+[![CI](https://github.com/JOELNATHAN544/Elohim-va-ani/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JOELNATHAN544/Elohim-va-ani/actions/workflows/ci.yml)
+
 *God and I.* A mobile app to read the Bible and receive a daily verse for meditation.
 
 - **Platforms:** Android and iOS (Flutter). Web later.

@@ -1,0 +1,28 @@
+name: Bible text or translation issue
+description: Typo, wrong verse, missing text, or a translation request
+labels: [content]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: [Typo or wrong text, Missing verse, Wrong verse numbering, Request a new translation]
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Reference
+      placeholder: Psalms 23:1
+  - type: input
+    id: translation
+    attributes:
+      label: Translation
+      placeholder: OEB, KJV, ...
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What the app shows and what it should show. For a new translation, give the source and its licence (public domain only).
+    validations:
+      required: true

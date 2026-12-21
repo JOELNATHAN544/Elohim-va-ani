@@ -28,7 +28,8 @@ Details in [docs/ROADMAP.md](docs/ROADMAP.md). Design: [architecture](docs/ARCHI
 
 ## Tech stack
 
-- **Flutter / Dart**: one codebase for Android and iOS
+- **Flutter / Dart** (Flutter 3.47 or newer): one codebase for Android and iOS
+- **go_router**: navigation and deep links
 - **Riverpod**: state management
 - **SQLite (`sqflite`)**: bundled Bible database, fully offline
 - No backend yet. Firebase (Auth + Firestore) is planned for accounts and sync in Phase 4
@@ -48,6 +49,7 @@ flutter run          # pick an Android emulator/device or an iOS simulator
 The `android/` and `ios/` projects are already committed (Android id `com.elohimvaani.elohim_vaani`, iOS bundle id `com.elohimvaani.elohimVaani`), so no `flutter create` step is needed. Checks:
 
 ```bash
+dart format --set-exit-if-changed lib test
 flutter analyze
 flutter test
 ```
@@ -56,9 +58,13 @@ flutter test
 
 ```
 lib/
-  main.dart               app entry and navigation shell
+  main.dart               app entry
+  app/                    app widget, router, bottom navigation shell
   core/
     data/                 books list, SQLite repository
+    theme/                colors, typography, spacing
+    errors/ logging/      error reporting hook, logger
+    widgets/              shared widgets (loading/error/retry)
     models/               Verse and related models
     providers.dart        shared Riverpod providers, default translation
   features/

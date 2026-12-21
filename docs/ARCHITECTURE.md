@@ -19,6 +19,8 @@ Status: **proposed, for review.** Decisions are logged in [DECISIONS.md](DECISIO
 | Concern | Choice | Notes |
 |---|---|---|
 | UI | Flutter / Dart | One codebase for Android and iOS, good RTL and Hebrew text support |
+| UI toolkit | Flutter `material_ui` (Flutter >= 3.47) | Replaces the deprecated `material.dart` import |
+| Navigation | `go_router` | Deep links and per-tab state, see `lib/app/router.dart` |
 | State | Riverpod | Simple, testable, scales to a team |
 | Local database | SQLite via `sqflite` | Two files: `bible.db` (content) and `user.db` (user data) |
 | Preferences | `shared_preferences` | Font size, theme, translation, last position, notification time |

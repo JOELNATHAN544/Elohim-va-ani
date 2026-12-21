@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup rules for Android 11 and older.
+     The Bible text ships inside the app and is never backed up. The app now
+     keeps it in the cache folder, which Android does not back up, and this
+     rule also covers the older copy in the databases folder.
+     Everything else (settings and, later, the user's notes) is backed up. -->
+<full-backup-content>
+    <exclude domain="database" path="bible.db"/>
+</full-backup-content>

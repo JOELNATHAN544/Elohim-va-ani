@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../models/verse.dart';
@@ -37,9 +38,20 @@ class SqliteBibleRepository implements BibleRepository {
 
   /// Installs the bundled database if it is missing or older than the one in
   /// the app bundle (see [BibleDbInstaller]), then opens it read-only.
+  ///
+  /// The file lives in the app's **cache** directory, which neither Android
+  /// nor iOS include in backups. That keeps the 8 MB Bible out of users' cloud
+  /// backups while their own data (preferences, and later `user.db`) is backed
+  /// up. If the system clears the cache the file is simply installed again
+  /// from the bundled copy on the next launch.
   static Future<SqliteBibleRepository> open() async {
-    final dir = await getDatabasesPath();
-    final target = p.join(dir, _fileName);
+    final cache = await getApplicationCacheDirectory();
+    final target = p.join(cache.path, _fileName);
+
+    // Earlier builds kept the file in the databases folder, which is backed up.
+    await BibleDbInstaller.deleteIfExists(
+      p.join(await getDatabasesPath(), _fileName),
+    );
 
     final bundled = BibleDbInstaller.parseBundledVersion(
       await rootBundle.loadString(_versionAssetPath),
@@ -52,8 +64,12 @@ class SqliteBibleRepository implements BibleRepository {
         data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
       );
     }
-    return SqliteBibleRepository._(await openDatabase(target, readOnly: true));
+    return openAt(target);
   }
+
+  /// Opens an existing Bible database file read-only.
+  static Future<SqliteBibleRepository> openAt(String path) async =>
+      SqliteBibleRepository._(await openDatabase(path, readOnly: true));
 
   @override
   Future<List<String>> translations() async {

@@ -20,6 +20,9 @@ class AppSettings {
     this.themeMode = ThemeMode.system,
     this.fontScale = 1.0,
     this.translation = defaultTranslation,
+    this.reminderEnabled = false,
+    this.reminderHour = 8,
+    this.reminderMinute = 0,
   });
 
   final ThemeMode themeMode;
@@ -30,14 +33,27 @@ class AppSettings {
   /// Translation code, e.g. `OEB`.
   final String translation;
 
+  /// Whether the daily verse notification is on.
+  final bool reminderEnabled;
+
+  /// Local time of day for the reminder.
+  final int reminderHour;
+  final int reminderMinute;
+
   AppSettings copyWith({
     ThemeMode? themeMode,
     double? fontScale,
     String? translation,
+    bool? reminderEnabled,
+    int? reminderHour,
+    int? reminderMinute,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     fontScale: fontScale ?? this.fontScale,
     translation: translation ?? this.translation,
+    reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+    reminderHour: reminderHour ?? this.reminderHour,
+    reminderMinute: reminderMinute ?? this.reminderMinute,
   );
 }
 
@@ -45,6 +61,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
   static const _themeKey = 'theme_mode';
   static const _fontKey = 'font_scale';
   static const _translationKey = 'translation';
+  static const _reminderEnabledKey = 'reminder_enabled';
+  static const _reminderHourKey = 'reminder_hour';
+  static const _reminderMinuteKey = 'reminder_minute';
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
@@ -57,6 +76,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
       themeMode: theme ?? ThemeMode.system,
       fontScale: (font ?? 1.0).clamp(minFontScale, maxFontScale),
       translation: prefs.getString(_translationKey) ?? defaultTranslation,
+      reminderEnabled: prefs.getBool(_reminderEnabledKey) ?? false,
+      reminderHour: (prefs.getInt(_reminderHourKey) ?? 8).clamp(0, 23),
+      reminderMinute: (prefs.getInt(_reminderMinuteKey) ?? 0).clamp(0, 59),
     );
   }
 
@@ -69,6 +91,19 @@ class SettingsNotifier extends Notifier<AppSettings> {
     final clamped = scale.clamp(minFontScale, maxFontScale);
     state = state.copyWith(fontScale: clamped);
     await _prefs.setDouble(_fontKey, clamped);
+  }
+
+  Future<void> setReminderEnabled(bool enabled) async {
+    state = state.copyWith(reminderEnabled: enabled);
+    await _prefs.setBool(_reminderEnabledKey, enabled);
+  }
+
+  Future<void> setReminderTime(int hour, int minute) async {
+    final h = hour.clamp(0, 23);
+    final m = minute.clamp(0, 59);
+    state = state.copyWith(reminderHour: h, reminderMinute: m);
+    await _prefs.setInt(_reminderHourKey, h);
+    await _prefs.setInt(_reminderMinuteKey, m);
   }
 
   Future<void> setTranslation(String code) async {

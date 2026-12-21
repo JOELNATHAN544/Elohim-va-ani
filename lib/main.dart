@@ -50,8 +50,7 @@ class _HomeShellState extends State<HomeShell> {
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.menu_book), label: 'Read'),
-          NavigationDestination(
-              icon: Icon(Icons.wb_sunny_outlined), label: 'Daily'),
+          NavigationDestination(icon: Icon(Icons.wb_sunny_outlined), label: 'Daily'),
         ],
       ),
     );

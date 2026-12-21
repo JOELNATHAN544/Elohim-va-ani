@@ -4,9 +4,18 @@ import 'package:elohim_vaani/core/models/verse.dart';
 /// In-memory repository for widget tests. Every chapter has [versesPerChapter]
 /// verses. The first [failures] calls throw, to test error and retry states.
 class FakeBibleRepository implements BibleRepository {
-  FakeBibleRepository({this.versesPerChapter = 3, this.failures = 0});
+  FakeBibleRepository({
+    this.versesPerChapter = 3,
+    this.failures = 0,
+    this.translationCodes = const ['OEB', 'KJV'],
+    this.missingVerses = const {},
+  });
 
   final int versesPerChapter;
+  final List<String> translationCodes;
+
+  /// Verse numbers left out of every chapter, to test gaps.
+  final Set<int> missingVerses;
   int failures;
   int calls = 0;
 
@@ -23,8 +32,11 @@ class FakeBibleRepository implements BibleRepository {
     book: book,
     chapter: chapter,
     verse: verse,
-    text: 'Text of $book:$chapter:$verse',
+    text: '$translation Text of $book:$chapter:$verse',
   );
+
+  @override
+  Future<List<String>> translations() async => translationCodes;
 
   @override
   Future<List<Verse>> chapter({
@@ -35,7 +47,7 @@ class FakeBibleRepository implements BibleRepository {
     _maybeFail();
     return [
       for (var v = 1; v <= versesPerChapter; v++)
-        _verse(translation, book, chapter, v),
+        if (!missingVerses.contains(v)) _verse(translation, book, chapter, v),
     ];
   }
 

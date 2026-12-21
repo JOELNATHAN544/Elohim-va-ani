@@ -1,23 +1,33 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
 import '../../core/data/books.dart';
+import '../../core/data/chapter_navigation.dart';
 import '../../core/models/verse.dart';
 import '../../core/providers.dart';
+import '../../core/settings/reading_position.dart';
+import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/async_value_view.dart';
+import 'chapter_picker.dart';
 
-/// Verses of one chapter in the default translation.
+/// Verses of one chapter in the selected translation.
 final chapterProvider =
     FutureProvider.family<List<Verse>, ({int book, int chapter})>((
       ref,
       loc,
     ) async {
       final repo = await ref.watch(bibleRepositoryProvider.future);
+      final translation = ref.watch(
+        settingsProvider.select((s) => s.translation),
+      );
       return repo.chapter(
-        translation: defaultTranslation,
+        translation: translation,
         book: loc.book,
         chapter: loc.chapter,
       );
@@ -31,6 +41,7 @@ class ReaderScreen extends ConsumerStatefulWidget {
     required this.book,
     required this.chapter,
     this.verse,
+    this.resume = false,
   });
 
   final int book;
@@ -39,127 +50,364 @@ class ReaderScreen extends ConsumerStatefulWidget {
   /// Verse to highlight and scroll into view, if any.
   final int? verse;
 
+  /// Scroll to where the user stopped the last time they read this chapter.
+  final bool resume;
+
   @override
   ConsumerState<ReaderScreen> createState() => _ReaderScreenState();
 }
 
 class _ReaderScreenState extends ConsumerState<ReaderScreen> {
+  final _scroll = ScrollController();
   final _targetKey = GlobalKey();
-  bool _scrolled = false;
+  Timer? _saveTimer;
+  bool _positioned = false;
+  int? _selected;
+  double? _resumeFraction;
+
+  @override
+  void initState() {
+    super.initState();
+    final saved = ref.read(readingPositionProvider);
+    if (widget.resume &&
+        widget.verse == null &&
+        saved != null &&
+        saved.book == widget.book &&
+        saved.chapter == widget.chapter) {
+      _resumeFraction = saved.scrollFraction;
+    }
+    // Remember the chapter as soon as it is opened.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref
+          .read(readingPositionProvider.notifier)
+          .save(widget.book, widget.chapter, _resumeFraction ?? 0);
+    });
+  }
 
   @override
   void didUpdateWidget(ReaderScreen old) {
     super.didUpdateWidget(old);
     // The same chapter can be opened again on another verse (a new deep link
-    // keeps this State), so the one-time scroll must run again.
-    if (old.verse != widget.verse) _scrolled = false;
+    // keeps this State), so the one-time positioning must run again.
+    if (old.verse != widget.verse) _positioned = false;
   }
 
-  void _scrollToTarget() {
-    if (_scrolled || widget.verse == null) return;
+  @override
+  void dispose() {
+    _saveTimer?.cancel();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Scroll to the deep-linked verse, or restore the saved position, once.
+  void _positionOnce() {
+    if (_positioned) return;
     final ctx = _targetKey.currentContext;
-    if (ctx == null) return;
-    _scrolled = true;
-    Scrollable.ensureVisible(ctx, alignment: 0.2);
+    if (widget.verse != null && ctx != null) {
+      _positioned = true;
+      Scrollable.ensureVisible(ctx, alignment: 0.2);
+    } else if (_resumeFraction != null && _scroll.hasClients) {
+      _positioned = true;
+      _scroll.jumpTo(_resumeFraction! * _scroll.position.maxScrollExtent);
+    }
+  }
+
+  /// Saves the scroll position shortly after scrolling stops.
+  bool _onScrollEnd(ScrollEndNotification n) {
+    _saveTimer?.cancel();
+    final max = n.metrics.maxScrollExtent;
+    final fraction = max <= 0 ? 0.0 : (n.metrics.pixels / max).clamp(0.0, 1.0);
+    _saveTimer = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
+      ref
+          .read(readingPositionProvider.notifier)
+          .save(widget.book, widget.chapter, fraction);
+    });
+    return false;
+  }
+
+  void _go(ChapterRef? target) {
+    if (target == null) return;
+    context.go(AppRoutes.chapter(target.book, target.chapter));
+  }
+
+  Future<void> _pick() async {
+    final target = await showChapterPicker(context);
+    if (!mounted) return;
+    _go(target);
+  }
+
+  void _onSwipe(DragEndDetails d) {
+    final v = d.primaryVelocity ?? 0;
+    if (v.abs() < 300) return;
+    // Swiping towards the start of the line goes forward in the text.
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final towardsNext = rtl ? v > 0 : v < 0;
+    _go(
+      towardsNext
+          ? nextChapter(widget.book, widget.chapter)
+          : previousChapter(widget.book, widget.chapter),
+    );
+  }
+
+  Future<void> _copy(Verse v) async {
+    await Clipboard.setData(
+      ClipboardData(text: '${v.text}\n— ${v.reference} (${v.translation})'),
+    );
+    if (!mounted) return;
+    setState(() => _selected = null);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Copied'), duration: Duration(seconds: 2)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final loc = (book: widget.book, chapter: widget.chapter);
     final verses = ref.watch(chapterProvider(loc));
+    final settings = ref.watch(settingsProvider);
+    final translations = ref.watch(translationsProvider).valueOrNull;
     final book = bookById(widget.book);
-    final styles = AppTextStyles.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final prev = previousChapter(widget.book, widget.chapter);
+    final next = nextChapter(widget.book, widget.chapter);
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
+        title: TextButton(
+          onPressed: _pick,
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.onSurface,
+            textStyle: Theme.of(context).textTheme.titleLarge,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  '${book.name} ${widget.chapter}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const Icon(Icons.arrow_drop_down),
+            ],
+          ),
+        ),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Translation',
+            initialValue: settings.translation,
+            onSelected: ref.read(settingsProvider.notifier).setTranslation,
+            itemBuilder: (_) => [
+              for (final code in translations ?? [settings.translation])
+                PopupMenuItem(
+                  value: code,
+                  child: Text('$code · ${translationName(code)}'),
+                ),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Center(child: Text(settings.translation)),
+            ),
+          ),
+        ],
+      ),
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onHorizontalDragEnd: _onSwipe,
+        child: Column(
           children: [
-            Flexible(
-              child: DropdownButton<int>(
-                value: widget.book,
-                isExpanded: true,
-                underline: const SizedBox.shrink(),
-                items: [
-                  for (final b in bibleBooks)
-                    DropdownMenuItem(value: b.id, child: Text(b.name)),
-                ],
-                onChanged: (id) =>
-                    id == null ? null : context.go(AppRoutes.chapter(id, 1)),
+            Expanded(
+              child: AsyncValueView<List<Verse>>(
+                value: verses,
+                errorMessage: 'Could not load this chapter.',
+                onRetry: () {
+                  ref.invalidate(bibleRepositoryProvider);
+                  ref.invalidate(chapterProvider(loc));
+                },
+                data: (verses) => _chapterBody(verses, settings.fontScale),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
-            DropdownButton<int>(
-              value: widget.chapter,
-              underline: const SizedBox.shrink(),
-              items: [
-                for (var c = 1; c <= book.chapters; c++)
-                  DropdownMenuItem(value: c, child: Text('$c')),
-              ],
-              onChanged: (c) => c == null
-                  ? null
-                  : context.go(AppRoutes.chapter(widget.book, c)),
-            ),
+            _selected == null
+                ? _ChapterNavBar(
+                    onPrevious: prev == null ? null : () => _go(prev),
+                    onNext: next == null ? null : () => _go(next),
+                  )
+                : _VerseActionBar(
+                    onCopy: () {
+                      final v = verses.valueOrNull?.firstWhere(
+                        (v) => v.verse == _selected,
+                      );
+                      if (v != null) _copy(v);
+                    },
+                    onClose: () => setState(() => _selected = null),
+                  ),
           ],
         ),
       ),
-      body: AsyncValueView<List<Verse>>(
-        value: verses,
-        errorMessage: 'Could not load this chapter.',
-        onRetry: () {
-          ref.invalidate(bibleRepositoryProvider);
-          ref.invalidate(chapterProvider(loc));
-        },
-        data: (verses) {
-          if (verses.isEmpty) {
-            return const Center(
-              child: Text('No text found. Build the Bible database first.'),
-            );
-          }
-          WidgetsBinding.instance.addPostFrameCallback(
-            (_) => _scrollToTarget(),
-          );
-          // A chapter has at most 176 short verses, so building them all keeps
-          // scrolling to a deep-linked verse reliable (a lazy list would not
-          // have built the target yet).
-          return SingleChildScrollView(
-            padding: AppSpacing.screen,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final v in verses)
-                  Container(
-                    key: v.verse == widget.verse ? _targetKey : null,
-                    margin: const EdgeInsetsDirectional.only(
-                      bottom: AppSpacing.sm,
-                    ),
-                    padding: const EdgeInsetsDirectional.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: AppSpacing.xs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: v.verse == widget.verse
-                          ? scheme.secondaryContainer
-                          : null,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: '${v.verse} ',
-                            style: styles.verseNumber,
-                          ),
-                          TextSpan(text: v.text),
-                        ],
-                      ),
-                      style: styles.verse,
-                    ),
-                  ),
-              ],
+    );
+  }
+
+  Widget _chapterBody(List<Verse> verses, double scale) {
+    if (verses.isEmpty) {
+      return const Center(
+        child: Padding(
+          padding: AppSpacing.screen,
+          child: Text(
+            'No text found for this chapter in the selected translation.',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _positionOnce());
+
+    final styles = AppTextStyles.of(context);
+    final verseStyle = styles.verse.copyWith(
+      fontSize: styles.verse.fontSize! * scale,
+    );
+    final numberStyle = styles.verseNumber.copyWith(
+      fontSize: styles.verseNumber.fontSize! * scale,
+    );
+    final scheme = Theme.of(context).colorScheme;
+
+    final children = <Widget>[];
+    var expected = verses.first.verse;
+    for (final v in verses) {
+      // A translation may lack some verses: show a visible placeholder.
+      for (var missing = expected; missing < v.verse; missing++) {
+        children.add(
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              bottom: AppSpacing.sm,
+              start: AppSpacing.sm,
             ),
-          );
-        },
+            child: Text(
+              '$missing  (not in this translation)',
+              style: verseStyle.copyWith(
+                fontStyle: FontStyle.italic,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        );
+      }
+      expected = v.verse + 1;
+
+      final isTarget = v.verse == widget.verse;
+      final isSelected = v.verse == _selected;
+      children.add(
+        Semantics(
+          button: true,
+          selected: isSelected,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () =>
+                setState(() => _selected = isSelected ? null : v.verse),
+            child: Container(
+              key: isTarget ? _targetKey : null,
+              margin: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.xs,
+              ),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? scheme.primaryContainer
+                    : isTarget
+                    ? scheme.secondaryContainer
+                    : null,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: '${v.verse} ', style: numberStyle),
+                    TextSpan(text: v.text),
+                  ],
+                ),
+                style: verseStyle,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    // A chapter has at most 176 short verses, so building them all keeps
+    // scrolling to a deep-linked verse reliable (a lazy list would not have
+    // built the target yet).
+    return NotificationListener<ScrollEndNotification>(
+      onNotification: _onScrollEnd,
+      child: SingleChildScrollView(
+        controller: _scroll,
+        padding: AppSpacing.screen,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: children,
+        ),
+      ),
+    );
+  }
+}
+
+class _ChapterNavBar extends StatelessWidget {
+  const _ChapterNavBar({required this.onPrevious, required this.onNext});
+
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          TextButton.icon(
+            onPressed: onPrevious,
+            icon: const Icon(Icons.chevron_left),
+            label: const Text('Previous'),
+          ),
+          TextButton.icon(
+            onPressed: onNext,
+            iconAlignment: IconAlignment.end,
+            icon: const Icon(Icons.chevron_right),
+            label: const Text('Next'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VerseActionBar extends StatelessWidget {
+  const _VerseActionBar({required this.onCopy, required this.onClose});
+
+  final VoidCallback onCopy;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        child: Row(
+          children: [
+            TextButton.icon(
+              onPressed: onCopy,
+              icon: const Icon(Icons.copy),
+              label: const Text('Copy'),
+            ),
+            const Spacer(),
+            IconButton(
+              onPressed: onClose,
+              icon: const Icon(Icons.close),
+              tooltip: 'Clear selection',
+            ),
+          ],
+        ),
       ),
     );
   }

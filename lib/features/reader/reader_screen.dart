@@ -47,6 +47,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   final _targetKey = GlobalKey();
   bool _scrolled = false;
 
+  @override
+  void didUpdateWidget(ReaderScreen old) {
+    super.didUpdateWidget(old);
+    // The same chapter can be opened again on another verse (a new deep link
+    // keeps this State), so the one-time scroll must run again.
+    if (old.verse != widget.verse) _scrolled = false;
+  }
+
   void _scrollToTarget() {
     if (_scrolled || widget.verse == null) return;
     final ctx = _targetKey.currentContext;

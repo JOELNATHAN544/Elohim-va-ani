@@ -94,6 +94,22 @@ void main() {
       },
     );
 
+    testWidgets('another verse of the same chapter is scrolled into view', (
+      tester,
+    ) async {
+      final router = await pumpApp(
+        tester,
+        location: AppRoutes.chapter(19, 119, verse: 5),
+        repository: FakeBibleRepository(versesPerChapter: 176),
+      );
+      router.go(AppRoutes.chapter(19, 119, verse: 170));
+      await tester.pumpAndSettle();
+      final rect = tester.getRect(find.textContaining('Text of 19:119:170'));
+      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(rect.bottom, lessThanOrEqualTo(screen.height));
+    });
+
     testWidgets('an invalid chapter shows a not-found page', (tester) async {
       await pumpApp(tester, location: '/read/1/99');
       expect(find.text('This page does not exist.'), findsOneWidget);

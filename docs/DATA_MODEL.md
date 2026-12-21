@@ -1,0 +1,112 @@
+# Data model
+
+Two SQLite files, both opened with `sqflite`, plus preferences. Content and user data are separate on purpose: replacing the content file in an update can never destroy user data.
+
+## 1. `bible.db` (content, read-only)
+
+Ships in `assets/db/bible.db`, copied to app storage on first run and opened read-only. Built by `tools/build_bible_db.py`.
+
+```sql
+CREATE TABLE verses (
+  translation TEXT NOT NULL,    -- 'OEB', 'KJV', later 'LSG'
+  book        INTEGER NOT NULL, -- 1..66, canonical order
+  chapter     INTEGER NOT NULL,
+  verse       INTEGER NOT NULL,
+  text        TEXT NOT NULL,
+  PRIMARY KEY (translation, book, chapter, verse)
+);
+```
+
+The primary key already serves "all verses of a chapter" and "one verse" lookups, so no extra index is needed.
+
+### Versioning and updates
+
+`PRAGMA user_version` holds the **content version** (an integer, bumped whenever the build script output changes). On launch:
+
+1. Read the bundled version (stored in a small `assets/db/content_version.txt` or read from the asset with a throwaway open).
+2. If the installed `bible.db` is missing or has a lower version, copy the bundled file over it (write to a temp file, then rename, so a crash cannot leave a half-written DB).
+
+Book names and chapter counts stay in code (`lib/core/data/books.dart`).
+
+### Search (MVP 2)
+
+A virtual table over the verse text:
+
+```sql
+CREATE VIRTUAL TABLE verses_fts USING fts5(text, content='verses', tokenize='unicode61 remove_diacritics 2');
+```
+
+`unicode61` with diacritics removal makes French and accented text searchable without accents. The index is built by the build script, not at runtime.
+
+**Risk:** `sqflite` uses the operating system's SQLite on Android, and FTS5 is not guaranteed on older Android versions. Before building search we run a spike on the oldest Android version we support. If FTS5 is missing, fall back to FTS4 (available everywhere) or switch to a bundled SQLite build (for example `sqlite3_flutter_libs` with the `sqlite3` package). This is the main technical risk of the `sqflite` choice and is recorded in [DECISIONS.md](DECISIONS.md).
+
+### Hebrew study (Phase 3)
+
+Added to `bible.db`:
+
+```sql
+CREATE TABLE words (
+  translation TEXT NOT NULL,    -- 'WLC' (Hebrew)
+  book INTEGER NOT NULL, chapter INTEGER NOT NULL, verse INTEGER NOT NULL,
+  position INTEGER NOT NULL,    -- word order inside the verse
+  surface TEXT NOT NULL,        -- Hebrew with vowel points
+  transliteration TEXT,
+  lemma TEXT,
+  strongs TEXT,                 -- 'H430'
+  gloss TEXT,                   -- short English meaning
+  PRIMARY KEY (translation, book, chapter, verse, position)
+);
+CREATE INDEX words_strongs ON words (strongs);
+
+CREATE TABLE lexicon (
+  strongs TEXT PRIMARY KEY,
+  lemma TEXT, transliteration TEXT, definition TEXT
+);
+```
+
+Hebrew is stored as Unicode (NFC) and rendered right to left. Sources: Open Scriptures (Hebrew Bible, Strong's) and Sefaria. Check each source's licence before bundling.
+
+## 2. `user.db` (user data, read/write)
+
+Created on first run, stored in the app's support directory so it is included in OS backups (see [SECURITY_AND_PRIVACY.md](SECURITY_AND_PRIVACY.md)). Created in MVP 2, but designed now so Phase 4 sync needs no data migration.
+
+Every table has these columns:
+
+| Column | Purpose |
+|---|---|
+| `id TEXT PRIMARY KEY` | UUID v4 generated on the device. Also used as the Firestore document id, which makes sync writes idempotent |
+| `created_at INTEGER` | Unix milliseconds, UTC |
+| `updated_at INTEGER` | Unix milliseconds, UTC, set on every change. Used for last-write-wins |
+| `deleted_at INTEGER NULL` | Tombstone. Rows are never hard-deleted, so a deletion can sync to other devices |
+| `dirty INTEGER` | 1 when the row has local changes not yet pushed (used from Phase 4) |
+
+```sql
+CREATE TABLE bookmarks (
+  id TEXT PRIMARY KEY, book INTEGER NOT NULL, chapter INTEGER NOT NULL, verse INTEGER NOT NULL,
+  label TEXT,
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER, dirty INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE highlights (
+  id TEXT PRIMARY KEY, book INTEGER NOT NULL, chapter INTEGER NOT NULL, verse INTEGER NOT NULL,
+  color TEXT NOT NULL,
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER, dirty INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE notes (
+  id TEXT PRIMARY KEY, book INTEGER NOT NULL, chapter INTEGER NOT NULL, verse INTEGER NOT NULL,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER, dirty INTEGER NOT NULL DEFAULT 1
+);
+```
+
+Rules:
+
+- User rows reference a verse by `(book, chapter, verse)`, **never** by a row id in `bible.db`. They survive any content rebuild and work across translations.
+- Reads always filter `deleted_at IS NULL`.
+- Reading plans (Phase 4) follow the same pattern.
+- Schema changes use versioned migrations (`onUpgrade`) with a test that upgrades from every older version.
+
+## 3. Preferences (`shared_preferences`)
+
+`translation`, `font_scale`, `theme_mode`, `last_book`, `last_chapter`, `notify_enabled`, `notify_time`, `crash_reporting_opt_in`. Small values only. Never secrets.

@@ -22,14 +22,15 @@ Early scaffolding (pre-MVP). The Dart source, docs, Bible database and the Andro
 | Hebrew text, word-by-word study | | Phase 3 |
 | French, accounts and sync, web | | Phase 4 |
 
-Details in [docs/ROADMAP.md](docs/ROADMAP.md). Design decisions in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Details in [docs/ROADMAP.md](docs/ROADMAP.md). Design: [architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md), [security and privacy](docs/SECURITY_AND_PRIVACY.md), [sync](docs/SYNC.md), [decisions](docs/DECISIONS.md).
 
 ## Tech stack
 
 - **Flutter / Dart**: one codebase for Android and iOS
 - **Riverpod**: state management
 - **SQLite (`sqflite`)**: bundled Bible database, fully offline
-- No backend yet; one is added only when accounts or sync are needed
+- No backend yet. Firebase (Auth + Firestore) is planned for accounts and sync in Phase 4
+- Firebase Crashlytics for crash reports, opt-in only
 
 ## Getting started
 

@@ -22,8 +22,8 @@ class BibleDbInstaller {
       if (header[i] != _magic.codeUnitAt(i)) return null;
     }
     return ByteData.sublistView(
-            Uint8List.fromList(header.sublist(0, _headerSize)))
-        .getUint32(_userVersionOffset, Endian.big);
+      Uint8List.fromList(header.sublist(0, _headerSize)),
+    ).getUint32(_userVersionOffset, Endian.big);
   }
 
   /// Content version of the database at [path], or null if the file is missing,

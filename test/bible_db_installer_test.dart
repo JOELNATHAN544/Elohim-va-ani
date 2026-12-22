@@ -24,21 +24,27 @@ void main() {
   group('userVersionFromHeader', () {
     test('reads the big-endian user_version', () {
       expect(BibleDbInstaller.userVersionFromHeader(fakeDb(7)), 7);
-      expect(BibleDbInstaller.userVersionFromHeader(fakeDb(0x01020304)),
-          0x01020304);
+      expect(
+        BibleDbInstaller.userVersionFromHeader(fakeDb(0x01020304)),
+        0x01020304,
+      );
     });
 
     test('returns null for non-SQLite or short data', () {
       expect(BibleDbInstaller.userVersionFromHeader(Uint8List(200)), isNull);
-      expect(BibleDbInstaller.userVersionFromHeader(fakeDb(1).sublist(0, 50)),
-          isNull);
+      expect(
+        BibleDbInstaller.userVersionFromHeader(fakeDb(1).sublist(0, 50)),
+        isNull,
+      );
     });
   });
 
   group('needsInstall', () {
     test('installs when missing, unreadable or older', () {
       expect(
-          BibleDbInstaller.needsInstall(installed: null, bundled: 1), isTrue);
+        BibleDbInstaller.needsInstall(installed: null, bundled: 1),
+        isTrue,
+      );
       expect(BibleDbInstaller.needsInstall(installed: 1, bundled: 2), isTrue);
     });
 
@@ -50,24 +56,30 @@ void main() {
 
   group('install and installedVersion', () {
     test('missing file has no version', () async {
-      expect(await BibleDbInstaller.installedVersion('${dir.path}/none.db'),
-          isNull);
+      expect(
+        await BibleDbInstaller.installedVersion('${dir.path}/none.db'),
+        isNull,
+      );
     });
 
-    test('install writes the file, creating folders, and leaves no temp file',
-        () async {
-      final target = '${dir.path}/sub/bible.db';
-      await BibleDbInstaller.install(target, fakeDb(1));
-      expect(await BibleDbInstaller.installedVersion(target), 1);
-      expect(File('$target.tmp').existsSync(), isFalse);
-    });
+    test(
+      'install writes the file, creating folders, and leaves no temp file',
+      () async {
+        final target = '${dir.path}/sub/bible.db';
+        await BibleDbInstaller.install(target, fakeDb(1));
+        expect(await BibleDbInstaller.installedVersion(target), 1);
+        expect(File('$target.tmp').existsSync(), isFalse);
+      },
+    );
 
     test('a newer bundle replaces an older installed database', () async {
       final target = '${dir.path}/bible.db';
       await BibleDbInstaller.install(target, fakeDb(1));
       final installed = await BibleDbInstaller.installedVersion(target);
-      expect(BibleDbInstaller.needsInstall(installed: installed, bundled: 2),
-          isTrue);
+      expect(
+        BibleDbInstaller.needsInstall(installed: installed, bundled: 2),
+        isTrue,
+      );
       await BibleDbInstaller.install(target, fakeDb(2));
       expect(await BibleDbInstaller.installedVersion(target), 2);
     });
@@ -85,10 +97,14 @@ void main() {
     });
 
     test('rejects junk and zero', () {
-      expect(() => BibleDbInstaller.parseBundledVersion('abc'),
-          throwsFormatException);
-      expect(() => BibleDbInstaller.parseBundledVersion('0'),
-          throwsFormatException);
+      expect(
+        () => BibleDbInstaller.parseBundledVersion('abc'),
+        throwsFormatException,
+      );
+      expect(
+        () => BibleDbInstaller.parseBundledVersion('0'),
+        throwsFormatException,
+      );
     });
   });
 

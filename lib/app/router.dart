@@ -1,0 +1,154 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/data/books.dart';
+import '../features/daily_verse/daily_verse.dart';
+import '../features/reader/reader_screen.dart';
+import '../features/settings/settings_screen.dart';
+import 'app_shell.dart';
+
+/// Route locations. Deep links (notifications, sharing) use these.
+class AppRoutes {
+  const AppRoutes._();
+
+  static const read = '/read';
+  static const daily = '/daily';
+  static const settings = '/settings';
+
+  /// A chapter, optionally with one verse highlighted and scrolled into view.
+  static String chapter(int book, int chapter, {int? verse}) =>
+      '/read/$book/$chapter${verse == null ? '' : '?verse=$verse'}';
+
+  /// Deep link to a single verse. Redirects to [chapter] with `verse` set.
+  static String verse(int book, int chapter, int verse) =>
+      '/verse/$book/$chapter/$verse';
+}
+
+/// A validated chapter location.
+class ChapterLocation {
+  const ChapterLocation(this.book, this.chapter, [this.verse]);
+
+  final int book;
+  final int chapter;
+  final int? verse;
+
+  /// Parses route parameters. Returns null unless the book is 1..66 and the
+  /// chapter exists in that book. An invalid [verse] is ignored.
+  static ChapterLocation? tryParse(
+    String? book,
+    String? chapter, [
+    String? verse,
+  ]) {
+    final b = int.tryParse(book ?? '');
+    final c = int.tryParse(chapter ?? '');
+    if (b == null || c == null || b < 1 || b > bibleBooks.length) return null;
+    if (c < 1 || c > bookById(b).chapters) return null;
+    final v = int.tryParse(verse ?? '');
+    return ChapterLocation(b, c, v != null && v >= 1 ? v : null);
+  }
+}
+
+/// Builds the app's router. A function (not a global) so tests can start at
+/// any location.
+GoRouter createRouter({String initialLocation = AppRoutes.read}) {
+  return GoRouter(
+    initialLocation: initialLocation,
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.read,
+                redirect: (context, state) => state.uri.path == AppRoutes.read
+                    ? AppRoutes.chapter(1, 1)
+                    : null,
+                routes: [
+                  GoRoute(
+                    path: ':book/:chapter',
+                    builder: (context, state) {
+                      final loc = ChapterLocation.tryParse(
+                        state.pathParameters['book'],
+                        state.pathParameters['chapter'],
+                        state.uri.queryParameters['verse'],
+                      );
+                      if (loc == null) return const _NotFoundScreen();
+                      return ReaderScreen(
+                        key: ValueKey('${loc.book}:${loc.chapter}'),
+                        book: loc.book,
+                        chapter: loc.chapter,
+                        verse: loc.verse,
+                      );
+                    },
+                  ),
+                ],
+              ),
+              GoRoute(
+                path: '/verse/:book/:chapter/:verse',
+                redirect: (context, state) {
+                  final loc = ChapterLocation.tryParse(
+                    state.pathParameters['book'],
+                    state.pathParameters['chapter'],
+                    state.pathParameters['verse'],
+                  );
+                  return loc == null
+                      ? AppRoutes.chapter(1, 1)
+                      : AppRoutes.chapter(
+                          loc.book,
+                          loc.chapter,
+                          verse: loc.verse,
+                        );
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.daily,
+                builder: (context, state) => const DailyVerseScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.settings,
+                builder: (context, state) => const SettingsScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+    errorBuilder: (context, state) => const _NotFoundScreen(),
+  );
+}
+
+final routerProvider = Provider<GoRouter>((ref) => createRouter());
+
+class _NotFoundScreen extends StatelessWidget {
+  const _NotFoundScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Not found')),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('This page does not exist.'),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => context.go(AppRoutes.read),
+              child: const Text('Back to reading'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

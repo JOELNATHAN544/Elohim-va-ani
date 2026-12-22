@@ -1,0 +1,52 @@
+import 'package:elohim_vaani/core/data/bible_repository.dart';
+import 'package:elohim_vaani/core/models/verse.dart';
+
+/// In-memory repository for widget tests. Every chapter has [versesPerChapter]
+/// verses. The first [failures] calls throw, to test error and retry states.
+class FakeBibleRepository implements BibleRepository {
+  FakeBibleRepository({this.versesPerChapter = 3, this.failures = 0});
+
+  final int versesPerChapter;
+  int failures;
+  int calls = 0;
+
+  void _maybeFail() {
+    calls++;
+    if (failures > 0) {
+      failures--;
+      throw Exception('database unavailable');
+    }
+  }
+
+  Verse _verse(String translation, int book, int chapter, int verse) => Verse(
+    translation: translation,
+    book: book,
+    chapter: chapter,
+    verse: verse,
+    text: 'Text of $book:$chapter:$verse',
+  );
+
+  @override
+  Future<List<Verse>> chapter({
+    required String translation,
+    required int book,
+    required int chapter,
+  }) async {
+    _maybeFail();
+    return [
+      for (var v = 1; v <= versesPerChapter; v++)
+        _verse(translation, book, chapter, v),
+    ];
+  }
+
+  @override
+  Future<Verse?> verse({
+    required String translation,
+    required int book,
+    required int chapter,
+    required int verse,
+  }) async {
+    _maybeFail();
+    return _verse(translation, book, chapter, verse);
+  }
+}

@@ -29,7 +29,7 @@ MVP 1 in progress. The app has an offline Bible database (OEB and KJV), a reader
 | Hebrew text, word-by-word study | Phase 3 | Planned |
 | French, accounts and sync, web | Phase 4 | Planned |
 
-Details in [docs/ROADMAP.md](docs/ROADMAP.md). Design: [architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md), [security and privacy](docs/SECURITY_AND_PRIVACY.md), [sync](docs/SYNC.md), [decisions](docs/DECISIONS.md).
+Details in [docs/ROADMAP.md](docs/ROADMAP.md). Design: [screens](docs/SCREENS.md), [architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md), [security and privacy](docs/SECURITY_AND_PRIVACY.md), [sync](docs/SYNC.md), [decisions](docs/DECISIONS.md).
 
 ## Tech stack
 

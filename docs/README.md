@@ -9,6 +9,7 @@ Start here. Each document has a status line and uses three labels:
 | Document | What it covers |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Stack, layers, project layout, runtime flows, error handling, testing, CI |
+| [SCREENS.md](SCREENS.md) | Every screen: layout, actions, states, and the status of each screen |
 | [ROADMAP.md](ROADMAP.md) | Work by phase, with status and links to issues and pull requests |
 | [DATA_MODEL.md](DATA_MODEL.md) | `bible.db` and `user.db` schemas, versioning, search and Hebrew tables |
 | [SYNC.md](SYNC.md) | Accounts, Firebase, and the sync protocol (Phase 4) |

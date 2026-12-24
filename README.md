@@ -10,19 +10,24 @@
 
 ## Status
 
-Early scaffolding (pre-MVP). The Dart source, docs, Bible database and the Android and iOS platform projects are in place. The reader and daily verse screens exist as a first skeleton; the rest of MVP 1 is in progress (see the [roadmap](docs/ROADMAP.md)).
+MVP 1 in progress. The app has an offline Bible database (OEB and KJV), a reader that opens any book and chapter, a verse of the day screen, and the error and logging hooks. Reader extras, daily reminder, opt-in crash reports, accessibility and settings are in review. See the [roadmap](docs/ROADMAP.md) and the [docs index](docs/README.md).
 
 ## Features
 
-| | MVP 1 | Later |
+| Feature | Phase | Status |
 |---|---|---|
-| Read any book and chapter (OEB, KJV) | planned | |
-| Verse of the day | planned | |
-| Daily verse notification | planned | |
-| Font size, dark mode | planned | |
-| Search, bookmarks, highlights, notes | | MVP 2 |
-| Hebrew text, word-by-word study | | Phase 3 |
-| French, accounts and sync, web | | Phase 4 |
+| Read any book and chapter (OEB) | MVP 1 | Implemented |
+| Verse deep link: open the chapter and scroll to the verse | MVP 1 | Implemented |
+| Daily verse screen | MVP 1 | Implemented (10 references; 365-reference list is #21) |
+| Translation switch (OEB and KJV) | MVP 1 | In review (#66) |
+| Previous/next chapter, verse selection, saved position | MVP 1 | In review (#66) |
+| Settings: font size and dark mode | MVP 1 | In review (#66) |
+| Daily verse reminder | MVP 1 | In review (#67) |
+| Opt-in crash reporting | MVP 1 | In review (#69) |
+| Accessibility, localization, test suite | MVP 1 | In review (#68) |
+| Search, bookmarks, highlights, notes, share a verse | MVP 2 | Planned |
+| Hebrew text, word-by-word study | Phase 3 | Planned |
+| French, accounts and sync, web | Phase 4 | Planned |
 
 Details in [docs/ROADMAP.md](docs/ROADMAP.md). Design: [architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md), [security and privacy](docs/SECURITY_AND_PRIVACY.md), [sync](docs/SYNC.md), [decisions](docs/DECISIONS.md).
 
@@ -30,8 +35,8 @@ Details in [docs/ROADMAP.md](docs/ROADMAP.md). Design: [architecture](docs/ARCHI
 
 - **Flutter / Dart** (Flutter 3.47 or newer): one codebase for Android and iOS
 - **go_router**: navigation and deep links
-- **Riverpod**: state management
-- **SQLite (`sqflite`)**: bundled Bible database, fully offline
+- **Riverpod**: state management (target 3.x; `main` has 2.x until PR #64 or #58 merges)
+- **SQLite (`sqflite`)**: bundled Bible database, fully offline (the FTS5 check is issue #31)
 - No backend yet. Firebase (Auth + Firestore) is planned for accounts and sync in Phase 4
 - Firebase Crashlytics for crash reports, opt-in only
 

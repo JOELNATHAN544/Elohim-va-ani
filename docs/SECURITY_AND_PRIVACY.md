@@ -1,5 +1,7 @@
 # Security and privacy
 
+Last updated: 2026-12-24. Storage and permissions are partly **Implemented**; opt-in crash reporting is **In review** (PR #69); Firebase is **Planned** (Phase 4).
+
 ## What we protect
 
 | Data | Sensitivity | Where it lives |
@@ -13,7 +15,7 @@
 
 - App-private storage is sandboxed by iOS and Android and encrypted by the OS when the device is locked. Other apps cannot read it. This is the decision for MVP: **no extra database encryption** (see [DECISIONS.md](DECISIONS.md)). If an app-lock feature is added later, `user.db` can move to SQLCipher with the key kept in the Keychain/Keystore.
 - **Secrets** (Phase 4 refresh token, if the Firebase SDK does not already keep it securely) go in `flutter_secure_storage`, never in `shared_preferences` or plain files.
-- **Backups:** `user.db` is **included** in iCloud and Google backups so notes survive a phone change. The user's notes then sit in their own cloud backup, and the privacy policy must say so. `bible.db` is excluded from backups because it can always be recreated from the app:
+- **Backups:** `user.db` will be **included** in iCloud and Google backups so notes survive a phone change (#25, PR #67). `bible.db` is excluded from backups because it can always be recreated from the app. These rules are **In review**, not in `main` yet:
   - iOS: set the `isExcludedFromBackup` attribute on the file.
   - Android: `android:dataExtractionRules` and `android:fullBackupContent` exclude `bible.db`.
 - Logs never contain note text, tokens or email addresses.
@@ -24,13 +26,13 @@
 |---|---|---|
 | `POST_NOTIFICATIONS` (Android 13+, iOS prompt) | MVP 1 | Daily verse. Asked only when the user turns the reminder on |
 | Exact alarms (Android) | MVP 1, only if needed | Reliable delivery at the chosen time. Prefer inexact scheduling if the time precision is acceptable |
-| `INTERNET` | When opt-in crash reporting ships, or Phase 4 at the latest | Crash reports, then Firebase |
+| `INTERNET` | When opt-in crash reporting ships (PR #69), or Phase 4 at the latest | Crash reports, then Firebase |
 
-Until the first network feature ships the app can declare no network permission at all. Because crash reporting is planned for MVP 1, the practical position is: **the app contacts the network only for opt-in crash reports until Phase 4.**
+Until the first network feature ships the app can declare no network permission at all. The current `main` declares no network permission. With PR #69 the practical position is: **the app contacts the network only for opt-in crash reports until Phase 4.**
 
 ## Crash reporting
 
-- Firebase Crashlytics, **off by default**; the user turns it on in Settings (`crash_reporting_opt_in`). Nothing is collected before that.
+- Firebase Crashlytics, **off by default**; the user turns it on in Settings (`crash_reporting_opt_in`). Nothing is collected before that. This is **In review** (PR #69); `main` only logs errors to the console in debug builds.
 - No user id, no email, no analytics SDK, no advertising id. Crash reports contain device model, OS version and stack traces only.
 - Crashlytics is the only Firebase SDK in the app until Phase 4.
 

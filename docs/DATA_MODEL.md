@@ -1,10 +1,12 @@
 # Data model
 
+Last updated: 2026-12-24. `bible.db` and the versioned installer are **Implemented**. `user.db` is **Planned** for MVP 2 (#32).
+
 Two SQLite files, both opened with `sqflite`, plus preferences. Content and user data are separate on purpose: replacing the content file in an update can never destroy user data.
 
 ## 1. `bible.db` (content, read-only)
 
-Ships in `assets/db/bible.db`, copied to app storage on first run and opened read-only. Built by `tools/build_bible_db.py`.
+Ships in `assets/db/bible.db`, copied to app storage on first run and opened read-only. Built by `tools/build_bible_db.py`. Current content: OEB and KJV, 31,102 verses each, content version 1.
 
 ```sql
 CREATE TABLE verses (
@@ -38,7 +40,7 @@ CREATE VIRTUAL TABLE verses_fts USING fts5(text, content='verses', tokenize='uni
 
 `unicode61` with diacritics removal makes French and accented text searchable without accents. The index is built by the build script, not at runtime.
 
-**Risk:** `sqflite` uses the operating system's SQLite on Android, and FTS5 is not guaranteed on older Android versions. Before building search we run a spike on the oldest Android version we support. If FTS5 is missing, fall back to FTS4 (available everywhere) or switch to a bundled SQLite build (for example `sqlite3_flutter_libs` with the `sqlite3` package). This is the main technical risk of the `sqflite` choice and is recorded in [DECISIONS.md](DECISIONS.md).
+**Risk:** `sqflite` uses the operating system's SQLite on Android, and FTS5 is not guaranteed on older Android versions. Before building search we run the spike #31 on the oldest Android version we support (minSdk 24). If FTS5 is missing, switch to a bundled SQLite build (`sqlite3_flutter_libs` with the `sqlite3` package) instead of falling back to FTS4, so every device runs the same engine (decision 16). This is the main technical risk of the `sqflite` choice and is recorded in [DECISIONS.md](DECISIONS.md).
 
 ### Hebrew study (Phase 3)
 
@@ -68,7 +70,7 @@ Hebrew is stored as Unicode (NFC) and rendered right to left. Sources: Open Scri
 
 ## 2. `user.db` (user data, read/write)
 
-Created on first run, stored in the app's support directory so it is included in OS backups (see [SECURITY_AND_PRIVACY.md](SECURITY_AND_PRIVACY.md)). Created in MVP 2, but designed now so Phase 4 sync needs no data migration.
+Created on first run, stored in the app's support directory so it is included in OS backups (see [SECURITY_AND_PRIVACY.md](SECURITY_AND_PRIVACY.md)). Created in MVP 2 (#32), but designed now so Phase 4 sync needs no data migration.
 
 Every table has these columns:
 

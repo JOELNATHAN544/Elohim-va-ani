@@ -1,6 +1,6 @@
 # Decisions
 
-Short log of architecture decisions. Add a new row instead of editing history.
+Short log of architecture decisions. Add a new row instead of editing history. Last updated: 2026-12-24.
 
 | # | Date | Decision | Why | Revisit when |
 |---|---|---|---|---|
@@ -18,11 +18,18 @@ Short log of architecture decisions. Add a new row instead of editing history.
 | 12 | 2026-12-21 | **Android minSdk 24 (Android 7.0)**, iOS deployment target 15.0 | 24 is Flutter's default and covers nearly all devices; 15.0 is what the Flutter template sets. Revisit with the FTS5 spike | The FTS5 spike finds a problem on a supported version |
 | 13 | 2026-12-21 | Reading font is **Noto Serif** (SIL Open Font License), bundled as a variable font; UI uses the platform font | Comfortable serif for long reading, free licence, no network fetch | Hebrew (Phase 3) needs its own font, which will be bundled the same way |
 | 14 | 2026-12-21 | App icon and splash are **generated placeholders** (`tools/make_placeholder_icon.py`) | Gives the app an icon now; real artwork replaces the two PNGs in `assets/branding/` and the generators are re-run | A designer provides the artwork |
+| 15 | 2026-12-24 | **Move to Riverpod 3** (`flutter_riverpod` 3.x) | It is the current line, and the upgrade is already open as PR #64 and PR #58 | The upgrade is dropped or blocked |
+| 16 | 2026-12-24 | **Keep `sqflite` and run the FTS5 spike (#31) first.** If FTS5 is missing on a supported version, switch to a bundled SQLite (`sqlite3` + `sqlite3_flutter_libs`) instead of FTS4 | One SQLite engine on every device, so search code does not split in two. Refines decision 1 | The spike shows FTS5 missing on Android 7.0 or iOS 15 |
+| 17 | 2026-12-24 | **Content updates stay bundled with app releases for now.** Signed over-the-air updates come later | The versioned installer is already in place and needs no server or signing keys. The app stays simple | Content changes need a faster path than store releases |
+| 18 | 2026-12-24 | **Daily verse rule stays: curated local list, index = UTC days since 1970-01-01 modulo list length** | No server. The same verse for everyone on a day. Easy to test. The list grows to 365 references in #21 | The list is long enough that a yearly cycle feels repetitive |
+| 19 | 2026-12-24 | **Docs carry a status (Implemented / In review / Planned) and roadmap items link to issues and PRs** | The docs had drifted from the code: the content version check was built but still listed as missing | Docs drift from the code again |
 
 ## Known risks and open items
 
-- **FTS5 on `sqflite` / old Android.** Needs a spike before MVP 2 search (see [DATA_MODEL.md](DATA_MODEL.md)).
-- **Content updates.** `SqliteBibleRepository.open()` only copies the asset when no file exists, so a changed bundled DB would never replace an installed one. Add the `content_version` check before the first release that changes content.
-- **Crash reporting needs the `INTERNET` permission**, so the "no network access at all" claim cannot be made once it ships in MVP 1. Wording in the store listing and privacy policy must say "network only for opt-in crash reports".
+- **FTS5 on `sqflite` / old Android.** Spike #31 must pass before MVP 2 search. If it fails, use bundled SQLite (decision 16).
+- **Daily verse list is short.** It has 10 references now, so verses repeat every 10 days. #21 brings it to 365.
+- **Riverpod 3 upgrade is in review** (PR #64, PR #58). `main` is on 2.x until one merges. The docs describe the target (3.x).
+- **Crash reporting needs the `INTERNET` permission** (PR #69), so the "no network access at all" claim cannot be made once it ships in MVP 1. Wording in the store listing and privacy policy must say "network only for opt-in crash reports".
+- **Backup rules are not in `main` yet.** Excluding `bible.db` from OS backups and including `user.db` is in review (#25, PR #67).
 - **Hebrew licensing.** Confirm the licence of each Hebrew source (Open Scriptures, Sefaria) before bundling.
 - **Apple review.** Sign in with Apple is mandatory if other social logins are offered; account deletion must be in-app.

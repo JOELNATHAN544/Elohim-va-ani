@@ -1,6 +1,6 @@
 # Accounts and sync (Phase 4)
 
-Nothing here ships before Phase 4. It is written down now so the earlier phases (UUIDs, timestamps, tombstones in `user.db`) are built to fit it.
+Status: **Planned** (Phase 4, tracking #56). Last updated: 2026-12-24. Nothing here ships before Phase 4. It is written down now so the earlier phases (UUIDs, timestamps, tombstones in `user.db`) are built to fit it.
 
 ## Goal
 

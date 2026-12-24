@@ -22,7 +22,7 @@ The **Planned** sections are proposals for review. They settle the open layout q
 | Phase 4 | Account | `/account` | Planned | #50 |
 | Phase 4 | Reading plans | `/plans` | Planned | #54 |
 
-Bottom tabs in MVP 1: **Read**, **Daily**, **Settings** (three tabs). MVP 2 proposal: **Read**, **Search**, **Daily**, **Saved**, **Settings** (five tabs).
+Bottom tabs in MVP 1: **Read**, **Daily**, **Settings** (three tabs). MVP 2 proposal: **Read**, **Daily**, **Saved**, **Settings** (four tabs). Search has no bottom tab: a search icon at the top of the Read tab opens the Search screen.
 
 ## Opening the app
 
@@ -41,7 +41,7 @@ Status: base **Implemented** (#16); chapter navigation, translation switcher, se
 
 Layout, from top to bottom:
 
-- **App bar.** Title button: book name and chapter with a down arrow (for example "Genesis 1 ▾"). Tap it to open the picker. At the right: the translation code (for example "OEB"). Tap it to open a menu with "OEB · Open English Bible" and "KJV · King James Version". The current choice is marked.
+- **App bar.** Title button at the left: book name and chapter with a down arrow (for example "Genesis 1 ▾"). Tap it to open the picker. At the right: a search icon (magnifier) and the translation code (for example "OEB"). Tap the search icon to open the Search screen. Tap the translation code to open a menu with "OEB · Open English Bible" and "KJV · King James Version". The current choice is marked.
 - **Verse list.** Scrollable, 16 px padding. Each verse has a small bold number in the primary color, then the verse text in Noto Serif, 18 × text size, line height 1.6. Row spacing is 8 px.
 - **Target verse** (from a deep link or Daily "Read in context"). Tinted background, rounded corners (8 px), scrolled into view.
 - **Selected verse** (after a tap). Tinted background. The bottom bar changes to the verse action bar.
@@ -120,11 +120,11 @@ Status: **Planned** (MVP 2 and later). The text below is a **proposal for review
 
 ### Navigation (MVP 2)
 
-Five bottom tabs: **Read**, **Search**, **Daily**, **Saved**, **Settings**. Issues #34 and #35 describe a Search tab and a Saved tab.
+Four bottom tabs: **Read**, **Daily**, **Saved**, **Settings**. Issue #35 describes a Saved tab. Search is not a bottom tab: a search icon at the top of the Read tab opens the Search screen.
 
-### Search tab (`/search`) - #34
+### Search screen (`/search`) - #34
 
-- App bar "Search". Below it, a search field with a clear (X) button.
+- Opened from the search icon at the top of the Read tab. App bar "Search" with a back arrow. Below it, a search field at the top of the screen, with a clear (X) button.
 - Filter row: scope All, Old Testament, New Testament, or one book; and the translation in use.
 - Result row: the reference in bold (for example "John 3:16") and a snippet of the verse with the matched words emphasized. Tap a result to open the verse in the reader.
 - Typing a reference (for example "John 3:16") shows a "Go to John 3:16" row at the top. It opens the chapter with the verse highlighted.

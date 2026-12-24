@@ -1,31 +1,69 @@
 # Roadmap
 
-## MVP 1: Read and meditate (Android + iOS)
-- [x] Bible database build script and bundled English texts (OEB default, KJV)
-- [ ] Reader: choose book and chapter, scroll verses
-- [ ] Daily verse screen
-- [ ] Remember last reading position
-- [ ] Font size and dark mode
-- [ ] Daily verse local notification
-- [ ] Opt-in crash reporting (Firebase Crashlytics)
-- [ ] Content version check so a new bundled Bible DB replaces the installed one
+Last updated: 2026-12-24, `main` at `0f5e628`.
 
-## MVP 2: Personal study
-- [ ] Spike: confirm FTS5 on the oldest supported Android, else FTS4
-- [ ] Search (SQLite FTS5)
-- [ ] `user.db` with UUID, timestamps and tombstones (sync-ready)
-- [ ] Bookmarks and highlights
-- [ ] Notes on verses
-- [ ] Share a verse as text or image
+**Status:** `[x]` done in `main` · **In review** an open PR adds it · `[ ]` planned. Numbers like `#66` link to issues and pull requests on GitHub. See [ARCHITECTURE.md](ARCHITECTURE.md) for how each part fits.
 
-## Phase 3: Hebrew study
-- [ ] Hebrew Bible text with vowels (right-to-left layout)
-- [ ] Parallel view: Hebrew and English
-- [ ] Word-by-word meaning and transliteration
-- [ ] Strong's numbers
+## MVP 1: Read and meditate (tracking #30)
 
-## Phase 4: Growth
-- [ ] French (Louis Segond 1910) and other languages
-- [ ] Accounts and cross-device sync (Firebase Auth + Firestore, see docs/SYNC.md)
-- [ ] Reading plans
-- [ ] Web version
+### Done
+
+- [x] Bible database build script and bundled public-domain English texts (OEB default, KJV; 31,102 verses each)
+- [x] Content version check: `content_version.txt` compared with the installed database; replaced atomically (#63)
+- [x] Reader: book and chapter picker (#16)
+- [x] Verse deep link: open the chapter and scroll to the verse
+- [x] Daily verse screen (#22), with a 10-reference list for now
+- [x] Error handling and logging hooks (log only)
+- [x] Bottom navigation shell, light and dark theme, unit and widget tests, CI
+
+### In review
+
+- [ ] Reader: previous/next chapter, verse selection (#17), translation switcher for OEB and KJV (#18), remember last position (#19), settings screen with font size and theme mode (#20) — PR #66
+- [ ] Daily verse reminder (#23), curated list of 365 references (#21), backup rules that exclude `bible.db` (#25), contributor guide (#57) — PR #67
+- [ ] Accessibility pass and localization scaffolding (#26), MVP 1 test suite (#27) — PR #68
+- [ ] Opt-in crash reporting with Firebase Crashlytics (#24) — PR #69
+- [ ] Riverpod 3 upgrade — PR #64 (Renovate) and PR #58 (Dependabot)
+
+### Planned
+
+- [ ] Release pipeline: signing and beta distribution (#29)
+- [ ] Store readiness: privacy policy, listing and screenshots (#28)
+- [ ] Close tracking issue #30 when the MVP 1 beta is out
+
+## MVP 2: Personal study (tracking #40)
+
+- [ ] Spike: confirm FTS5 on the oldest supported Android (7.0) with `sqflite` (#31). If FTS5 is missing, move to a bundled SQLite (decision 16)
+- [ ] `user.db`: schema, migrations and `UserDataRepository` (#32)
+- [ ] Build the search index in the Bible database (#33)
+- [ ] Search screen (#34)
+- [ ] Bookmarks (#35)
+- [ ] Highlights (#36)
+- [ ] Highlight part of a verse by word range (#72)
+- [ ] Notes on verses (#37)
+- [ ] Share a verse as text (#38)
+- [ ] Share a verse as an image (#39)
+- [ ] More public-domain English translations: WEB, BBE, BSB (#70)
+
+## Phase 3: Hebrew study (tracking #47)
+
+- [ ] Choose Hebrew sources and confirm licences (#41)
+- [ ] Hebrew data pipeline: `words` and `lexicon` tables (#42)
+- [ ] Hebrew reading mode, right to left (#43)
+- [ ] Parallel view: Hebrew and English (#44)
+- [ ] Word-by-word study sheet (#45)
+- [ ] Strong's lexicon and occurrence search (#46)
+- [ ] Hebrew New Testament: Delitzsch, public domain (#73)
+
+## Phase 4: Growth (tracking #56)
+
+- [ ] Firebase project setup, dev/prod flavors and App Check (#48)
+- [ ] Firestore Security Rules and emulator tests (#49)
+- [ ] Sign-in: Apple, Google and email, and the account screen (#50)
+- [ ] Sync engine: push and pull between `user.db` and Firestore (#51)
+- [ ] Account lifecycle: switch account, delete account, export data (#52)
+- [ ] French: Louis Segond 1910 and UI translation (#53)
+- [ ] More public-domain French versions: Darby, Martin, Ostervald (#74)
+- [ ] Reading plans (#54)
+- [ ] Web version (#55)
+- [ ] Spike: licensed translations (NLT, Good News Bible, NKJV, NIV, ESV) (#71)
+- [ ] Optional: Docker dev toolchain (#59)

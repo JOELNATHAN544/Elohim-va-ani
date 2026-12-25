@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Elohim va'ani - HTML prototype</title>
+  <link rel="icon" href="../assets/branding/icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="proto-topbar">
+    <button id="panelToggle" class="proto-topbar-btn" aria-expanded="false" aria-controls="protoPanel">Prototype menu</button>
+  </header>
+
+  <aside class="proto-panel" id="protoPanel" aria-label="Prototype menu">
+    <div class="panel-head">
+      <img src="../assets/branding/icon.png" alt="" width="44" height="44" class="panel-logo">
+      <div>
+        <h1>Elohim va'ani</h1>
+        <p>HTML prototype &middot; sample data only</p>
+      </div>
+    </div>
+
+    <p class="panel-note">
+      Screens and flows from
+      <a href="https://github.com/JOELNATHAN544/Elohim-va-ani/blob/main/docs/SCREENS.md" target="_blank" rel="noopener">docs/SCREENS.md</a>.
+      The Bible text is a small sample from <code>assets/db/bible.db</code>.
+      Prototype settings and saved items stay in this browser.
+    </p>
+
+    <nav class="panel-nav" aria-label="Prototype screens">
+      <h2>Opening</h2>
+      <button class="panel-link" data-action="splash">Splash (launch screen) <span class="pill">Opening</span></button>
+      <button class="panel-link" data-action="notfound">Not found <span class="pill">Shared</span></button>
+
+      <h2>MVP 1</h2>
+      <button class="panel-link" data-action="open-reader" data-book="19" data-chapter="23">Reader &middot; Psalms 23 <span class="pill mvp1">In review</span></button>
+      <button class="panel-link" data-action="open-reader" data-book="43" data-chapter="3">Reader &middot; John 3 <span class="pill mvp1">In review</span></button>
+      <button class="panel-link" data-action="open-reader" data-book="19" data-chapter="23" data-picker="1">Book and chapter picker <span class="pill mvp1">In review</span></button>
+      <button class="panel-link" data-go="/daily">Verse of the day <span class="pill mvp1">Implemented</span></button>
+      <button class="panel-link" data-go="/settings">Settings <span class="pill mvp1">In review</span></button>
+
+      <h2>MVP 2 preview</h2>
+      <button class="panel-link" data-action="open-search">Search (top icon) <span class="pill mvp2">Planned</span></button>
+      <button class="panel-link" data-go="/saved?tab=bookmarks">Saved &middot; Bookmarks <span class="pill mvp2">Planned</span></button>
+      <button class="panel-link" data-go="/saved?tab=highlights">Saved &middot; Highlights <span class="pill mvp2">Planned</span></button>
+      <button class="panel-link" data-go="/saved?tab=notes">Saved &middot; Notes <span class="pill mvp2">Planned</span></button>
+      <button class="panel-link" data-action="select-verse">Verse actions &middot; John 3:16 <span class="pill mvp2">Planned</span></button>
+      <button class="panel-link" data-action="open-reader" data-book="50" data-chapter="4" data-verse="13" data-note="1">Note sheet &middot; Philippians 4:13 <span class="pill mvp2">Planned</span></button>
+      <button class="panel-link" data-action="open-reader" data-book="43" data-chapter="3" data-verse="16" data-share="1">Share sheet &middot; John 3:16 <span class="pill mvp2">Planned</span></button>
+
+      <h2>Phase 3 preview</h2>
+      <button class="panel-link" data-action="hebrew">Hebrew reading &middot; Psalms 23 (WLC) <span class="pill phase3">Planned</span></button>
+      <button class="panel-link" data-action="parallel">Parallel view &middot; Psalms 23 <span class="pill phase3">Planned</span></button>
+      <button class="panel-link" data-action="word-sheet">Word study sheet <span class="pill phase3">Planned</span></button>
+      <button class="panel-link" data-go="/lexicon/H3068">Lexicon &middot; H3068 <span class="pill phase3">Planned</span></button>
+
+      <h2>Phase 4 preview</h2>
+      <button class="panel-link" data-go="/account">Account <span class="pill phase4">Planned</span></button>
+      <button class="panel-link" data-go="/plans">Reading plans <span class="pill phase4">Planned</span></button>
+
+      <h2>States to try</h2>
+      <button class="panel-link" data-action="demo-reader-error">Reader: load error <span class="pill state">State</span></button>
+      <button class="panel-link" data-action="demo-reader-slow">Reader: loading</button>
+      <button class="panel-link" data-action="demo-daily-error">Daily verse: load error <span class="pill state">State</span></button>
+      <button class="panel-link" data-action="demo-search-error">Search: error</button>
+      <button class="panel-link" data-action="demo-empty">Empty chapter: Genesis 1 in OEB <span class="pill state">State</span></button>
+    </nav>
+
+    <div class="panel-foot">
+      <button id="resetProto" class="panel-reset">Reset sample data</button>
+      <p class="panel-credit">Noto Serif is used under the SIL Open Font License. Hebrew sample: Sefaria (Miqra according to the Masorah).</p>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="phone" id="phone">
+      <div id="app" class="app" data-theme="light"></div>
+    </div>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

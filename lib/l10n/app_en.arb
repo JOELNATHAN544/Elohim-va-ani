@@ -30,8 +30,8 @@
     "placeholders": {"verse": {"type": "int"}, "text": {"type": "String"}}
   },
   "translationTooltip": "Translation",
-  "previous": "Previous",
-  "next": "Next",
+  "previousChapter": "Previous chapter",
+  "nextChapter": "Next chapter",
   "clearSelection": "Clear selection",
   "oldTestament": "Old Testament",
   "newTestament": "New Testament",

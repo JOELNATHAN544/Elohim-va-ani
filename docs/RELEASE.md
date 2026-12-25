@@ -47,3 +47,7 @@ A workflow triggered by a `v*` tag should build a signed Android App Bundle and 
 | Ads or advertising id | No |
 
 - [ ] Notification permission is asked only when the user turns the reminder on
+
+## Test builds
+
+Every merge to `main` replaces the pre-release **Test build (latest main)** on the repository's Releases page with an installable `elohim-vaani-test.apk`. It is signed with the debug key, so it is for testers only. Install: open the file on an Android phone and allow installs from that source. A phone that has a build signed with another key must uninstall it first.

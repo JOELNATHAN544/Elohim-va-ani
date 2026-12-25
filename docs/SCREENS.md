@@ -98,7 +98,8 @@ Status: **In review** (PRs #66, #67, #69). In `main` it is a placeholder. A scro
 
 1. **Appearance.** Segmented control: System, Light, Dark, with icons. Applies to the whole app at once.
 2. **Text size.** Slider from 80% to 160% in 8 steps. The percent shows while dragging. Below it, a bordered preview box with rounded corners and the sentence "In the beginning God created the heavens and the earth." in Noto Serif at the chosen size.
-3. **Translation.** Radio list of the translations in `bible.db`. Each row shows the name (for example "Berean Standard Bible") with the code below it ("BSB").
+3. **Translation.** Radio list of the translations in `bible.db`, grouped under a heading for each language (English, Français, Español). Each row shows the name (for example "Berean Standard Bible") with the code below it ("BSB").
+4. **Language.** Radio list: "Phone language" (default), English, Français, Español. It sets the language of the app's own menus and buttons, and of the daily reminder. It does not change the Bible text; that is the Translation setting. The choice is saved as `ui_language` and applies at once.
 4. **Daily verse.** Switch "Daily verse reminder" with the subtitle "A notification with the verse of the day." Below it, the row "Reminder time" (disabled while the switch is off) shows the time (default 8:00 AM) with a clock icon. Tap it to open the system time picker.
    - Turning the switch on first asks for notification permission. If the user refuses, the switch stays off and a snackbar says: "Notifications are turned off for this app. Allow them in your phone settings to get the reminder."
 

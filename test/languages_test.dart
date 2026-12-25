@@ -112,8 +112,8 @@ void main() {
           translationCodes: ['BSB', 'PGR', 'RV1909'],
         ),
       );
-      expect(find.text('English'), findsOneWidget);
-      expect(find.text('Français'), findsOneWidget);
+      expect(find.text('English'), findsWidgets);
+      expect(find.text('Français'), findsWidgets);
       await tester.scrollUntilVisible(
         find.text('Español'),
         100,

@@ -33,14 +33,14 @@ Last updated: 2026-12-24, `main` at `0f5e628`.
 ## MVP 2: Personal study (tracking #40)
 
 - [ ] Spike: confirm FTS5 on the oldest supported Android (7.0) with `sqflite` (#31). If FTS5 is missing, move to a bundled SQLite (decision 16)
-- [ ] `user.db`: schema, migrations and `UserDataRepository` (#32)
+- [ ] `user.db`: schema, migrations and `UserDataRepository` (#32). **In review**, user data PR
 - [ ] Build the search index in the Bible database (#33)
 - [ ] Search screen (#34)
-- [ ] Bookmarks (#35)
-- [ ] Highlights (#36)
+- [ ] Bookmarks (#35). **In review**, user data PR
+- [ ] Highlights (#36). **In review**, user data PR
 - [ ] Highlight part of a verse by word range (#72)
-- [ ] Notes on verses (#37)
-- [ ] Share a verse as text (#38)
+- [ ] Notes on verses (#37). **In review**, user data PR
+- [ ] Share a verse as text (#38). **In review**, user data PR (reader and daily verse)
 - [ ] Share a verse as an image (#39)
 - [ ] More public-domain English translations: WEB, BBE, BSB (#70)
 

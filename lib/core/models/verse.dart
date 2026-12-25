@@ -18,6 +18,9 @@ class Verse {
 
   String get reference => '${bookById(book).name} $chapter:$verse';
 
+  /// Text, then the reference and translation: what Copy and Share send.
+  String get shareText => '$text\n— $reference ($translation)';
+
   factory Verse.fromMap(Map<String, Object?> m) => Verse(
     translation: m['translation'] as String,
     book: m['book'] as int,

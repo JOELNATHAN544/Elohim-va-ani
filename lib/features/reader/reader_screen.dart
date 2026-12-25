@@ -12,10 +12,16 @@ import '../../core/models/verse.dart';
 import '../../core/providers.dart';
 import '../../core/settings/reading_position.dart';
 import '../../core/settings/settings.dart';
+import '../../core/services/share_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/highlight_colors.dart';
+import '../../core/user_data/providers.dart';
+import '../../core/user_data/user_data.dart';
 import '../../l10n/context_l10n.dart';
 import '../../core/widgets/async_value_view.dart';
 import 'chapter_picker.dart';
+import 'note_editor.dart';
+import 'verse_actions.dart';
 
 /// Verses of one chapter in the selected translation.
 final chapterProvider =
@@ -153,9 +159,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   }
 
   Future<void> _copy(Verse v) async {
-    await Clipboard.setData(
-      ClipboardData(text: '${v.text}\n— ${v.reference} (${v.translation})'),
-    );
+    await Clipboard.setData(ClipboardData(text: v.shareText));
     if (!mounted) return;
     setState(() => _selected = null);
     ScaffoldMessenger.of(context).showSnackBar(
@@ -166,9 +170,46 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     );
   }
 
+  VerseRef _ref(int verse) =>
+      (book: widget.book, chapter: widget.chapter, verse: verse);
+
+  /// Runs a change to the saved data, telling the user if it fails.
+  Future<void> _save(Future<void> Function() change) async {
+    try {
+      await change();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.saveFailed)));
+    }
+  }
+
+  Future<void> _share(Verse v) async {
+    try {
+      await ref.read(shareServiceProvider).shareText(v.shareText);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.shareFailed)));
+    }
+  }
+
+  Future<void> _pickHighlight(int verse, Highlight? current) async {
+    final result = await showHighlightPicker(context, current: current?.color);
+    if (result == null || !mounted) return;
+    final actions = ref.read(userDataActionsProvider);
+    await _save(
+      () => actions.setHighlight(
+        _ref(verse),
+        result.remove || result.color == current?.color ? null : result.color,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final loc = (book: widget.book, chapter: widget.chapter);
+    final marks = ref.watch(chapterMarksProvider(loc));
     final verses = ref.watch(chapterProvider(loc));
     final settings = ref.watch(settingsProvider);
     final translations = ref.watch(translationsProvider).valueOrNull;
@@ -229,7 +270,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                   ref.invalidate(bibleRepositoryProvider);
                   ref.invalidate(chapterProvider(loc));
                 },
-                data: (verses) => _chapterBody(verses, settings.fontScale),
+                data: (verses) =>
+                    _chapterBody(verses, settings.fontScale, marks),
               ),
             ),
             _selected == null
@@ -237,22 +279,33 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                     onPrevious: prev == null ? null : () => _go(prev),
                     onNext: next == null ? null : () => _go(next),
                   )
-                : _VerseActionBar(
-                    onCopy: () {
-                      final v = verses.valueOrNull?.firstWhere(
-                        (v) => v.verse == _selected,
-                      );
-                      if (v != null) _copy(v);
-                    },
-                    onClose: () => setState(() => _selected = null),
-                  ),
+                : _selectedBar(verses.valueOrNull, marks),
           ],
         ),
       ),
     );
   }
 
-  Widget _chapterBody(List<Verse> verses, double scale) {
+  Widget _selectedBar(List<Verse>? verses, ChapterMarks marks) {
+    final selected = _selected!;
+    final v = verses?.where((v) => v.verse == selected).firstOrNull;
+    final actions = ref.read(userDataActionsProvider);
+    final bookmarked = marks.bookmarked.contains(selected);
+    return VerseActionBar(
+      bookmarked: bookmarked,
+      highlighted: marks.highlights.containsKey(selected),
+      hasNote: marks.notes.contains(selected),
+      onBookmark: () =>
+          _save(() => actions.toggleBookmark(_ref(selected), on: !bookmarked)),
+      onHighlight: () => _pickHighlight(selected, marks.highlights[selected]),
+      onNote: () => showNoteEditor(context, _ref(selected)),
+      onCopy: v == null ? null : () => _copy(v),
+      onShare: v == null ? null : () => _share(v),
+      onClose: () => setState(() => _selected = null),
+    );
+  }
+
+  Widget _chapterBody(List<Verse> verses, double scale, ChapterMarks marks) {
     if (verses.isEmpty) {
       return Center(
         child: Padding(
@@ -297,12 +350,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
       final isTarget = v.verse == widget.verse;
       final isSelected = v.verse == _selected;
+      final highlight = marks.highlights[v.verse];
+      final isBookmarked = marks.bookmarked.contains(v.verse);
+      final hasNote = marks.notes.contains(v.verse);
       children.add(
         Semantics(
           button: true,
           selected: isSelected,
           // Read the verse as one phrase: "Verse 16: For God so loved...".
-          label: context.l10n.verseSemantics(v.verse, v.text),
+          label: [
+            context.l10n.verseSemantics(v.verse, v.text),
+            if (isBookmarked) context.l10n.hasBookmark,
+            if (hasNote) context.l10n.hasNote,
+          ].join(', '),
           excludeSemantics: true,
           child: InkWell(
             borderRadius: BorderRadius.circular(8),
@@ -320,7 +380,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                     ? scheme.primaryContainer
                     : isTarget
                     ? scheme.secondaryContainer
-                    : null,
+                    : highlight == null
+                    ? null
+                    : highlightBackground(
+                        highlight.color,
+                        Theme.of(context).brightness,
+                      ),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text.rich(
@@ -328,6 +393,24 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                   children: [
                     TextSpan(text: '${v.verse} ', style: numberStyle),
                     TextSpan(text: v.text),
+                    if (isBookmarked)
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Icon(
+                          Icons.bookmark,
+                          size: 16 * scale,
+                          color: scheme.primary,
+                        ),
+                      ),
+                    if (hasNote)
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Icon(
+                          Icons.sticky_note_2,
+                          size: 16 * scale,
+                          color: scheme.primary,
+                        ),
+                      ),
                   ],
                 ),
                 style: verseStyle,
@@ -391,38 +474,6 @@ class _ChapterNavBar extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _VerseActionBar extends StatelessWidget {
-  const _VerseActionBar({required this.onCopy, required this.onClose});
-
-  final VoidCallback onCopy;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-        child: Row(
-          children: [
-            TextButton.icon(
-              onPressed: onCopy,
-              icon: const Icon(Icons.copy),
-              label: Text(context.l10n.copy),
-            ),
-            const Spacer(),
-            IconButton(
-              onPressed: onClose,
-              icon: const Icon(Icons.close),
-              tooltip: context.l10n.clearSelection,
-            ),
-          ],
-        ),
       ),
     );
   }

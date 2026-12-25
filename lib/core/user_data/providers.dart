@@ -1,0 +1,120 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'sqlite_user_data_repository.dart';
+import 'user_data.dart';
+
+final userDataRepositoryProvider = FutureProvider<UserDataRepository>((
+  ref,
+) async {
+  final repo = await SqliteUserDataRepository.open();
+  ref.onDispose(repo.close);
+  return repo;
+});
+
+/// Bumped after every change, so the lists below reload.
+final userDataRevisionProvider = StateProvider<int>((ref) => 0);
+
+final bookmarksProvider = FutureProvider<List<Bookmark>>((ref) async {
+  ref.watch(userDataRevisionProvider);
+  return (await ref.watch(userDataRepositoryProvider.future)).bookmarks();
+});
+
+final highlightsProvider = FutureProvider<List<Highlight>>((ref) async {
+  ref.watch(userDataRevisionProvider);
+  return (await ref.watch(userDataRepositoryProvider.future)).highlights();
+});
+
+final notesProvider = FutureProvider<List<Note>>((ref) async {
+  ref.watch(userDataRevisionProvider);
+  return (await ref.watch(userDataRepositoryProvider.future)).notes();
+});
+
+/// What the user saved on the verses of one chapter, for the reader.
+class ChapterMarks {
+  const ChapterMarks({
+    this.bookmarked = const {},
+    this.highlights = const {},
+    this.notes = const {},
+  });
+
+  final Set<int> bookmarked;
+  final Map<int, Highlight> highlights;
+  final Set<int> notes;
+}
+
+typedef ChapterKey = ({int book, int chapter});
+
+final chapterMarksProvider = Provider.family<ChapterMarks, ChapterKey>((
+  ref,
+  key,
+) {
+  return ChapterMarks(
+    bookmarked: {
+      for (final b in ref.watch(bookmarksProvider).valueOrNull ?? <Bookmark>[])
+        if (b.book == key.book && b.chapter == key.chapter) b.verse,
+    },
+    highlights: {
+      for (final h
+          in ref.watch(highlightsProvider).valueOrNull ?? <Highlight>[])
+        if (h.book == key.book && h.chapter == key.chapter) h.verse: h,
+    },
+    notes: {
+      for (final n in ref.watch(notesProvider).valueOrNull ?? <Note>[])
+        if (n.book == key.book && n.chapter == key.chapter) n.verse,
+    },
+  );
+});
+
+/// Changes the user's saved data and refreshes the lists.
+class UserDataActions {
+  UserDataActions(this._ref);
+
+  final Ref _ref;
+
+  Future<UserDataRepository> get _repo =>
+      _ref.read(userDataRepositoryProvider.future);
+
+  void _changed() => _ref.read(userDataRevisionProvider.notifier).state++;
+
+  Future<void> toggleBookmark(VerseRef ref, {required bool on}) async {
+    final repo = await _repo;
+    if (on) {
+      await repo.addBookmark(ref);
+    } else {
+      for (final b in await repo.bookmarks()) {
+        if (b.ref == ref) await repo.delete(UserItemKind.bookmark, b.id);
+      }
+    }
+    _changed();
+  }
+
+  /// Sets the color, or removes the highlight when [color] is null.
+  Future<void> setHighlight(VerseRef ref, HighlightColor? color) async {
+    final repo = await _repo;
+    if (color != null) {
+      await repo.setHighlight(ref, color);
+    } else {
+      for (final h in await repo.highlights()) {
+        if (h.ref == ref) await repo.delete(UserItemKind.highlight, h.id);
+      }
+    }
+    _changed();
+  }
+
+  Future<void> saveNote(VerseRef ref, String body) async {
+    await (await _repo).saveNote(ref, body);
+    _changed();
+  }
+
+  Future<void> delete(UserItemKind kind, String id) async {
+    await (await _repo).delete(kind, id);
+    _changed();
+  }
+
+  Future<void> restore(UserItemKind kind, String id) async {
+    await (await _repo).restore(kind, id);
+    _changed();
+  }
+}
+
+final userDataActionsProvider = Provider<UserDataActions>(UserDataActions.new);

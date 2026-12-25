@@ -390,6 +390,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send a test crash (debug builds only)'**
   String get sendTestCrash;
+
+  /// No description provided for @navSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get navSaved;
+
+  /// No description provided for @bookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark'**
+  String get bookmark;
+
+  /// No description provided for @removeBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bookmark'**
+  String get removeBookmark;
+
+  /// No description provided for @highlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get highlight;
+
+  /// No description provided for @removeHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove highlight'**
+  String get removeHighlight;
+
+  /// No description provided for @highlightYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get highlightYellow;
+
+  /// No description provided for @highlightGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get highlightGreen;
+
+  /// No description provided for @highlightBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get highlightBlue;
+
+  /// No description provided for @highlightPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get highlightPink;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @noteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a note'**
+  String get noteHint;
+
+  /// No description provided for @noteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get noteSaved;
+
+  /// No description provided for @deleteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get deleteNote;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Try again.'**
+  String get saveFailed;
+
+  /// No description provided for @savedBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get savedBookmarks;
+
+  /// No description provided for @savedHighlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights'**
+  String get savedHighlights;
+
+  /// No description provided for @savedNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get savedNotes;
+
+  /// No description provided for @emptyBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarks yet. Select a verse and tap Bookmark.'**
+  String get emptyBookmarks;
+
+  /// No description provided for @emptyHighlights.
+  ///
+  /// In en, this message translates to:
+  /// **'No highlights yet. Select a verse and tap Highlight.'**
+  String get emptyHighlights;
+
+  /// No description provided for @emptyNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet. Select a verse and tap Note.'**
+  String get emptyNotes;
+
+  /// No description provided for @sortBibleOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Bible order'**
+  String get sortBibleOrder;
+
+  /// No description provided for @sortDateAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Date added'**
+  String get sortDateAdded;
+
+  /// No description provided for @searchNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in notes'**
+  String get searchNotes;
+
+  /// No description provided for @noNotesMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes match your search.'**
+  String get noNotesMatch;
+
+  /// No description provided for @itemDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get itemDeleted;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @deleteItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {reference}'**
+  String deleteItem(String reference);
+
+  /// No description provided for @hasBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'bookmarked'**
+  String get hasBookmark;
+
+  /// No description provided for @hasNote.
+  ///
+  /// In en, this message translates to:
+  /// **'has a note'**
+  String get hasNote;
 }
 
 class _AppLocalizationsDelegate

@@ -182,4 +182,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sendTestCrash => 'Send a test crash (debug builds only)';
+
+  @override
+  String get navSaved => 'Saved';
+
+  @override
+  String get bookmark => 'Bookmark';
+
+  @override
+  String get removeBookmark => 'Remove bookmark';
+
+  @override
+  String get highlight => 'Highlight';
+
+  @override
+  String get removeHighlight => 'Remove highlight';
+
+  @override
+  String get highlightYellow => 'Yellow';
+
+  @override
+  String get highlightGreen => 'Green';
+
+  @override
+  String get highlightBlue => 'Blue';
+
+  @override
+  String get highlightPink => 'Pink';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get noteHint => 'Write a note';
+
+  @override
+  String get noteSaved => 'Saved';
+
+  @override
+  String get deleteNote => 'Delete note';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get saveFailed => 'Could not save. Try again.';
+
+  @override
+  String get savedBookmarks => 'Bookmarks';
+
+  @override
+  String get savedHighlights => 'Highlights';
+
+  @override
+  String get savedNotes => 'Notes';
+
+  @override
+  String get emptyBookmarks =>
+      'No bookmarks yet. Select a verse and tap Bookmark.';
+
+  @override
+  String get emptyHighlights =>
+      'No highlights yet. Select a verse and tap Highlight.';
+
+  @override
+  String get emptyNotes => 'No notes yet. Select a verse and tap Note.';
+
+  @override
+  String get sortBibleOrder => 'Bible order';
+
+  @override
+  String get sortDateAdded => 'Date added';
+
+  @override
+  String get searchNotes => 'Search in notes';
+
+  @override
+  String get noNotesMatch => 'No notes match your search.';
+
+  @override
+  String get itemDeleted => 'Deleted';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String deleteItem(String reference) {
+    return 'Delete $reference';
+  }
+
+  @override
+  String get hasBookmark => 'bookmarked';
+
+  @override
+  String get hasNote => 'has a note';
 }

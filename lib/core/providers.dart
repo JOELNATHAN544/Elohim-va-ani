@@ -27,6 +27,7 @@ const Map<String, String> translationNames = {
   'NHEB': 'New Heart English Bible',
   // Most of the Old Testament has no text in the source we use.
   'OEB': 'Open English Bible (New Testament only)',
+  'LSG': 'Louis Segond (1910)',
   'PGR': 'Perret-Gentil et Rilliet (1866)',
   'RV1909': 'Reina-Valera (1909)',
 };

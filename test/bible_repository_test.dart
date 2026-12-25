@@ -22,6 +22,7 @@ void main() {
       'BBE',
       'BSB',
       'KJV',
+      'LSG',
       'NHEB',
       'OEB',
       'PGR',

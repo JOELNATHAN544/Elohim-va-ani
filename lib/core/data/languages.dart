@@ -18,6 +18,7 @@ const Map<String, BibleLanguage> translationLanguages = {
   'KJV': BibleLanguage.en,
   'NHEB': BibleLanguage.en,
   'OEB': BibleLanguage.en,
+  'LSG': BibleLanguage.fr,
   'PGR': BibleLanguage.fr,
   'RV1909': BibleLanguage.es,
 };

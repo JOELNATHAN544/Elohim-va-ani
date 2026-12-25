@@ -86,6 +86,46 @@ jobs:
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 7
 
+  # Puts an installable Android build on the repository's Releases page after every
+  # merge to main, so testers can download it on a phone. It is signed with the
+  # debug key (no release keystore yet, see docs/RELEASE.md), so it is for testing,
+  # not for the stores. The release is replaced each time.
+  test-build:
+    name: Publish test APK (Releases)
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - run: flutter build apk --release
+
+      - name: Replace the "test-build" pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk elohim-vaani-test.apk
+          gh release delete test-build --cleanup-tag --yes || true
+          gh release create test-build elohim-vaani-test.apk \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "Test build (latest main)" \
+            --notes "Built from commit $GITHUB_SHA. For testing only: signed with the debug key, not for the stores. Install it by opening this file on an Android phone and allowing installs from this source."
+
   integration:
     name: Integration test (Android emulator)
     needs: check

@@ -57,23 +57,47 @@ void main() {
     await db.close();
   });
 
-  testWidgets('search finds Psalm 23 in the real database', (tester) async {
-    app.main();
-    await tester.pumpAndSettle(const Duration(seconds: 1));
-    await _settle(tester, find.byTooltip('Search'));
-    await tester.tap(find.byTooltip('Search'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(EditableText), 'shepherd');
-    await _settle(tester, find.text('Psalms 23:1'));
-    expect(find.text('Psalms 23:1'), findsOneWidget);
-  });
+  testWidgets(
+    'search finds Psalm 23 in the real database',
+    timeout: const Timeout(Duration(minutes: 4)),
+    (tester) async {
+      // A focused text field blinks its cursor forever, so pumpAndSettle would
+      // never finish on the search screen: pump for a set time instead.
+      app.main();
+      await _pumpFor(tester, const Duration(seconds: 2));
+      await _settle(tester, find.byTooltip('Search'));
+      _log('app is up');
+      await tester.tap(find.byTooltip('Search'));
+      await _pumpFor(tester, const Duration(seconds: 1));
+      await _settle(tester, find.byType(EditableText));
+      _log('search screen is open');
+      await tester.enterText(find.byType(EditableText), 'shepherd');
+      await _settle(tester, find.text('Psalms 23:1'));
+      _log('results are showing');
+      expect(find.text('Psalms 23:1'), findsOneWidget);
+    },
+  );
 }
 
-/// Pumps until [finder] matches, or fails after about 30 seconds.
+void _log(String message) {
+  // ignore: avoid_print
+  print('[integration] ${DateTime.now().toIso8601String()} $message');
+}
+
+/// Pumps frames for [duration] without waiting for the screen to go idle.
+Future<void> _pumpFor(WidgetTester tester, Duration duration) async {
+  final end = DateTime.now().add(duration);
+  while (DateTime.now().isBefore(end)) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// Pumps until [finder] matches, or fails after about a minute.
 Future<void> _settle(WidgetTester tester, Finder finder) async {
   for (var i = 0; i < 60; i++) {
     await tester.pump(const Duration(milliseconds: 500));
     if (finder.evaluate().isNotEmpty) return;
   }
+  _log('timed out waiting for $finder');
   fail('Timed out waiting for $finder');
 }

@@ -72,24 +72,29 @@ bool isSafeReminderPayload(String payload) =>
 /// app comes back to the foreground, which also tops the 30 day window up.
 final reminderBootstrapProvider = Provider<void>((ref) {
   final service = ref.watch(notificationServiceProvider);
-  var generation = 0;
+  var requested = 0;
+  var queue = Future<void>.value();
 
-  Future<void> sync() async {
-    // If settings change while a sync is running, the older one stops early
-    // instead of overwriting the newer schedule.
-    final mine = ++generation;
-    try {
-      final repository = await ref.read(bibleRepositoryProvider.future);
-      if (mine != generation) return;
-      await syncReminders(
-        service: service,
-        repository: repository,
-        settings: ref.read(settingsProvider),
-        now: ref.read(clockProvider)(),
-      );
-    } catch (e, st) {
-      AppLog.e('Could not update reminders', e, st);
-    }
+  /// Syncs run one at a time, so two of them never interleave their calls to
+  /// the notification plugin. A sync that has not started yet when a newer one
+  /// is requested is skipped, and the newer one reads the latest settings, so
+  /// the last change always wins.
+  Future<void> sync() {
+    final mine = ++requested;
+    return queue = queue.then((_) async {
+      if (mine != requested) return;
+      try {
+        final repository = await ref.read(bibleRepositoryProvider.future);
+        await syncReminders(
+          service: service,
+          repository: repository,
+          settings: ref.read(settingsProvider),
+          now: ref.read(clockProvider)(),
+        );
+      } catch (e, st) {
+        AppLog.e('Could not update reminders', e, st);
+      }
+    });
   }
 
   void open(String payload) {

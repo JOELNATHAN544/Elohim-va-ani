@@ -94,7 +94,7 @@ Future<void> _pumpFor(WidgetTester tester, Duration duration) async {
 
 /// Pumps until [finder] matches, or fails after about a minute.
 Future<void> _settle(WidgetTester tester, Finder finder) async {
-  for (var i = 0; i < 60; i++) {
+  for (var i = 0; i < 120; i++) {
     await tester.pump(const Duration(milliseconds: 500));
     if (finder.evaluate().isNotEmpty) return;
   }

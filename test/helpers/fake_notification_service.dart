@@ -11,6 +11,11 @@ class FakeNotificationService implements NotificationService {
   int requests = 0;
   int replaceCalls = 0;
   int cancelCalls = 0;
+
+  /// Makes [replaceSchedule] take this long, to test overlapping syncs.
+  Duration replaceDelay = Duration.zero;
+  int activeReplaces = 0;
+  int maxActiveReplaces = 0;
   List<ScheduledReminder> scheduled = [];
   final _taps = StreamController<String>.broadcast();
 
@@ -32,7 +37,11 @@ class FakeNotificationService implements NotificationService {
   @override
   Future<void> replaceSchedule(List<ScheduledReminder> reminders) async {
     replaceCalls++;
+    activeReplaces++;
+    if (activeReplaces > maxActiveReplaces) maxActiveReplaces = activeReplaces;
+    if (replaceDelay > Duration.zero) await Future<void>.delayed(replaceDelay);
     scheduled = List.of(reminders);
+    activeReplaces--;
   }
 
   @override

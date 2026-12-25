@@ -45,8 +45,14 @@ class DailyReference {
 /// * a mix of Old and New Testament, with Psalms, Proverbs, Isaiah and the
 ///   Gospels most represented, and themes of trust, peace, love, guidance,
 ///   gratitude and hope
-/// * no duplicates; to add one, append it, never reorder (the order decides
-///   which verse falls on which day)
+/// * no duplicates
+///
+/// The verse for a date is `list[daysSinceEpoch % list.length]`, so **any**
+/// change to the list (adding, removing or reordering) changes the verse on
+/// most dates. That is accepted: the list only changes in an app release, the
+/// app and the scheduled reminders both recompute from the installed list, and
+/// `test/daily_verse_list_test.dart` pins a few dates to literal references so
+/// a change to the list is a deliberate edit of those expected values.
 const List<DailyReference> dailyReferences = [
   DailyReference(1, 1, 1), // Genesis 1:1
   DailyReference(1, 1, 27), // Genesis 1:27

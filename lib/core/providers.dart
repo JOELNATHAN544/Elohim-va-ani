@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/bible_repository.dart';
+import 'data/languages.dart';
+import 'settings/settings.dart';
 
 /// Translation shown by default. It must have the whole Bible: OEB is not used
 /// because its source has almost no Old Testament text. More translations are
@@ -25,6 +27,13 @@ const Map<String, String> translationNames = {
   'NHEB': 'New Heart English Bible',
   // Most of the Old Testament has no text in the source we use.
   'OEB': 'Open English Bible (New Testament only)',
+  'PGR': 'Perret-Gentil et Rilliet (1866)',
+  'RV1909': 'Reina-Valera (1909)',
 };
 
 String translationName(String code) => translationNames[code] ?? code;
+
+/// The language of the selected translation. Book names follow it.
+final languageProvider = Provider<BibleLanguage>(
+  (ref) => languageOf(ref.watch(settingsProvider.select((s) => s.translation))),
+);

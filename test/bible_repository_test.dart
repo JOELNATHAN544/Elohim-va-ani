@@ -18,7 +18,15 @@ void main() {
   });
 
   test('lists the bundled translations in order', () async {
-    expect(await repo.translations(), ['BBE', 'BSB', 'KJV', 'NHEB', 'OEB']);
+    expect(await repo.translations(), [
+      'BBE',
+      'BSB',
+      'KJV',
+      'NHEB',
+      'OEB',
+      'PGR',
+      'RV1909',
+    ]);
   });
 
   test('reads a whole chapter in verse order', () async {

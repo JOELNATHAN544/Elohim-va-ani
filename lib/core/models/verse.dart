@@ -1,4 +1,5 @@
 import '../data/books.dart';
+import '../data/languages.dart';
 
 /// A single verse of a given translation.
 class Verse {
@@ -16,7 +17,8 @@ class Verse {
   final int verse;
   final String text;
 
-  String get reference => '${bookById(book).name} $chapter:$verse';
+  String get reference =>
+      '${bookName(book, languageOf(translation))} $chapter:$verse';
 
   /// Text, then the reference and translation: what Copy and Share send.
   String get shareText => '$text\n— $reference ($translation)';

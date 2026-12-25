@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/data/books.dart';
 import '../../core/data/chapter_navigation.dart';
+import '../../core/data/languages.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/context_l10n.dart';
 
@@ -10,18 +11,27 @@ import '../../l10n/context_l10n.dart';
 Future<ChapterRef?> showChapterPicker(
   BuildContext context, {
   int? currentBook,
+  BibleLanguage language = BibleLanguage.en,
 }) {
   return showModalBottomSheet<ChapterRef>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (_) => ChapterPickerSheet(initialBook: currentBook),
+    builder: (_) =>
+        ChapterPickerSheet(initialBook: currentBook, language: language),
   );
 }
 
 class ChapterPickerSheet extends StatefulWidget {
-  const ChapterPickerSheet({super.key, this.initialBook});
+  const ChapterPickerSheet({
+    super.key,
+    this.initialBook,
+    this.language = BibleLanguage.en,
+  });
+
+  /// Language the book names are shown in.
+  final BibleLanguage language;
 
   /// Book whose chapters are shown first, if any.
   final int? initialBook;
@@ -50,11 +60,13 @@ class _ChapterPickerSheetState extends State<ChapterPickerSheet> {
       builder: (context, controller) => book == null
           ? _BookList(
               controller: controller,
+              language: widget.language,
               onPick: (id) => setState(() => _book = id),
             )
           : _ChapterGrid(
               controller: controller,
               book: bookById(book),
+              language: widget.language,
               onBack: () => setState(() => _book = null),
               onPick: (chapter) =>
                   Navigator.of(context).pop((book: book, chapter: chapter)),
@@ -64,7 +76,13 @@ class _ChapterPickerSheetState extends State<ChapterPickerSheet> {
 }
 
 class _BookList extends StatelessWidget {
-  const _BookList({required this.controller, required this.onPick});
+  const _BookList({
+    required this.controller,
+    required this.onPick,
+    required this.language,
+  });
+
+  final BibleLanguage language;
 
   final ScrollController controller;
   final ValueChanged<int> onPick;
@@ -93,7 +111,7 @@ class _BookList extends StatelessWidget {
               ),
             ),
           ListTile(
-            title: Text(b.name),
+            title: Text(bookName(b.id, language)),
             trailing: Text('${b.chapters}'),
             onTap: () => onPick(b.id),
           ),
@@ -107,12 +125,14 @@ class _ChapterGrid extends StatelessWidget {
   const _ChapterGrid({
     required this.controller,
     required this.book,
+    required this.language,
     required this.onBack,
     required this.onPick,
   });
 
   final ScrollController controller;
   final BibleBook book;
+  final BibleLanguage language;
   final VoidCallback onBack;
   final ValueChanged<int> onPick;
 
@@ -126,7 +146,7 @@ class _ChapterGrid extends StatelessWidget {
             tooltip: context.l10n.allBooks,
             onPressed: onBack,
           ),
-          title: Text(book.name),
+          title: Text(bookName(book.id, language)),
           subtitle: Text(context.l10n.chaptersCount(book.chapters)),
         ),
         Expanded(

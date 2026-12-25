@@ -10,7 +10,7 @@
 
 ## Status
 
-MVP 1 in progress. The app has an offline Bible database (OEB and KJV), a reader that opens any book and chapter, a verse of the day screen, and the error and logging hooks. Reader extras, daily reminder, opt-in crash reports, accessibility and settings are in review. See the [roadmap](docs/ROADMAP.md) and the [docs index](docs/README.md).
+MVP 1 in progress. The app has an offline Bible database (OEB and KJV), a reader that opens any book and chapter, a verse of the day screen, and the error and logging hooks. Reader extras, daily reminder, opt-in crash reports, accessibility and settings are in review. See the [roadmap](docs/ROADMAP.md) and the [docs index](docs/README.md). A static HTML prototype of every screen, with sample data, is in [prototype/](prototype/README.md).
 
 ## Features
 
@@ -80,6 +80,7 @@ android/  ios/            Flutter platform projects
 test/                     unit and widget tests
 tools/build_bible_db.py   builds or extends the Bible database from CSV
 docs/                     architecture and roadmap
+prototype/                static HTML prototype of all screens (sample data)
 ```
 
 ## Bible texts and licensing

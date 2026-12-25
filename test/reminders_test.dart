@@ -173,6 +173,39 @@ void main() {
       expect(service.replaceCalls, before + 1);
     });
 
+    testWidgets(
+      'overlapping changes never run two syncs at once and the last wins',
+      (tester) async {
+        final service = FakeNotificationService()
+          ..replaceDelay = const Duration(milliseconds: 50);
+        await pumpApp(
+          tester,
+          repository: FakeBibleRepository(versesPerChapter: 200),
+          prefs: {'reminder_enabled': true, 'reminder_hour': 8},
+          overrides: [notificationServiceProvider.overrideWithValue(service)],
+        );
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(Scaffold).first),
+        );
+        final settings = container.read(settingsProvider.notifier);
+        // Three quick changes while the first sync is still running.
+        await settings.setReminderTime(9, 0);
+        await settings.setReminderTime(10, 0);
+        await settings.setReminderTime(11, 30);
+        await tester.pumpAndSettle(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+
+        expect(service.maxActiveReplaces, 1);
+        expect(
+          service.scheduled.every(
+            (r) => r.when.hour == 11 && r.when.minute == 30,
+          ),
+          isTrue,
+        );
+      },
+    );
+
     testWidgets('a tap opens that verse', (tester) async {
       final service = FakeNotificationService();
       final router = await pumpApp(

@@ -6,11 +6,11 @@ Two SQLite files, both opened with `sqflite`, plus preferences. Content and user
 
 ## 1. `bible.db` (content, read-only)
 
-Ships in `assets/db/bible.db`, copied to app storage on first run and opened read-only. Built by `tools/build_bible_db.py`. Current content: OEB and KJV, 31,102 verses each, content version 1.
+Ships in `assets/db/bible.db`, copied to app storage on first run and opened read-only. Built by `tools/build_bible_db.py`. Current content: BSB, BBE, KJV, NHEB and OEB (31,102 verses each; NHEB has 2 extra verses from different versification), content version 5, about 34 MB with the search index. Verses a translation leaves out are stored with empty text and are skipped when reading, so the reader shows its "not in this translation" note. OEB has empty text for most of the Old Testament because its source has none (decision 22).
 
 ```sql
 CREATE TABLE verses (
-  translation TEXT NOT NULL,    -- 'OEB', 'KJV', later 'LSG'
+  translation TEXT NOT NULL,    -- 'BSB', 'BBE', 'KJV', 'NHEB', 'OEB', later 'LSG'
   book        INTEGER NOT NULL, -- 1..66, canonical order
   chapter     INTEGER NOT NULL,
   verse       INTEGER NOT NULL,

@@ -10,16 +10,16 @@
 
 ## Status
 
-MVP 1 in progress. The app has an offline Bible database (OEB and KJV), a reader that opens any book and chapter, a verse of the day screen, and the error and logging hooks. Reader extras, daily reminder, opt-in crash reports, accessibility and settings are in review. See the [roadmap](docs/ROADMAP.md) and the [docs index](docs/README.md).
+MVP 1 in progress. The app has an offline Bible database (BSB, BBE, KJV, NHEB and part of OEB), a reader that opens any book and chapter, a verse of the day screen, and the error and logging hooks. Reader extras, daily reminder, opt-in crash reports, accessibility and settings are in review. See the [roadmap](docs/ROADMAP.md) and the [docs index](docs/README.md).
 
 ## Features
 
 | Feature | Phase | Status |
 |---|---|---|
-| Read any book and chapter (OEB) | MVP 1 | Implemented |
+| Read any book and chapter | MVP 1 | Implemented |
 | Verse deep link: open the chapter and scroll to the verse | MVP 1 | Implemented |
 | Daily verse screen | MVP 1 | Implemented (10 references; 365-reference list is #21) |
-| Translation switch (OEB and KJV) | MVP 1 | In review (#66) |
+| Translation switch (BSB, BBE, KJV, NHEB, OEB) | MVP 1 | Implemented |
 | Previous/next chapter, verse selection, saved position | MVP 1 | In review (#66) |
 | Settings: font size and dark mode | MVP 1 | In review (#66) |
 | Daily verse reminder | MVP 1 | In review (#67) |
@@ -79,7 +79,7 @@ lib/
   features/
     reader/               read book / chapter / verses
     daily_verse/          verse of the day
-assets/db/bible.db        bundled Bible texts (OEB, KJV)
+assets/db/bible.db        bundled Bible texts (BSB, BBE, KJV, NHEB, OEB)
 android/  ios/            Flutter platform projects
 test/                     unit and widget tests
 integration_test/         end-to-end test for a device or emulator
@@ -90,7 +90,17 @@ docs/                     architecture and roadmap
 
 ## Bible texts and licensing
 
-Only public-domain texts are bundled: **Open English Bible (OEB, default, modern English)** and **King James Version (KJV)**. Source: [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases) (MIT-licensed collection of public-domain texts). Hebrew (Open Scriptures / Sefaria) and Louis Segond 1910 (French) are planned. Modern copyrighted translations (NIV, ESV, ...) need a licence and are out of scope.
+Only public-domain (or CC0) texts are bundled. Source: [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases), checked 2026-12-25 against each text's own licence note there.
+
+| Code | Name | Licence | Notes |
+|---|---|---|---|
+| BSB | Berean Standard Bible (default) | CC0 | Modern English, complete |
+| BBE | Bible in Basic English (1949/1964) | Public domain | Simple vocabulary, complete |
+| KJV | King James Version | Public domain | Complete |
+| NHEB | New Heart English Bible | Public domain | Based on the World English Bible, complete |
+| OEB | Open English Bible | CC0 | **New Testament only** in this source, so it is no longer the default (decision 22) |
+
+The World English Bible itself is not in this source; NHEB is its maintained derivative. Hebrew (Open Scriptures / Sefaria) and Louis Segond 1910 (French) are planned. Modern copyrighted translations (NIV, ESV, ...) need a licence and are out of scope.
 
 To rebuild or add a translation:
 

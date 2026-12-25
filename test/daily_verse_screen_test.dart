@@ -38,7 +38,7 @@ DateTime dateWithRange() {
   throw StateError('no range in list');
 }
 
-String expectedLabel(DateTime date, [String translation = 'OEB']) =>
+String expectedLabel(DateTime date, [String translation = 'BSB']) =>
     '${referenceForDate(date).label} ($translation)';
 
 void main() {
@@ -56,7 +56,7 @@ void main() {
     final ref = referenceForDate(day);
     expect(
       find.textContaining(
-        'OEB Text of ${ref.book}:${ref.chapter}:${ref.firstVerse}',
+        'BSB Text of ${ref.book}:${ref.chapter}:${ref.firstVerse}',
       ),
       findsOneWidget,
     );
@@ -71,8 +71,8 @@ void main() {
       overrides: [clockProvider.overrideWithValue(() => day)],
     );
     final ref = referenceForDate(day);
-    final first = 'OEB Text of ${ref.book}:${ref.chapter}:${ref.firstVerse}';
-    final last = 'OEB Text of ${ref.book}:${ref.chapter}:${ref.lastVerse}';
+    final first = 'BSB Text of ${ref.book}:${ref.chapter}:${ref.firstVerse}';
+    final last = 'BSB Text of ${ref.book}:${ref.chapter}:${ref.lastVerse}';
     final text = tester
         .widgetList<Text>(find.textContaining(first))
         .map((t) => t.data!)

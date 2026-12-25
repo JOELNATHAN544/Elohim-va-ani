@@ -18,7 +18,7 @@ void main() {
   });
 
   test('lists the bundled translations in order', () async {
-    expect(await repo.translations(), ['KJV', 'OEB']);
+    expect(await repo.translations(), ['BBE', 'BSB', 'KJV', 'NHEB', 'OEB']);
   });
 
   test('reads a whole chapter in verse order', () async {
@@ -57,21 +57,76 @@ void main() {
     );
   });
 
-  test('every chapter of every book has text in every translation', () async {
-    // 1,189 chapters; a missing one would be a build-script bug.
-    var chapters = 0;
-    for (final tr in await repo.translations()) {
-      for (var book = 1; book <= 66; book++) {
-        final first = await repo.chapter(
-          translation: tr,
-          book: book,
-          chapter: 1,
-        );
-        expect(first, isNotEmpty, reason: '$tr book $book chapter 1');
-        chapters++;
+  test(
+    'every complete translation has text in chapter 1 of every book',
+    () async {
+      // OEB is left out: its source has almost no Old Testament text.
+      var chapters = 0;
+      for (final tr in ['BBE', 'BSB', 'KJV', 'NHEB']) {
+        for (var book = 1; book <= 66; book++) {
+          final first = await repo.chapter(
+            translation: tr,
+            book: book,
+            chapter: 1,
+          );
+          expect(first, isNotEmpty, reason: '$tr book $book chapter 1');
+          chapters++;
+        }
       }
+      expect(chapters, 264);
+    },
+  );
+
+  test('OEB has the New Testament but almost no Old Testament text', () async {
+    // A gap in the upstream data, not a build error (decision 22).
+    for (var book = 40; book <= 66; book++) {
+      final first = await repo.chapter(
+        translation: 'OEB',
+        book: book,
+        chapter: 1,
+      );
+      expect(first, isNotEmpty, reason: 'OEB book $book');
     }
-    expect(chapters, 132);
+    // The empty rows are skipped, so the reader shows "No text found".
+    expect(
+      await repo.chapter(translation: 'OEB', book: 1, chapter: 1),
+      isEmpty,
+    );
+    // Verses a modern translation leaves out are skipped too.
+    final mark944 = await repo.verse(
+      translation: 'BSB',
+      book: 41,
+      chapter: 9,
+      verse: 44,
+    );
+    expect(mark944, isNull);
+    final mark9 = await repo.chapter(translation: 'BSB', book: 41, chapter: 9);
+    expect(mark9.map((v) => v.verse), isNot(contains(44)));
+    expect(mark9.map((v) => v.verse), contains(43));
+  });
+
+  test('the new translations read like their sources', () async {
+    final bsb = await repo.verse(
+      translation: 'BSB',
+      book: 43,
+      chapter: 3,
+      verse: 16,
+    );
+    expect(bsb!.text, startsWith('For God so loved the world'));
+    final bbe = await repo.verse(
+      translation: 'BBE',
+      book: 1,
+      chapter: 1,
+      verse: 1,
+    );
+    expect(bbe!.text, startsWith('At the first God made'));
+    final nheb = await repo.verse(
+      translation: 'NHEB',
+      book: 19,
+      chapter: 23,
+      verse: 1,
+    );
+    expect(nheb!.text, contains('shepherd'));
   });
 
   test('Psalm 119 acrostic headings are not part of the verse text', () async {

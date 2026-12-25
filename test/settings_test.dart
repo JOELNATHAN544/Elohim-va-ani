@@ -23,7 +23,7 @@ void main() {
       final s = (await container()).read(settingsProvider);
       expect(s.themeMode, ThemeMode.system);
       expect(s.fontScale, 1.0);
-      expect(s.translation, 'OEB');
+      expect(s.translation, 'BSB');
     });
 
     test('changes persist across a restart', () async {

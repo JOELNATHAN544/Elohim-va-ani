@@ -114,7 +114,7 @@ void main() {
         repository: repo,
       );
       expect(
-        find.bySemanticsLabel('Verse 3: OEB Text of 1:1:3'),
+        find.bySemanticsLabel('Verse 3: BSB Text of 1:1:3'),
         findsOneWidget,
       );
       handle.dispose();

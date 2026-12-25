@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/bible_repository.dart';
 
-/// Translation shown by default. More translations are added as data, not code.
-const defaultTranslation = 'OEB';
+/// Translation shown by default. It must have the whole Bible: OEB is not used
+/// because its source has almost no Old Testament text. More translations are
+/// added as data, not code.
+const defaultTranslation = 'BSB';
 
 final bibleRepositoryProvider = FutureProvider<BibleRepository>(
   (ref) => SqliteBibleRepository.open(),
@@ -17,8 +19,12 @@ final translationsProvider = FutureProvider<List<String>>((ref) async {
 
 /// Human-readable names for the known translation codes.
 const Map<String, String> translationNames = {
-  'OEB': 'Open English Bible',
+  'BSB': 'Berean Standard Bible',
+  'BBE': 'Bible in Basic English',
   'KJV': 'King James Version',
+  'NHEB': 'New Heart English Bible',
+  // Most of the Old Testament has no text in the source we use.
+  'OEB': 'Open English Bible (New Testament only)',
 };
 
 String translationName(String code) => translationNames[code] ?? code;

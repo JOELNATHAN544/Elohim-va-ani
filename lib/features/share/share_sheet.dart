@@ -22,7 +22,7 @@ class ShareContent {
 
   final String text;
 
-  /// For example `John 3:16 (OEB)`.
+  /// For example `John 3:16 (BSB)`.
   final String reference;
   final String shareText;
 }

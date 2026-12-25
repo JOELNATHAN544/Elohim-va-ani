@@ -42,7 +42,7 @@ class DailyPassage {
   /// The verses joined into one paragraph.
   String get text => verses.map((v) => v.text).join(' ');
 
-  /// For example `Psalms 23:1-3 (OEB)`.
+  /// For example `Psalms 23:1-3 (BSB)`.
   String get label => '${reference.label} ($translation)';
 
   /// The text used for copying and sharing.

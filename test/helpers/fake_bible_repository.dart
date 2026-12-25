@@ -8,7 +8,7 @@ class FakeBibleRepository implements BibleRepository {
   FakeBibleRepository({
     this.versesPerChapter = 3,
     this.failures = 0,
-    this.translationCodes = const ['OEB', 'KJV'],
+    this.translationCodes = const ['BSB', 'KJV'],
     this.missingVerses = const {},
     this.hits = const [],
   });

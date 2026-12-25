@@ -1,6 +1,6 @@
 # Data model
 
-Last updated: 2026-12-24. `bible.db` and the versioned installer are **Implemented**. `user.db` is **Planned** for MVP 2 (#32).
+Last updated: 2026-12-24. `bible.db` and the versioned installer are **Implemented**. `user.db` is **In review** (#32): schema, migrations and `UserDataRepository` are in the user data PR.
 
 Two SQLite files, both opened with `sqflite`, plus preferences. Content and user data are separate on purpose: replacing the content file in an update can never destroy user data.
 

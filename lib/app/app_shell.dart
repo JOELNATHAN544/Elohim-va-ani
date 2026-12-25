@@ -33,6 +33,11 @@ class AppShell extends StatelessWidget {
             label: context.l10n.navDaily,
           ),
           NavigationDestination(
+            icon: Icon(Icons.bookmark_border),
+            selectedIcon: Icon(Icons.bookmark),
+            label: context.l10n.navSaved,
+          ),
+          NavigationDestination(
             icon: Icon(Icons.settings_outlined),
             selectedIcon: Icon(Icons.settings),
             label: context.l10n.navSettings,

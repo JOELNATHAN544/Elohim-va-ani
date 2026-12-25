@@ -5,6 +5,8 @@ import 'package:elohim_vaani/core/errors/crash_reporting.dart';
 import 'package:elohim_vaani/core/providers.dart';
 import 'package:elohim_vaani/core/settings/reading_position.dart';
 import 'package:elohim_vaani/core/settings/settings.dart';
+import 'package:elohim_vaani/core/user_data/providers.dart';
+import 'package:elohim_vaani/core/user_data/user_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +18,7 @@ import 'package:elohim_vaani/features/reminders/notification_service.dart';
 import 'fake_bible_repository.dart';
 import 'fake_crash_backend.dart';
 import 'fake_notification_service.dart';
+import 'fake_user_data_repository.dart';
 
 /// Pumps the whole app with a fake repository and in-memory preferences.
 /// [prefs] seeds `SharedPreferences` (for example a saved reading position).
@@ -23,6 +26,7 @@ Future<GoRouter> pumpApp(
   WidgetTester tester, {
   String location = AppRoutes.read,
   BibleRepository? repository,
+  UserDataRepository? userData,
   Map<String, Object> prefs = const {},
   List<Override> overrides = const [],
 }) async {
@@ -39,6 +43,9 @@ Future<GoRouter> pumpApp(
           FakeNotificationService(),
         ),
         crashBackendProvider.overrideWithValue(FakeCrashBackend()),
+        userDataRepositoryProvider.overrideWith(
+          (ref) async => userData ?? FakeUserDataRepository(),
+        ),
         ...overrides,
         bibleRepositoryProvider.overrideWith(
           (ref) async => repository ?? FakeBibleRepository(),

@@ -7,6 +7,7 @@ import '../core/settings/reading_position.dart';
 import '../features/daily_verse/daily_verse.dart';
 import '../l10n/context_l10n.dart';
 import '../features/reader/reader_screen.dart';
+import '../features/saved/saved_screen.dart';
 import '../features/settings/settings_screen.dart';
 import 'app_shell.dart';
 
@@ -16,6 +17,7 @@ class AppRoutes {
 
   static const read = '/read';
   static const daily = '/daily';
+  static const saved = '/saved';
   static const settings = '/settings';
 
   /// A chapter, optionally with one verse highlighted and scrolled into view,
@@ -135,6 +137,14 @@ GoRouter createRouter({
               GoRoute(
                 path: AppRoutes.daily,
                 builder: (context, state) => const DailyVerseScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.saved,
+                builder: (context, state) => const SavedScreen(),
               ),
             ],
           ),

@@ -26,6 +26,7 @@ void main() {
       'reader': AppRoutes.chapter(1, 1),
       'daily verse': AppRoutes.daily,
       'settings': AppRoutes.settings,
+      'saved': AppRoutes.saved,
       'not found': '/does-not-exist',
     }.entries) {
       testWidgets(entry.key, (tester) async {
@@ -35,6 +36,19 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('verse action bar', (tester) async {
+      bigText(tester);
+      await pumpApp(
+        tester,
+        location: AppRoutes.chapter(1, 1),
+        repository: repo,
+      );
+      await tester.tap(find.textContaining('Text of 1:1:2').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Bookmark'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('chapter picker', (tester) async {
       bigText(tester);

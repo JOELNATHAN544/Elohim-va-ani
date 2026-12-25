@@ -85,6 +85,14 @@ void main() {
       },
     );
 
+    test('pinned dates give these exact references', () {
+      // If this fails, the list changed and most dates now get another verse.
+      // That is allowed in a release: update these values on purpose.
+      expect(referenceForDate(DateTime(1970, 1, 1)), dailyReferences.first);
+      expect(referenceForDate(DateTime(2026, 12, 21)).label, 'Isaiah 53:5');
+      expect(referenceForDate(DateTime(2027, 6, 15)).label, 'James 1:5');
+    });
+
     test('consecutive days give consecutive entries and wrap around', () {
       final start = DateTime(2027, 1, 1);
       final first = dailyReferences.indexOf(referenceForDate(start));

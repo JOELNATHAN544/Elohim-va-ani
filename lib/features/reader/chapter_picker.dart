@@ -1,0 +1,152 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/data/books.dart';
+import '../../core/data/chapter_navigation.dart';
+import '../../core/theme/app_theme.dart';
+
+/// Lets the user choose any book, then any chapter of it. Returns the chosen
+/// chapter, or null if dismissed.
+Future<ChapterRef?> showChapterPicker(
+  BuildContext context, {
+  int? currentBook,
+}) {
+  return showModalBottomSheet<ChapterRef>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => ChapterPickerSheet(initialBook: currentBook),
+  );
+}
+
+class ChapterPickerSheet extends StatefulWidget {
+  const ChapterPickerSheet({super.key, this.initialBook});
+
+  /// Book whose chapters are shown first, if any.
+  final int? initialBook;
+
+  @override
+  State<ChapterPickerSheet> createState() => _ChapterPickerSheetState();
+}
+
+class _ChapterPickerSheetState extends State<ChapterPickerSheet> {
+  int? _book;
+
+  @override
+  void initState() {
+    super.initState();
+    _book = widget.initialBook;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final book = _book;
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.9,
+      minChildSize: 0.5,
+      maxChildSize: 0.95,
+      builder: (context, controller) => book == null
+          ? _BookList(
+              controller: controller,
+              onPick: (id) => setState(() => _book = id),
+            )
+          : _ChapterGrid(
+              controller: controller,
+              book: bookById(book),
+              onBack: () => setState(() => _book = null),
+              onPick: (chapter) =>
+                  Navigator.of(context).pop((book: book, chapter: chapter)),
+            ),
+    );
+  }
+}
+
+class _BookList extends StatelessWidget {
+  const _BookList({required this.controller, required this.onPick});
+
+  final ScrollController controller;
+  final ValueChanged<int> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final headerStyle = Theme.of(context).textTheme.titleSmall
+        ?.copyWith(color: Theme.of(context).colorScheme.primary);
+    return ListView(
+      controller: controller,
+      children: [
+        for (final b in bibleBooks) ...[
+          if (b.id == 1 || b.id == oldTestamentBookCount + 1)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.xs,
+              ),
+              child: Text(
+                b.id == 1 ? 'Old Testament' : 'New Testament',
+                style: headerStyle,
+              ),
+            ),
+          ListTile(
+            title: Text(b.name),
+            trailing: Text('${b.chapters}'),
+            onTap: () => onPick(b.id),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _ChapterGrid extends StatelessWidget {
+  const _ChapterGrid({
+    required this.controller,
+    required this.book,
+    required this.onBack,
+    required this.onPick,
+  });
+
+  final ScrollController controller;
+  final BibleBook book;
+  final VoidCallback onBack;
+  final ValueChanged<int> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        ListTile(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            tooltip: 'All books',
+            onPressed: onBack,
+          ),
+          title: Text(book.name),
+          subtitle: Text('${book.chapters} chapters'),
+        ),
+        Expanded(
+          child: GridView.builder(
+            controller: controller,
+            padding: AppSpacing.screen,
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 64,
+              mainAxisSpacing: AppSpacing.sm,
+              crossAxisSpacing: AppSpacing.sm,
+            ),
+            itemCount: book.chapters,
+            itemBuilder: (context, i) => FilledButton.tonal(
+              style: FilledButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(48, 48),
+              ),
+              onPressed: () => onPick(i + 1),
+              child: Text('${i + 1}'),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

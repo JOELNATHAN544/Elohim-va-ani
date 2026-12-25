@@ -8,6 +8,9 @@ import 'bible_db_installer.dart';
 /// Read access to Bible text. UI code depends on this interface only, so the
 /// data source (local SQLite today, maybe a server later) can change freely.
 abstract class BibleRepository {
+  /// Codes of the translations in the database, e.g. `OEB`, `KJV`.
+  Future<List<String>> translations();
+
   Future<List<Verse>> chapter({
     required String translation,
     required int book,
@@ -50,6 +53,14 @@ class SqliteBibleRepository implements BibleRepository {
       );
     }
     return SqliteBibleRepository._(await openDatabase(target, readOnly: true));
+  }
+
+  @override
+  Future<List<String>> translations() async {
+    final rows = await _db.rawQuery(
+      'SELECT DISTINCT translation FROM verses ORDER BY translation',
+    );
+    return [for (final r in rows) r['translation']! as String];
   }
 
   @override

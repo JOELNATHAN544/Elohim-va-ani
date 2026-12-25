@@ -1,33 +1,8 @@
-import 'package:elohim_vaani/app/app.dart';
 import 'package:elohim_vaani/app/router.dart';
-import 'package:elohim_vaani/core/data/bible_repository.dart';
-import 'package:elohim_vaani/core/providers.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 
 import 'helpers/fake_bible_repository.dart';
-
-Future<GoRouter> pumpApp(
-  WidgetTester tester, {
-  String location = AppRoutes.read,
-  BibleRepository? repository,
-}) async {
-  final router = createRouter(initialLocation: location);
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        bibleRepositoryProvider.overrideWith(
-          (ref) async => repository ?? FakeBibleRepository(),
-        ),
-        routerProvider.overrideWithValue(router),
-      ],
-      child: const ElohimVaaniApp(),
-    ),
-  );
-  await tester.pumpAndSettle();
-  return router;
-}
+import 'helpers/pump_app.dart';
 
 void main() {
   group('ChapterLocation.tryParse', () {
@@ -144,11 +119,31 @@ void main() {
       expect(router.state.uri.queryParameters, contains('verse'));
     });
 
+    testWidgets('daily screen offers to continue reading', (tester) async {
+      final router = await pumpApp(
+        tester,
+        location: AppRoutes.daily,
+        prefs: {'last_book': 19, 'last_chapter': 23},
+      );
+      expect(find.text('Continue reading Psalms 23'), findsOneWidget);
+      await tester.tap(find.text('Continue reading Psalms 23'));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, '/read/19/23');
+    });
+
+    testWidgets('daily screen has no continue button on first launch', (
+      tester,
+    ) async {
+      await pumpApp(tester, location: AppRoutes.daily);
+      expect(find.textContaining('Continue reading'), findsNothing);
+    });
+
     testWidgets('settings tab opens', (tester) async {
       await pumpApp(tester);
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('coming soon'), findsOneWidget);
+      expect(find.text('Appearance'), findsOneWidget);
+      expect(find.text('Translation'), findsOneWidget);
     });
   });
 }

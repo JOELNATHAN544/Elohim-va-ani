@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/data/books.dart';
+import '../core/settings/reading_position.dart';
 import '../features/daily_verse/daily_verse.dart';
 import '../features/reader/reader_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -16,9 +17,17 @@ class AppRoutes {
   static const daily = '/daily';
   static const settings = '/settings';
 
-  /// A chapter, optionally with one verse highlighted and scrolled into view.
-  static String chapter(int book, int chapter, {int? verse}) =>
-      '/read/$book/$chapter${verse == null ? '' : '?verse=$verse'}';
+  /// A chapter, optionally with one verse highlighted and scrolled into view,
+  /// or (with [resume]) scrolled to where the user stopped last time.
+  static String chapter(
+    int book,
+    int chapter, {
+    int? verse,
+    bool resume = false,
+  }) {
+    final query = [if (verse != null) 'verse=$verse', if (resume) 'resume=1'];
+    return '/read/$book/$chapter${query.isEmpty ? '' : '?${query.join('&')}'}';
+  }
 
   /// Deep link to a single verse. Redirects to [chapter] with `verse` set.
   static String verse(int book, int chapter, int verse) =>
@@ -51,7 +60,13 @@ class ChapterLocation {
 
 /// Builds the app's router. A function (not a global) so tests can start at
 /// any location.
-GoRouter createRouter({String initialLocation = AppRoutes.read}) {
+///
+/// [lastPosition] supplies the saved reading position, used when the user
+/// opens the Read tab without choosing a chapter.
+GoRouter createRouter({
+  String initialLocation = AppRoutes.read,
+  ReadingPosition? Function()? lastPosition,
+}) {
   return GoRouter(
     initialLocation: initialLocation,
     routes: [
@@ -62,9 +77,18 @@ GoRouter createRouter({String initialLocation = AppRoutes.read}) {
             routes: [
               GoRoute(
                 path: AppRoutes.read,
-                redirect: (context, state) => state.uri.path == AppRoutes.read
-                    ? AppRoutes.chapter(1, 1)
-                    : null,
+                redirect: (context, state) {
+                  // Only the bare /read tab entry; chapter URLs pass through.
+                  if (state.uri.path != AppRoutes.read) return null;
+                  final last = lastPosition?.call();
+                  return last == null
+                      ? AppRoutes.chapter(1, 1)
+                      : AppRoutes.chapter(
+                          last.book,
+                          last.chapter,
+                          resume: true,
+                        );
+                },
                 routes: [
                   GoRoute(
                     path: ':book/:chapter',
@@ -80,6 +104,7 @@ GoRouter createRouter({String initialLocation = AppRoutes.read}) {
                         book: loc.book,
                         chapter: loc.chapter,
                         verse: loc.verse,
+                        resume: state.uri.queryParameters['resume'] == '1',
                       );
                     },
                   ),
@@ -127,7 +152,9 @@ GoRouter createRouter({String initialLocation = AppRoutes.read}) {
   );
 }
 
-final routerProvider = Provider<GoRouter>((ref) => createRouter());
+final routerProvider = Provider<GoRouter>(
+  (ref) => createRouter(lastPosition: () => ref.read(readingPositionProvider)),
+);
 
 class _NotFoundScreen extends StatelessWidget {
   const _NotFoundScreen();

@@ -3,8 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
+import '../../core/data/books.dart';
 import '../../core/models/verse.dart';
 import '../../core/providers.dart';
+import '../../core/settings/reading_position.dart';
+import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/async_value_view.dart';
 
@@ -34,9 +37,10 @@ const List<(int, int, int)> _dailyReferences = [
 
 final dailyVerseProvider = FutureProvider<Verse?>((ref) async {
   final repo = await ref.watch(bibleRepositoryProvider.future);
+  final translation = ref.watch(settingsProvider.select((s) => s.translation));
   final (book, chapter, verse) = referenceForDate(DateTime.now());
   return repo.verse(
-    translation: defaultTranslation,
+    translation: translation,
     book: book,
     chapter: chapter,
     verse: verse,
@@ -49,6 +53,8 @@ class DailyVerseScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final verse = ref.watch(dailyVerseProvider);
+    final scale = ref.watch(settingsProvider.select((s) => s.fontScale));
+    final last = ref.watch(readingPositionProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Verse of the day')),
       body: AsyncValueView<Verse?>(
@@ -72,7 +78,7 @@ class DailyVerseScreen extends ConsumerWidget {
                         v.text,
                         textAlign: TextAlign.center,
                         style: AppTextStyles.of(context).verse
-                            .copyWith(fontSize: 22),
+                            .copyWith(fontSize: 22 * scale),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
@@ -86,6 +92,19 @@ class DailyVerseScreen extends ConsumerWidget {
                         ),
                         child: const Text('Read in context'),
                       ),
+                      if (last != null)
+                        TextButton(
+                          onPressed: () => context.go(
+                            AppRoutes.chapter(
+                              last.book,
+                              last.chapter,
+                              resume: true,
+                            ),
+                          ),
+                          child: Text(
+                            'Continue reading ${bookById(last.book).name} ${last.chapter}',
+                          ),
+                        ),
                     ],
                   ),
                 ),

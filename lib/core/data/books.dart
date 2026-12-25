@@ -7,6 +7,9 @@ class BibleBook {
   final int chapters;
 }
 
+/// Books 1..39 are the Old Testament, 40..66 the New Testament.
+const int oldTestamentBookCount = 39;
+
 const List<BibleBook> bibleBooks = [
   BibleBook(1, 'Genesis', 50),
   BibleBook(2, 'Exodus', 40),

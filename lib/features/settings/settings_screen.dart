@@ -1,24 +1,110 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/providers.dart';
+import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
 
-/// Placeholder. Real settings (font size, theme, translation, reminders) are
-/// tracked in the settings and notification issues.
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    final notifier = ref.read(settingsProvider.notifier);
+    final translations = ref.watch(translationsProvider).valueOrNull;
+    final styles = AppTextStyles.of(context);
+    final heading = Theme.of(context).textTheme.titleMedium;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: const Center(
-        child: Padding(
-          padding: AppSpacing.screen,
-          child: Text(
-            "Elohim va'ani\nSettings are coming soon.",
-            textAlign: TextAlign.center,
+      body: ListView(
+        padding: AppSpacing.screen,
+        children: [
+          Text('Appearance', style: heading),
+          const SizedBox(height: AppSpacing.sm),
+          SegmentedButton<ThemeMode>(
+            segments: const [
+              ButtonSegment(
+                value: ThemeMode.system,
+                label: Text('System'),
+                icon: Icon(Icons.brightness_auto),
+              ),
+              ButtonSegment(
+                value: ThemeMode.light,
+                label: Text('Light'),
+                icon: Icon(Icons.light_mode),
+              ),
+              ButtonSegment(
+                value: ThemeMode.dark,
+                label: Text('Dark'),
+                icon: Icon(Icons.dark_mode),
+              ),
+            ],
+            selected: {settings.themeMode},
+            onSelectionChanged: (s) => notifier.setThemeMode(s.first),
           ),
-        ),
+          const SizedBox(height: AppSpacing.lg),
+          Text('Text size', style: heading),
+          Slider(
+            value: settings.fontScale,
+            min: minFontScale,
+            max: maxFontScale,
+            divisions: 8,
+            label: '${(settings.fontScale * 100).round()}%',
+            semanticFormatterCallback: (v) => '${(v * 100).round()} percent',
+            onChanged: notifier.setFontScale,
+          ),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              'In the beginning God created the heavens and the earth.',
+              key: const Key('font-preview'),
+              style: styles.verse.copyWith(
+                fontSize: styles.verse.fontSize! * settings.fontScale,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text('Translation', style: heading),
+          const SizedBox(height: AppSpacing.sm),
+          RadioGroup<String>(
+            groupValue: settings.translation,
+            onChanged: (code) {
+              if (code != null) notifier.setTranslation(code);
+            },
+            child: Column(
+              children: [
+                for (final code in translations ?? [settings.translation])
+                  RadioListTile<String>(
+                    value: code,
+                    title: Text(translationName(code)),
+                    subtitle: Text(code),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text('Coming soon', style: heading),
+          const SwitchListTile(
+            value: false,
+            onChanged: null,
+            title: Text('Daily verse reminder'),
+            subtitle: Text('Planned: a notification at a time you choose.'),
+          ),
+          const SwitchListTile(
+            value: false,
+            onChanged: null,
+            title: Text('Share crash reports'),
+            subtitle: Text('Planned: opt-in and anonymous.'),
+          ),
+        ],
       ),
     );
   }

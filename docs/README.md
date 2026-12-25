@@ -16,6 +16,8 @@ Start here. Each document has a status line and uses three labels:
 | [SECURITY_AND_PRIVACY.md](SECURITY_AND_PRIVACY.md) | Storage, backups, permissions, crash reports, privacy |
 | [DECISIONS.md](DECISIONS.md) | Short log of architecture decisions |
 
+The static HTML prototype in [prototype/](../prototype/README.md) shows every screen and flow in [SCREENS.md](SCREENS.md), with sample data only.
+
 ## Conventions
 
 1. **Docs match the code and the open PRs.** When a change moves a feature from Planned to In review or Implemented, update the status here in the same PR.

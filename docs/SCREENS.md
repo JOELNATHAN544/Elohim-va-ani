@@ -72,7 +72,7 @@ Status: basic screen **Implemented** (#22, 10 single-verse references); expanded
 Layout: app bar "Verse of the day". A centered column, max width 560 px, 16 px padding:
 
 - **Passage text**: Noto Serif, centered, 22 × text size. A multi-verse passage is joined into one paragraph.
-- **Reference label**: for example "Psalms 23:1-3 (OEB)", in title style.
+- **Reference label**: for example "Psalms 23:1-3 (BSB)", in title style.
 - **Buttons**: tonal buttons "Copy" and "Share".
 - **Read in context**: text button. Opens the reader at the first verse of the passage.
 - **Continue reading Book N**: text button. Shown only when a saved reading position exists.
@@ -98,7 +98,7 @@ Status: **In review** (PRs #66, #67, #69). In `main` it is a placeholder. A scro
 
 1. **Appearance.** Segmented control: System, Light, Dark, with icons. Applies to the whole app at once.
 2. **Text size.** Slider from 80% to 160% in 8 steps. The percent shows while dragging. Below it, a bordered preview box with rounded corners and the sentence "In the beginning God created the heavens and the earth." in Noto Serif at the chosen size.
-3. **Translation.** Radio list of the translations in `bible.db`. Each row shows the name (for example "Open English Bible") with the code below it ("OEB").
+3. **Translation.** Radio list of the translations in `bible.db`. Each row shows the name (for example "Berean Standard Bible") with the code below it ("BSB").
 4. **Daily verse.** Switch "Daily verse reminder" with the subtitle "A notification with the verse of the day." Below it, the row "Reminder time" (disabled while the switch is off) shows the time (default 8:00 AM) with a clock icon. Tap it to open the system time picker.
    - Turning the switch on first asks for notification permission. If the user refuses, the switch stays off and a snackbar says: "Notifications are turned off for this app. Allow them in your phone settings to get the reminder."
 

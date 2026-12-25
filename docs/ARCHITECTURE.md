@@ -6,7 +6,7 @@ Last updated: 2026-12-24, `main` at `e841274`. Decisions are logged in [DECISION
 
 | Area | Status | Where or reference |
 |---|---|---|
-| Bundled Bible database (OEB, KJV) and build script | Implemented | `assets/db/bible.db`, `tools/build_bible_db.py` |
+| Bundled Bible database (BSB, BBE, KJV, NHEB, OEB) and build script | Implemented | `assets/db/bible.db`, `tools/build_bible_db.py` |
 | Versioned content installer (replaces an older installed database) | Implemented | `lib/core/data/bible_db_installer.dart`, PR #63 |
 | Reader: book and chapter picker, verse deep link | Implemented | `lib/features/reader/reader_screen.dart`, #16 |
 | Daily verse screen | Implemented (10 references now) | `lib/features/daily_verse/daily_verse.dart`, #22; the 365-reference list is #21 |

@@ -104,7 +104,7 @@ void main() {
       final first = service.scheduled.first;
       expect(first.when, DateTime(2026, 3, 11, 7));
       expect(first.title, 'Verse of the day');
-      expect(first.body, contains('OEB Text of'));
+      expect(first.body, contains('BSB Text of'));
       expect(isSafeReminderPayload(first.payload), isTrue);
     });
 
@@ -115,7 +115,7 @@ void main() {
         const AppSettings(reminderEnabled: true, translation: 'KJV'),
         repo: FakeBibleRepository(
           versesPerChapter: 200,
-          translationCodes: ['OEB', 'KJV'],
+          translationCodes: ['BSB', 'KJV'],
         ),
       );
       expect(service.scheduled.first.body, contains('KJV Text of'));

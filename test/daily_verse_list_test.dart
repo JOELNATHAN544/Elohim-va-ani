@@ -49,13 +49,16 @@ void main() {
       ))
         r['translation']! as String,
     ];
-    expect(translations, containsAll(['OEB', 'KJV']));
+    expect(translations, containsAll(['BSB', 'BBE', 'KJV', 'NHEB', 'OEB']));
 
     for (final r in dailyReferences) {
       for (final tr in translations) {
+        // OEB has no Old Testament text in its source, so it is only checked
+        // for the verses it has (see decision 22).
+        final withText = tr == 'OEB' ? '' : "AND text <> '' ";
         final rows = await db.rawQuery(
           'SELECT COUNT(*) AS n FROM verses WHERE translation = ? AND book = ? '
-          'AND chapter = ? AND verse BETWEEN ? AND ?',
+          '${withText}AND chapter = ? AND verse BETWEEN ? AND ?',
           [tr, r.book, r.chapter, r.firstVerse, r.lastVerse],
         );
         expect(

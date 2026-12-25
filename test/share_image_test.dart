@@ -197,7 +197,7 @@ void main() {
       await tester.pumpAndSettle();
       await openImageEditor(tester);
       await shareNow(tester);
-      expect(share.images.single.text, 'OEB Text of 43:3:2\n— John 3:2 (OEB)');
+      expect(share.images.single.text, 'BSB Text of 43:3:2\n— John 3:2 (BSB)');
     });
 
     testWidgets('a long passage shrinks to fit without overflow', (

@@ -56,7 +56,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(router.state.uri.path, AppRoutes.saved);
       expect(find.text('John 3:2'), findsOneWidget);
-      expect(find.textContaining('OEB Text of 43:3:2'), findsOneWidget);
+      expect(find.textContaining('BSB Text of 43:3:2'), findsOneWidget);
     });
 
     testWidgets('tapping Remove bookmark soft-deletes it', (tester) async {
@@ -269,7 +269,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Share as text'));
       await tester.pumpAndSettle();
-      expect(share.shared.single, 'OEB Text of 43:3:2\n— John 3:2 (OEB)');
+      expect(share.shared.single, 'BSB Text of 43:3:2\n— John 3:2 (BSB)');
     });
 
     testWidgets('a failing share sheet shows a message', (tester) async {

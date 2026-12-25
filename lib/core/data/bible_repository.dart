@@ -10,7 +10,7 @@ import 'search.dart';
 /// Read access to Bible text. UI code depends on this interface only, so the
 /// data source (local SQLite today, maybe a server later) can change freely.
 abstract class BibleRepository {
-  /// Codes of the translations in the database, e.g. `OEB`, `KJV`.
+  /// Codes of the translations in the database, e.g. `BSB`, `KJV`.
   Future<List<String>> translations();
 
   Future<List<Verse>> chapter({
@@ -98,7 +98,10 @@ class SqliteBibleRepository implements BibleRepository {
   }) async {
     final rows = await _db.query(
       'verses',
-      where: 'translation = ? AND book = ? AND chapter = ?',
+      // Verses a translation leaves out are stored with empty text. Skip them,
+      // so the reader shows its "not in this translation" note instead of a
+      // blank verse.
+      where: "translation = ? AND book = ? AND chapter = ? AND text <> ''",
       whereArgs: [translation, book, chapter],
       orderBy: 'verse',
     );
@@ -114,7 +117,7 @@ class SqliteBibleRepository implements BibleRepository {
   }) async {
     final rows = await _db.query(
       'verses',
-      where: 'translation = ? AND book = ? AND chapter = ? AND verse = ?',
+      where: "translation = ? AND book = ? AND chapter = ? AND verse = ? AND text <> ''",
       whereArgs: [translation, book, chapter, verse],
       limit: 1,
     );
@@ -138,7 +141,10 @@ class SqliteBibleRepository implements BibleRepository {
     try {
       rows = await _db.rawQuery(
         'SELECT v.translation, v.book, v.chapter, v.verse, v.text '
-        'FROM verses_fts f JOIN verses v ON v.rowid = f.rowid '
+        // CROSS JOIN keeps the order: search the index first, then look up the
+        // matching verses. With a plain JOIN SQLite may scan every verse of the
+        // translation and probe the index for each, which takes seconds.
+        'FROM verses_fts f CROSS JOIN verses v ON v.rowid = f.rowid '
         'WHERE verses_fts MATCH ? AND v.translation = ? '
         'AND v.book BETWEEN ? AND ? '
         'ORDER BY v.book, v.chapter, v.verse LIMIT ?',

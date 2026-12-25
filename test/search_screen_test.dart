@@ -13,7 +13,7 @@ SearchHit hit(
   int chapter,
   int verse,
   String text, [
-  String tr = 'OEB',
+  String tr = 'BSB',
 ]) => SearchHit(
   translation: tr,
   book: book,
@@ -166,7 +166,7 @@ void main() {
     );
     await openSearch(tester, repo);
     await type(tester, 'shepherd');
-    expect(repo.searches.last.translation, 'OEB');
+    expect(repo.searches.last.translation, 'BSB');
     await tester.tap(find.byTooltip('Translation'));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('KJV'));

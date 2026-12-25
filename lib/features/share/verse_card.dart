@@ -32,7 +32,7 @@ class VerseCard extends StatelessWidget {
 
   final String text;
 
-  /// Shown under the verse when set, for example `John 3:16 (OEB)`.
+  /// Shown under the verse when set, for example `John 3:16 (BSB)`.
   final String? reference;
   final CardStyle style;
 

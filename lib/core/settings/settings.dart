@@ -31,7 +31,7 @@ class AppSettings {
   /// Multiplier applied to verse text. 1.0 is the default size.
   final double fontScale;
 
-  /// Translation code, e.g. `OEB`.
+  /// Translation code, e.g. `BSB`.
   final String translation;
 
   /// Whether the daily verse notification is on.

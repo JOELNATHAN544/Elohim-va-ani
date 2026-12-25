@@ -178,7 +178,7 @@ void main() {
 
         await tester.tap(find.text('Copy'));
         await tester.pumpAndSettle();
-        expect(copied, 'OEB Text of 43:3:2\n— John 3:2 (OEB)');
+        expect(copied, 'BSB Text of 43:3:2\n— John 3:2 (BSB)');
         expect(find.text('Copied'), findsOneWidget);
         expect(find.text('Copy'), findsNothing);
       },
@@ -198,7 +198,7 @@ void main() {
   group('translations', () {
     testWidgets('switching translation keeps the same chapter', (tester) async {
       final router = await pumpApp(tester, location: AppRoutes.chapter(19, 23));
-      expect(find.textContaining('OEB Text of 19:23:1'), findsOneWidget);
+      expect(find.textContaining('BSB Text of 19:23:1'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Translation'));
       await tester.pumpAndSettle();
@@ -207,7 +207,7 @@ void main() {
 
       expect(router.state.uri.path, '/read/19/23');
       expect(find.textContaining('KJV Text of 19:23:1'), findsOneWidget);
-      expect(find.textContaining('OEB Text of'), findsNothing);
+      expect(find.textContaining('BSB Text of'), findsNothing);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('translation'), 'KJV');
     });

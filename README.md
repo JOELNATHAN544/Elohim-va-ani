@@ -38,7 +38,7 @@ Details in [docs/ROADMAP.md](docs/ROADMAP.md). Design: [screens](docs/SCREENS.md
 - **Riverpod**: state management (target 3.x; `main` has 2.x until PR #64 or #58 merges)
 - **SQLite (`sqflite`)**: bundled Bible database, fully offline (the FTS5 check is issue #31)
 - No backend yet. Firebase (Auth + Firestore) is planned for accounts and sync in Phase 4
-- Firebase Crashlytics for crash reports, opt-in only
+- Firebase Crashlytics for crash reports, opt-in only (see [docs/FIREBASE.md](docs/FIREBASE.md))
 
 ## Getting started
 

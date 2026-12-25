@@ -29,3 +29,7 @@ key.properties
 
 # Test coverage output
 /coverage/
+
+# Firebase config from the console, not committed (docs/FIREBASE.md)
+/android/app/google-services.json
+/ios/Runner/GoogleService-Info.plist

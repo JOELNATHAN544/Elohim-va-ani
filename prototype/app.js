@@ -16,7 +16,7 @@
   const DAY = 24 * 3600 * 1000;
   const defaults = () => ({
     phase: 2, theme: 'system', fontScale: 1, translation: 'OEB',
-    reminderOn: false, hour: 8, minute: 0, crash: false,
+    reminderOn: false, bg: true, hour: 8, minute: 0, crash: false,
     lastPos: null, savedSub: 'bookmarks', bookmarkSort: 'canon',
     bookmarks: [{ b: 43, c: 3, v: 16, at: Date.now() - 3 * DAY }],
     highlights: [{ b: 19, c: 23, v: 1, color: 'yellow', at: Date.now() - 2 * DAY }],
@@ -342,7 +342,7 @@
   $('#noteDelete').addEventListener('click', () => { $('#noteText').value = ''; commitNote(); closeSheets(); snack('Note deleted'); });
 
   /* Share sheet: text, or a verse image card */
-  const card = { style: 's1', size: 'square' };
+  const card = { style: 'photo', size: 'square' };
   function openShare(first, last) {
     const text = shareTextFor(first, last);
     const body = $('#shareBody');
@@ -359,15 +359,34 @@
     const verses = []; for (let v = first.v; v <= l.v; v++) verses.push(verseText(S.translation, first.b, first.c, v) || '');
     body.innerHTML = `<p class="share-title">Share as image</p>
       <div class="card-stage"><div class="vcard ${card.style} ${card.size === 'story' ? 'story' : ''}" id="vcard"><p>${esc(verses.join(' '))}</p><span class="ref">${esc(refLabel(first.b, first.c, first.v, l.v))} · ${S.translation}</span></div></div>
-      <div class="opt-row"><span class="lab">Style</span>${['s1', 's2', 's3'].map((s, i) => `<button type="button" class="pill" data-style="${s}" aria-pressed="${card.style === s}">${['Navy', 'Paper', 'Teal'][i]}</button>`).join('')}</div>
+      <div class="opt-row"><span class="lab">Style</span>${['photo', 's1', 's2', 's3'].map((s, i) => `<button type="button" class="pill" data-style="${s}" aria-pressed="${card.style === s}">${['Daily photo', 'Navy', 'Paper', 'Teal'][i]}</button>`).join('')}</div>
       <div class="opt-row"><span class="lab">Size</span>${[['square', 'Square'], ['story', 'Story']].map(([k, n]) => `<button type="button" class="pill" data-size="${k}" aria-pressed="${card.size === k}">${n}</button>`).join('')}</div>
       <button type="button" class="share-go" id="cardGo">Share image</button>`;
+    if (card.style === 'photo') $('#vcard').style.backgroundImage = SCENES[sceneIndex()];
     $$('[data-style]', body).forEach((b) => b.addEventListener('click', () => { card.style = b.dataset.style; renderCardEditor(first, last); }));
     $$('[data-size]', body).forEach((b) => b.addEventListener('click', () => { card.size = b.dataset.size; renderCardEditor(first, last); }));
     $('#cardGo').addEventListener('click', () => { closeSheets(); snack('Opens the phone\'s share sheet with the image'); });
   }
 
   /* ---------- Daily verse ---------- */
+
+  /* Stand-ins for the photos the real app would bundle: simple drawn scenes.
+   * One scene per day, picked from the date like the verse, so the daily screen
+   * and the shared image always match. */
+  const SCENES = (() => {
+    const mk = (top, bot, body) => 'url("data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/>${body}</svg>`) + '")';
+    const hills = (c1, c2, c3) => `<path d="M0 400 Q100 330 200 390 T400 360 V600 H0Z" fill="${c1}"/><path d="M0 450 Q120 390 240 440 T400 430 V600 H0Z" fill="${c2}"/><path d="M0 510 Q150 470 280 510 T400 500 V600 H0Z" fill="${c3}"/>`;
+    return [
+      mk('#f6b26b', '#ffe3b0', '<circle cx="260" cy="330" r="60" fill="#fff3d6" opacity=".9"/>' + hills('#7a8c6a', '#566a4b', '#3a4c37')),
+      mk('#0f2747', '#35618f', '<g fill="#fff">' + [[50, 60], [120, 140], [210, 50], [300, 110], [350, 190], [80, 230], [260, 220]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join('') + '</g><path d="M0 430 L90 330 L170 410 L260 300 L400 420 V600 H0Z" fill="#14233d"/><path d="M0 500 L120 430 L240 490 L400 440 V600 H0Z" fill="#0b1626"/>'),
+      mk('#9ad0ec', '#e7f4fb', '<ellipse cx="110" cy="130" rx="70" ry="22" fill="#fff" opacity=".85"/><ellipse cx="300" cy="200" rx="90" ry="26" fill="#fff" opacity=".8"/><rect y="380" width="400" height="220" fill="#3f86b8"/><path d="M0 420 Q50 410 100 420 T200 420 T300 420 T400 420" stroke="#fff" stroke-opacity=".5" fill="none" stroke-width="3"/><path d="M0 470 Q60 460 120 470 T240 470 T400 470" stroke="#fff" stroke-opacity=".35" fill="none" stroke-width="3"/>'),
+      mk('#d8e8c0', '#9fc27a', '<path d="M0 360 Q200 300 400 370 V600 H0Z" fill="#6f9a52"/>' + [[60, 400], [150, 360], [250, 390], [330, 350]].map(([x, y]) => `<path d="M${x} ${y} l-28 110 h56z" fill="#2f5a34"/><path d="M${x} ${y - 40} l-22 90 h44z" fill="#3b6c3e"/>`).join('')),
+      mk('#6b3e75', '#f08a5d', '<circle cx="200" cy="360" r="80" fill="#ffd27a"/><rect y="400" width="400" height="200" fill="#3a2540"/><path d="M0 400 Q100 380 200 400 T400 400" fill="none" stroke="#ffd27a" stroke-opacity=".5" stroke-width="3"/>'),
+      mk('#c9d6e6', '#f2f5fa', '<path d="M0 420 L120 290 L210 400 L290 320 L400 430 V600 H0Z" fill="#8fa3bd"/><path d="M120 290 l-30 40 l25 -8 l20 18 l15 -50z" fill="#fff"/><path d="M0 500 Q200 440 400 500 V600 H0Z" fill="#dfe7f1"/>'),
+    ];
+  })();
+  const sceneIndex = () => { const days = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / DAY); return (days + V.dayOffset) % SCENES.length; };
 
   function todaysRef() {
     const days = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / DAY);
@@ -379,6 +398,9 @@
     const parts = []; for (let v = r.v1; v <= r.v2; v++) parts.push(verseText(tr, r.b, r.c, v));
     $('#dailyText').textContent = parts.join(' ');
     $('#dailyLabel').textContent = `${refLabel(r.b, r.c, r.v1, r.v2)} (${tr})`;
+    const hero = $('#dailyHero');
+    hero.classList.toggle('photo', S.bg);
+    hero.style.backgroundImage = S.bg ? SCENES[sceneIndex()] : '';
     const cont = $('#dailyContinue');
     cont.hidden = !S.lastPos;
     if (S.lastPos) cont.textContent = `Continue reading ${bookName(S.lastPos.b)} ${S.lastPos.c}`;
@@ -543,6 +565,7 @@
     $$('#trRadios .radio').forEach((b) => b.addEventListener('click', () => { S.translation = b.dataset.code; save(); renderSettings(); renderReader(); }));
     setSwitch('#reminderSwitch', S.reminderOn);
     setSwitch('#crashSwitch', S.crash);
+    setSwitch('#bgSwitch', S.bg);
     $('#timeRow').classList.toggle('off', !S.reminderOn);
     $('#timeInput').disabled = !S.reminderOn;
     $('#timeInput').value = `${String(S.hour).padStart(2, '0')}:${String(S.minute).padStart(2, '0')}`;
@@ -571,6 +594,7 @@
     const [h, m] = e.target.value.split(':').map(Number);
     if (!Number.isNaN(h)) { S.hour = h; S.minute = m; save(); renderSettings(); }
   });
+  $('#bgSwitch').addEventListener('click', () => { S.bg = !S.bg; if (!S.bg && card.style === 'photo') card.style = 's1'; save(); renderSettings(); });
   $('#crashSwitch').addEventListener('click', () => { S.crash = !S.crash; save(); renderSettings(); });
 
   /* Reminder notification preview */

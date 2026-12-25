@@ -395,3 +395,14 @@ html[data-t="dark"] .notif { background: rgba(46, 48, 56, .97); color: #f0f0f6; 
   .panel { width: 260px; }
   .stage { gap: 20px; }
 }
+
+/* ---------- Daily photo background ---------- */
+.daily-hero { width: 100%; border-radius: 18px; padding: 8px 0 4px; }
+.daily-hero.photo { min-height: 380px; display: grid; place-items: center; padding: 28px 18px; background-size: cover; background-position: center; box-shadow: 0 2px 10px rgba(0, 0, 0, .18); margin-bottom: 18px; }
+.daily-hero.photo .hero-panel { background: rgba(20, 24, 34, .52); backdrop-filter: blur(6px); color: #fff; border: 1px solid rgba(255, 255, 255, .28); border-radius: 12px; padding: 22px 18px; width: 100%; }
+.daily-hero.photo .daily-text, .daily-hero.photo .daily-label { color: #fff; }
+.daily-hero.photo .daily-text { margin-bottom: 10px; }
+.daily-hero.photo .daily-label { margin: 0; font-size: 14px; }
+.vcard.photo { background-size: cover; background-position: center; color: #fff; }
+.vcard.photo p, .vcard.photo .ref { background: rgba(20, 24, 34, .5); padding: 10px 12px; border-radius: 8px; }
+.vcard.photo .ref { align-self: center; }

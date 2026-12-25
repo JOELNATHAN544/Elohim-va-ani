@@ -125,8 +125,10 @@
           <header class="appbar"><h2 class="bar-title">Verse of the day</h2></header>
           <div class="scroll">
             <div class="daily">
-              <p class="daily-text" id="dailyText"></p>
-              <p class="daily-label" id="dailyLabel"></p>
+              <div class="daily-hero" id="dailyHero">
+                <div class="hero-panel"><p class="daily-text" id="dailyText"></p>
+                <p class="daily-label" id="dailyLabel"></p></div>
+              </div>
               <div class="btn-row">
                 <button type="button" class="tonal" id="dailyCopy"><svg class="ic"><use href="#i-copy"/></svg>Copy</button>
                 <button type="button" class="tonal" id="dailyShare"><svg class="ic"><use href="#i-share"/></svg>Share</button>
@@ -175,6 +177,10 @@
             <div class="radios" id="trRadios" role="radiogroup" aria-label="Translation"></div>
 
             <h3>Daily verse</h3>
+            <div class="row-switch">
+              <div><strong>Daily verse background</strong><span>A new picture each day. The same picture is used when you share the verse as an image.</span></div>
+              <button type="button" class="switch" id="bgSwitch" role="switch" aria-checked="true" aria-label="Daily verse background"><i></i></button>
+            </div>
             <div class="row-switch">
               <div><strong>Daily verse reminder</strong><span>A notification with the verse of the day.</span></div>
               <button type="button" class="switch" id="reminderSwitch" role="switch" aria-checked="false" aria-label="Daily verse reminder"><i></i></button>

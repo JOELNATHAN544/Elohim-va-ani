@@ -87,10 +87,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get translationTooltip => 'Translation';
 
   @override
-  String get previous => 'Previous';
+  String get previousChapter => 'Previous chapter';
 
   @override
-  String get next => 'Next';
+  String get nextChapter => 'Next chapter';
 
   @override
   String get clearSelection => 'Clear selection';

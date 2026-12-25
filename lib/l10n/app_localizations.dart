@@ -229,17 +229,17 @@ abstract class AppLocalizations {
   /// **'Translation'**
   String get translationTooltip;
 
-  /// No description provided for @previous.
+  /// No description provided for @previousChapter.
   ///
   /// In en, this message translates to:
-  /// **'Previous'**
-  String get previous;
+  /// **'Previous chapter'**
+  String get previousChapter;
 
-  /// No description provided for @next.
+  /// No description provided for @nextChapter.
   ///
   /// In en, this message translates to:
-  /// **'Next'**
-  String get next;
+  /// **'Next chapter'**
+  String get nextChapter;
 
   /// No description provided for @clearSelection.
   ///

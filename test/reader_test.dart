@@ -1,5 +1,6 @@
 import 'package:elohim_vaani/app/router.dart';
 import 'package:elohim_vaani/core/settings/reading_position.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,43 +85,29 @@ void main() {
   });
 
   group('previous and next chapter', () {
-    testWidgets('buttons move between chapters', (tester) async {
-      final router = await pumpApp(tester, location: AppRoutes.chapter(19, 23));
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      expect(router.state.uri.path, '/read/19/24');
-      await tester.tap(find.text('Previous'));
-      await tester.pumpAndSettle();
-      expect(router.state.uri.path, '/read/19/23');
-    });
-
-    testWidgets('crosses book boundaries', (tester) async {
-      final router = await pumpApp(tester, location: AppRoutes.chapter(1, 50));
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      expect(router.state.uri.path, '/read/2/1');
-      await tester.tap(find.text('Previous'));
-      await tester.pumpAndSettle();
-      expect(router.state.uri.path, '/read/1/50');
-    });
-
-    testWidgets('there is no previous at Genesis 1 and no next at Rev 22', (
-      tester,
-    ) async {
-      await pumpApp(tester, location: AppRoutes.chapter(1, 1));
-      expect(
-        tester
-            .widget<TextButton>(find.widgetWithText(TextButton, 'Previous'))
-            .onPressed,
-        isNull,
+    Future<void> swipeLeft(WidgetTester tester) async {
+      await tester.fling(
+        find.byType(SingleChildScrollView),
+        const Offset(-300, 0),
+        1500,
       );
-      await pumpApp(tester, location: AppRoutes.chapter(66, 22));
-      expect(
-        tester
-            .widget<TextButton>(find.widgetWithText(TextButton, 'Next'))
-            .onPressed,
-        isNull,
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> swipeRight(WidgetTester tester) async {
+      await tester.fling(
+        find.byType(SingleChildScrollView),
+        const Offset(300, 0),
+        1500,
       );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('there are no previous and next buttons', (tester) async {
+      await pumpApp(tester, location: AppRoutes.chapter(19, 23));
+      expect(find.text('Previous'), findsNothing);
+      expect(find.text('Next'), findsNothing);
+      expect(find.text('Previous chapter'), findsNothing);
     });
 
     testWidgets(
@@ -130,22 +117,51 @@ void main() {
           tester,
           location: AppRoutes.chapter(19, 23),
         );
-        await tester.fling(
-          find.byType(SingleChildScrollView),
-          const Offset(-300, 0),
-          1500,
-        );
-        await tester.pumpAndSettle();
+        await swipeLeft(tester);
         expect(router.state.uri.path, '/read/19/24');
-        await tester.fling(
-          find.byType(SingleChildScrollView),
-          const Offset(300, 0),
-          1500,
-        );
-        await tester.pumpAndSettle();
+        await swipeRight(tester);
         expect(router.state.uri.path, '/read/19/23');
       },
     );
+
+    testWidgets('swiping crosses book boundaries', (tester) async {
+      final router = await pumpApp(tester, location: AppRoutes.chapter(1, 50));
+      await swipeLeft(tester);
+      expect(router.state.uri.path, '/read/2/1');
+      await swipeRight(tester);
+      expect(router.state.uri.path, '/read/1/50');
+    });
+
+    testWidgets(
+      'swiping does nothing before Genesis 1 or after Revelation 22',
+      (tester) async {
+        final router = await pumpApp(tester, location: AppRoutes.chapter(1, 1));
+        await swipeRight(tester);
+        expect(router.state.uri.path, '/read/1/1');
+        await pumpApp(tester, location: AppRoutes.chapter(66, 22));
+        await swipeLeft(tester);
+        expect(find.textContaining('Revelation 22'), findsWidgets);
+      },
+    );
+
+    testWidgets('screen readers get previous and next chapter actions', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final router = await pumpApp(tester, location: AppRoutes.chapter(19, 23));
+      final actions = tester
+          .widgetList<Semantics>(find.byType(Semantics))
+          .expand(
+            (s) =>
+                s.properties.customSemanticsActions?.keys ??
+                <CustomSemanticsAction>[],
+          )
+          .map((a) => a.label)
+          .toSet();
+      expect(actions, containsAll(['Previous chapter', 'Next chapter']));
+      expect(router.state.uri.path, '/read/19/23');
+      handle.dispose();
+    });
   });
 
   group('verse selection', () {
@@ -174,7 +190,6 @@ void main() {
         await tester.tap(find.textContaining('Text of 43:3:2'));
         await tester.pumpAndSettle();
         expect(find.text('Copy'), findsOneWidget);
-        expect(find.text('Next'), findsNothing);
 
         await tester.tap(find.text('Copy'));
         await tester.pumpAndSettle();
@@ -191,7 +206,6 @@ void main() {
       await tester.tap(find.byTooltip('Clear selection'));
       await tester.pumpAndSettle();
       expect(find.text('Copy'), findsNothing);
-      expect(find.text('Next'), findsOneWidget);
     });
   });
 

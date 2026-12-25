@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -313,30 +314,37 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           ),
         ],
       ),
-      body: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onHorizontalDragEnd: _onSwipe,
-        child: Column(
-          children: [
-            Expanded(
-              child: AsyncValueView<List<Verse>>(
-                value: verses,
-                errorMessage: context.l10n.errorChapter,
-                onRetry: () {
-                  ref.invalidate(bibleRepositoryProvider);
-                  ref.invalidate(chapterProvider(loc));
-                },
-                data: (verses) =>
-                    _chapterBody(verses, settings.fontScale, marks),
+      // Chapters change by swiping. Screen reader users get the same two
+      // actions from the actions menu, since a swipe is hard to do with one.
+      body: Semantics(
+        customSemanticsActions: {
+          if (prev != null)
+            CustomSemanticsAction(label: context.l10n.previousChapter): () =>
+                _go(prev),
+          if (next != null)
+            CustomSemanticsAction(label: context.l10n.nextChapter): () =>
+                _go(next),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragEnd: _onSwipe,
+          child: Column(
+            children: [
+              Expanded(
+                child: AsyncValueView<List<Verse>>(
+                  value: verses,
+                  errorMessage: context.l10n.errorChapter,
+                  onRetry: () {
+                    ref.invalidate(bibleRepositoryProvider);
+                    ref.invalidate(chapterProvider(loc));
+                  },
+                  data: (verses) =>
+                      _chapterBody(verses, settings.fontScale, marks),
+                ),
               ),
-            ),
-            _selected == null
-                ? _ChapterNavBar(
-                    onPrevious: prev == null ? null : () => _go(prev),
-                    onNext: next == null ? null : () => _go(next),
-                  )
-                : _selectedBar(verses.valueOrNull, marks),
-          ],
+              if (_selected != null) _selectedBar(verses.valueOrNull, marks),
+            ],
+          ),
         ),
       ),
     );
@@ -431,47 +439,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: children,
         ),
-      ),
-    );
-  }
-}
-
-class _ChapterNavBar extends StatelessWidget {
-  const _ChapterNavBar({required this.onPrevious, required this.onNext});
-
-  final VoidCallback? onPrevious;
-  final VoidCallback? onNext;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      // Each button gets half the width, so large text shrinks the label
-      // area instead of overflowing the row.
-      child: Row(
-        children: [
-          Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: onPrevious,
-                icon: const Icon(Icons.chevron_left),
-                label: Text(context.l10n.previous),
-              ),
-            ),
-          ),
-          Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton.icon(
-                onPressed: onNext,
-                iconAlignment: IconAlignment.end,
-                icon: const Icon(Icons.chevron_right),
-                label: Text(context.l10n.next),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

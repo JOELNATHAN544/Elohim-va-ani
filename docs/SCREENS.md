@@ -45,7 +45,7 @@ Layout, from top to bottom:
 - **Verse list.** Scrollable, 16 px padding. Each verse has a small bold number in the primary color, then the verse text in Noto Serif, 18 × text size, line height 1.6. Row spacing is 8 px.
 - **Target verse** (from a deep link or Daily "Read in context"). Tinted background, rounded corners (8 px), scrolled into view.
 - **Selected verse** (after a tap). Tinted background. The bottom bar changes to the verse action bar.
-- **Bottom bar.** "Previous" with a left chevron at the left, "Next" with a right chevron at the right. Each takes half the width. Previous is disabled at Genesis 1; Next is disabled at Revelation 22. Both cross book boundaries (Genesis 50 → Exodus 1).
+- **No bottom bar.** There are no Previous and Next buttons. Chapters change by swiping (below), or by choosing a chapter from the title button. Screen reader users get "Previous chapter" and "Next chapter" in the actions menu. While a verse is selected, the verse action bar shows at the bottom.
 
 Actions and states:
 

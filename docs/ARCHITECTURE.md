@@ -39,7 +39,7 @@ Last updated: 2026-12-24, `main` at `e841274`. Decisions are logged in [DECISION
 | UI toolkit | Flutter `material_ui` (Flutter >= 3.47) | Replaces the deprecated `material.dart` import (decision 10) |
 | Navigation | `go_router` | Deep links and per-tab state, see `lib/app/router.dart` (decision 11) |
 | State | Riverpod | Target is 3.x (decision 15). `main` has 2.x until PR #64 or #58 merges |
-| Local database | SQLite via `sqflite` | Two files: `bible.db` (content) and `user.db` (user data). Keep `sqflite`; see the FTS5 spike (#31, decision 16) |
+| Local database | SQLite via `sqflite` | Two files: `bible.db` (content) and `user.db` (user data). Keep `sqflite`; search uses FTS4 (decision 20) |
 | Preferences | `shared_preferences` | Font size, theme, translation, last position, notification time |
 | Secrets | `flutter_secure_storage` (Phase 4) | iOS Keychain, Android Keystore |
 | Notifications | `flutter_local_notifications` + `timezone` | Daily verse, scheduled on the device, no server (PR #67) |
@@ -122,7 +122,7 @@ The bottom tabs use `StatefulShellRoute.indexedStack`, so each tab keeps its own
 | Phase | Architecture change |
 |---|---|
 | MVP 1 | `bible.db` with versioned installer, preferences, local notifications (PR #67), opt-in crash reporting (PR #69) |
-| MVP 2 | `user.db` with bookmarks, highlights, notes, and FTS5 search (bundled SQLite if the spike #31 shows FTS5 is missing). Rows carry UUID, timestamps and tombstones so Phase 4 needs no data migration |
+| MVP 2 | `user.db` with bookmarks, highlights, notes, and FTS4 search (decision 20; bundled SQLite if the device check #31 fails). Rows carry UUID, timestamps and tombstones so Phase 4 needs no data migration |
 | Phase 3 | `words` and `lexicon` tables in `bible.db`, RTL rendering, parallel view |
 | Phase 4 | Firebase Auth, Firestore sync of `user.db`, French and other languages, optional web build |
 

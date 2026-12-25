@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import '../../core/widgets/translation_menu.dart';
+import '../../core/data/languages.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,7 +70,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   void _open(int book, int chapter, [int? verse]) =>
       context.go(AppRoutes.chapter(book, chapter, verse: verse));
 
-  Future<void> _pickBook() async {
+  Future<void> _pickBook(BibleLanguage language) async {
     final id = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
@@ -80,7 +83,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           children: [
             for (final b in bibleBooks)
               ListTile(
-                title: Text(b.name),
+                title: Text(bookName(b.id, language)),
                 onTap: () => Navigator.of(context).pop(b.id),
               ),
           ],
@@ -129,13 +132,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             tooltip: l10n.searchTranslation,
             initialValue: translation,
             onSelected: (code) => setState(() => _translation = code),
-            itemBuilder: (_) => [
-              for (final code in translations)
-                PopupMenuItem(
-                  value: code,
-                  child: Text('$code · ${translationName(code)}'),
-                ),
-            ],
+            itemBuilder: (_) => translationMenuItems(context, translations),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Center(child: Text(translation)),
@@ -167,11 +164,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ],
                 ChoiceChip(
                   label: Text(
-                    isBook ? bookById(_scope.firstBook).name : l10n.scopeBook,
+                    isBook
+                        ? bookName(_scope.firstBook, languageOf(translation))
+                        : l10n.scopeBook,
                   ),
                   avatar: const Icon(Icons.arrow_drop_down),
                   selected: isBook,
-                  onSelected: (_) => _pickBook(),
+                  onSelected: (_) => _pickBook(languageOf(translation)),
                 ),
               ],
             ),

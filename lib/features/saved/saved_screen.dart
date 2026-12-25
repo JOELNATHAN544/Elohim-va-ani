@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
 import '../../core/data/books.dart';
+import '../../core/data/languages.dart';
+import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/highlight_colors.dart';
 import '../../core/user_data/providers.dart';
@@ -43,8 +45,8 @@ class SavedScreen extends StatelessWidget {
   }
 }
 
-String _reference(int book, int chapter, int verse) =>
-    '${bookById(book).name} $chapter:$verse';
+String _reference(BibleLanguage language, int book, int chapter, int verse) =>
+    '${bookName(book, language)} $chapter:$verse';
 
 /// Deletes an item and offers Undo.
 void _deleteWithUndo(
@@ -105,7 +107,12 @@ class _Row extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
-    final reference = _reference(ref.book, ref.chapter, ref.verse);
+    final reference = _reference(
+      widgetRef.watch(languageProvider),
+      ref.book,
+      ref.chapter,
+      ref.verse,
+    );
     final verse = widgetRef.watch(verseTextProvider(ref)).valueOrNull;
     return Dismissible(
       key: ValueKey('${kind.name}-$id'),
@@ -261,6 +268,7 @@ class _NotesTabState extends ConsumerState<_NotesTab> {
                 for (final n in all)
                   if (n.body.toLowerCase().contains(q) ||
                       _reference(
+                        ref.read(languageProvider),
                         n.book,
                         n.chapter,
                         n.verse,

@@ -1,4 +1,5 @@
 import 'books.dart';
+import 'languages.dart';
 
 /// Where to look. [firstBook]..[lastBook] is an inclusive range of book ids.
 class SearchScope {
@@ -40,7 +41,8 @@ class SearchHit {
   final int verse;
   final String text;
 
-  String get reference => '${bookById(book).name} $chapter:$verse';
+  String get reference =>
+      '${bookName(book, languageOf(translation))} $chapter:$verse';
 }
 
 final RegExp _wordPattern = RegExp(r'[\p{L}\p{N}]+', unicode: true);
@@ -165,10 +167,13 @@ class BibleReference {
   final int chapter;
   final int? verse;
 
+  /// For example `John 3:16`, with the book named in [language].
+  String label([BibleLanguage language = BibleLanguage.en]) => verse == null
+      ? '${bookName(book, language)} $chapter'
+      : '${bookName(book, language)} $chapter:$verse';
+
   @override
-  String toString() => verse == null
-      ? '${bookById(book).name} $chapter'
-      : '${bookById(book).name} $chapter:$verse';
+  String toString() => label();
 }
 
 final RegExp _referencePattern = RegExp(
@@ -221,14 +226,27 @@ const _aliases = {
   'phm': 57,
 };
 
+/// Every name a book goes by: English, French and Spanish, normalized.
+final List<List<String>> _namesByBook = [
+  for (final b in bibleBooks)
+    {
+      for (final language in BibleLanguage.values)
+        _normalizeName(bookName(b.id, language)),
+    }.toList(),
+];
+
 BibleBook? _findBook(String name) {
-  final exact = bibleBooks.where((b) => _normalizeName(b.name) == name);
-  if (exact.isNotEmpty) return exact.first;
+  for (final b in bibleBooks) {
+    if (_namesByBook[b.id - 1].contains(name)) return b;
+  }
   final alias = _aliases[name];
   if (alias != null) return bookById(alias);
   if (name.length < 2) return null;
-  final prefix = bibleBooks
-      .where((b) => _normalizeName(b.name).startsWith(name))
-      .toList();
-  return prefix.length == 1 ? prefix.first : null;
+  // A prefix works when every name that starts with it belongs to one book
+  // ("juan" is John, but "jud" could be Judges or Jude, so it is rejected).
+  final matches = {
+    for (final b in bibleBooks)
+      if (_namesByBook[b.id - 1].any((n) => n.startsWith(name))) b.id,
+  };
+  return matches.length == 1 ? bookById(matches.first) : null;
 }

@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/data/languages.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/providers.dart';
@@ -83,12 +86,33 @@ class SettingsScreen extends ConsumerWidget {
             },
             child: Column(
               children: [
-                for (final code in translations ?? [settings.translation])
-                  RadioListTile<String>(
-                    value: code,
-                    title: Text(translationName(code)),
-                    subtitle: Text(code),
+                for (final (language, codes) in groupByLanguage(
+                  translations ?? [settings.translation],
+                )) ...[
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.md,
+                      AppSpacing.sm,
+                      AppSpacing.md,
+                      0,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        language.nativeName,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                    ),
                   ),
+                  for (final code in codes)
+                    RadioListTile<String>(
+                      value: code,
+                      title: Text(translationName(code)),
+                      subtitle: Text(code),
+                    ),
+                ],
               ],
             ),
           ),

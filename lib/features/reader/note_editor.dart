@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../core/providers.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,7 +32,7 @@ class NoteEditor extends ConsumerWidget {
     final notes = ref.watch(notesProvider);
     final text = ref.watch(verseTextProvider(verse)).valueOrNull;
     final reference =
-        '${bookById(verse.book).name} ${verse.chapter}:${verse.verse}';
+        '${bookName(verse.book, ref.watch(languageProvider))} ${verse.chapter}:${verse.verse}';
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.viewInsetsOf(context).bottom,

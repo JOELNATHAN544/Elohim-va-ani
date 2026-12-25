@@ -1,3 +1,5 @@
+import 'languages.dart';
+
 /// A book of the Bible. [id] is 1..66 in canonical (Protestant) order.
 class BibleBook {
   const BibleBook(this.id, this.name, this.chapters);
@@ -80,3 +82,11 @@ const List<BibleBook> bibleBooks = [
 ];
 
 BibleBook bookById(int id) => bibleBooks[id - 1];
+
+/// The name of book [id] (1..66) in [language].
+String bookName(int id, [BibleLanguage language = BibleLanguage.en]) =>
+    switch (language) {
+      BibleLanguage.en => bookById(id).name,
+      BibleLanguage.fr => frenchBookNames[id - 1],
+      BibleLanguage.es => spanishBookNames[id - 1],
+    };

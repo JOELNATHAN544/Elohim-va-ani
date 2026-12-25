@@ -24,6 +24,7 @@ class AppSettings {
     this.reminderHour = 8,
     this.reminderMinute = 0,
     this.crashReportingOptIn = false,
+    this.verseBackground = true,
   });
 
   final ThemeMode themeMode;
@@ -44,6 +45,9 @@ class AppSettings {
   /// The user agreed to send anonymous crash reports. Off until they opt in.
   final bool crashReportingOptIn;
 
+  /// Show a picture behind the verse of the day (and on shared images).
+  final bool verseBackground;
+
   AppSettings copyWith({
     ThemeMode? themeMode,
     double? fontScale,
@@ -52,6 +56,7 @@ class AppSettings {
     int? reminderHour,
     int? reminderMinute,
     bool? crashReportingOptIn,
+    bool? verseBackground,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     fontScale: fontScale ?? this.fontScale,
@@ -60,6 +65,7 @@ class AppSettings {
     reminderHour: reminderHour ?? this.reminderHour,
     reminderMinute: reminderMinute ?? this.reminderMinute,
     crashReportingOptIn: crashReportingOptIn ?? this.crashReportingOptIn,
+    verseBackground: verseBackground ?? this.verseBackground,
   );
 }
 
@@ -71,6 +77,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   static const _reminderHourKey = 'reminder_hour';
   static const _reminderMinuteKey = 'reminder_minute';
   static const _crashOptInKey = 'crash_reporting_opt_in';
+  static const _verseBackgroundKey = 'verse_background';
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
@@ -87,6 +94,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       reminderHour: (prefs.getInt(_reminderHourKey) ?? 8).clamp(0, 23),
       reminderMinute: (prefs.getInt(_reminderMinuteKey) ?? 0).clamp(0, 59),
       crashReportingOptIn: prefs.getBool(_crashOptInKey) ?? false,
+      verseBackground: prefs.getBool(_verseBackgroundKey) ?? true,
     );
   }
 
@@ -104,6 +112,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> setReminderEnabled(bool enabled) async {
     state = state.copyWith(reminderEnabled: enabled);
     await _prefs.setBool(_reminderEnabledKey, enabled);
+  }
+
+  Future<void> setVerseBackground(bool on) async {
+    state = state.copyWith(verseBackground: on);
+    await _prefs.setBool(_verseBackgroundKey, on);
   }
 
   Future<void> setCrashReportingOptIn(bool optedIn) async {

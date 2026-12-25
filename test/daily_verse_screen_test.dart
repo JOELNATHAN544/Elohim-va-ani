@@ -19,6 +19,14 @@ class FakeShareService implements ShareService {
     if (fail) throw Exception('no share sheet');
     shared.add(text);
   }
+
+  final images = <({Uint8List png, String text})>[];
+
+  @override
+  Future<void> shareImage(Uint8List png, String text) async {
+    if (fail) throw Exception('no share sheet');
+    images.add((png: png, text: text));
+  }
 }
 
 /// A date whose verse is a run of several verses, and the following date.
@@ -131,6 +139,8 @@ void main() {
     );
     await tester.tap(find.text('Share'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Share as text'));
+    await tester.pumpAndSettle();
     expect(share.shared.single, endsWith('\n— ${expectedLabel(day)}'));
   });
 
@@ -145,6 +155,8 @@ void main() {
       overrides: [shareServiceProvider.overrideWithValue(share)],
     );
     await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Share as text'));
     await tester.pumpAndSettle();
     expect(find.text('Could not open the share sheet.'), findsOneWidget);
   });

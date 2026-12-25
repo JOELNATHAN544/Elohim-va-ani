@@ -9,7 +9,9 @@ import '../../core/data/bible_repository.dart';
 import '../../core/data/books.dart';
 import '../../core/models/verse.dart';
 import '../../core/providers.dart';
-import '../../core/services/share_service.dart';
+import '../../core/backgrounds/verse_backgrounds.dart';
+import '../share/share_sheet.dart';
+import '../share/verse_card.dart';
 import '../../core/settings/reading_position.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
@@ -82,6 +84,10 @@ class DailyVerseScreen extends ConsumerWidget {
     final scale = ref.watch(settingsProvider.select((s) => s.fontScale));
     final last = ref.watch(readingPositionProvider);
     final styles = AppTextStyles.of(context);
+    final showPicture = ref.watch(
+      settingsProvider.select((s) => s.verseBackground),
+    );
+    final today = ref.watch(todayProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.verseOfTheDay)),
@@ -111,11 +117,18 @@ class DailyVerseScreen extends ConsumerWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const SizedBox(height: AppSpacing.lg),
-                        Text(
-                          p.text,
-                          textAlign: TextAlign.center,
-                          style: styles.verse.copyWith(fontSize: 22 * scale),
-                        ),
+                        if (showPicture)
+                          VerseCard(
+                            text: p.text,
+                            background: backgroundFor(today),
+                            textScale: scale,
+                          )
+                        else
+                          Text(
+                            p.text,
+                            textAlign: TextAlign.center,
+                            style: styles.verse.copyWith(fontSize: 22 * scale),
+                          ),
                         const SizedBox(height: AppSpacing.md),
                         Text(
                           p.label,
@@ -132,7 +145,7 @@ class DailyVerseScreen extends ConsumerWidget {
                               label: Text(context.l10n.copy),
                             ),
                             FilledButton.tonalIcon(
-                              onPressed: () => _share(context, ref, p),
+                              onPressed: () => _share(context, p),
                               icon: const Icon(Icons.share),
                               label: Text(context.l10n.share),
                             ),
@@ -185,17 +198,8 @@ class DailyVerseScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _share(
-    BuildContext context,
-    WidgetRef ref,
-    DailyPassage p,
-  ) async {
-    try {
-      await ref.read(shareServiceProvider).shareText(p.shareText);
-    } catch (_) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.l10n.shareFailed)));
-    }
-  }
+  void _share(BuildContext context, DailyPassage p) => showShareSheet(
+    context,
+    ShareContent(text: p.text, reference: p.label, shareText: p.shareText),
+  );
 }

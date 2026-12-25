@@ -41,7 +41,7 @@ Last updated: 2026-12-24, `main` at `0f5e628`.
 - [ ] Highlight part of a verse by word range (#72)
 - [ ] Notes on verses (#37). **In review**, user data PR
 - [ ] Share a verse as text (#38). **In review**, user data PR (reader and daily verse)
-- [ ] Share a verse as an image (#39)
+- [ ] Share a verse as an image (#39) and a daily picture behind the verse of the day (#78). **In review**, share image PR
 - [ ] More public-domain English translations: WEB, BBE, BSB (#70)
 
 ## Phase 3: Hebrew study (tracking #47)

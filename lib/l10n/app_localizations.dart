@@ -570,6 +570,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'has a note'**
   String get hasNote;
+
+  /// No description provided for @verseBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily verse background'**
+  String get verseBackground;
+
+  /// No description provided for @verseBackgroundSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A new picture each day. The same picture is used when you share the verse as an image.'**
+  String get verseBackgroundSubtitle;
+
+  /// No description provided for @shareAsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as text'**
+  String get shareAsText;
+
+  /// No description provided for @shareAsTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the phone\'s share sheet'**
+  String get shareAsTextHint;
+
+  /// No description provided for @shareAsImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as image'**
+  String get shareAsImage;
+
+  /// No description provided for @shareAsImageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A verse card to post or send'**
+  String get shareAsImageHint;
+
+  /// No description provided for @cardStylePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily picture'**
+  String get cardStylePicture;
+
+  /// No description provided for @cardStyleNavy.
+  ///
+  /// In en, this message translates to:
+  /// **'Navy'**
+  String get cardStyleNavy;
+
+  /// No description provided for @cardStylePaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get cardStylePaper;
+
+  /// No description provided for @cardStyleTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get cardStyleTeal;
+
+  /// No description provided for @cardSizeSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get cardSizeSquare;
+
+  /// No description provided for @cardSizeStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get cardSizeStory;
+
+  /// No description provided for @cardStyleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get cardStyleLabel;
+
+  /// No description provided for @cardSizeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get cardSizeLabel;
+
+  /// No description provided for @shareImageButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Share image'**
+  String get shareImageButton;
 }
 
 class _AppLocalizationsDelegate

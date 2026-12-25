@@ -12,7 +12,6 @@ import '../../core/models/verse.dart';
 import '../../core/providers.dart';
 import '../../core/settings/reading_position.dart';
 import '../../core/settings/settings.dart';
-import '../../core/services/share_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/highlight_colors.dart';
 import '../../core/user_data/providers.dart';
@@ -20,6 +19,7 @@ import '../../core/user_data/user_data.dart';
 import '../../l10n/context_l10n.dart';
 import '../../core/widgets/async_value_view.dart';
 import 'chapter_picker.dart';
+import '../share/share_sheet.dart';
 import 'note_editor.dart';
 import 'verse_actions.dart';
 
@@ -184,15 +184,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     }
   }
 
-  Future<void> _share(Verse v) async {
-    try {
-      await ref.read(shareServiceProvider).shareText(v.shareText);
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.l10n.shareFailed)));
-    }
-  }
+  void _share(Verse v) => showShareSheet(
+    context,
+    ShareContent(
+      text: v.text,
+      reference: '${v.reference} (${v.translation})',
+      shareText: v.shareText,
+    ),
+  );
 
   Future<void> _pickHighlight(int verse, Highlight? current) async {
     final result = await showHighlightPicker(context, current: current?.color);

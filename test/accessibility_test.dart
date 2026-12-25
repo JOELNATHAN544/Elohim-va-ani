@@ -37,6 +37,22 @@ void main() {
       });
     }
 
+    testWidgets('daily verse picture card and share sheet', (tester) async {
+      bigText(tester);
+      await pumpApp(
+        tester,
+        location: AppRoutes.daily,
+        repository: FakeBibleRepository(versesPerChapter: 200),
+      );
+      await tester.ensureVisible(find.text('Share'));
+      await tester.tap(find.text('Share'));
+      await tester.pumpAndSettle();
+      expect(find.text('Share as image'), findsOneWidget);
+      await tester.tap(find.text('Share as image'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('verse action bar', (tester) async {
       bigText(tester);
       await pumpApp(

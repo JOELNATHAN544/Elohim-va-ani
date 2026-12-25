@@ -90,5 +90,20 @@
   "deleteItem": "Delete {reference}",
   "@deleteItem": {"placeholders": {"reference": {"type": "String"}}},
   "hasBookmark": "bookmarked",
-  "hasNote": "has a note"
+  "hasNote": "has a note",
+  "verseBackground": "Daily verse background",
+  "verseBackgroundSubtitle": "A new picture each day. The same picture is used when you share the verse as an image.",
+  "shareAsText": "Share as text",
+  "shareAsTextHint": "Opens the phone's share sheet",
+  "shareAsImage": "Share as image",
+  "shareAsImageHint": "A verse card to post or send",
+  "cardStylePicture": "Daily picture",
+  "cardStyleNavy": "Navy",
+  "cardStylePaper": "Paper",
+  "cardStyleTeal": "Teal",
+  "cardSizeSquare": "Square",
+  "cardSizeStory": "Story",
+  "cardStyleLabel": "Style",
+  "cardSizeLabel": "Size",
+  "shareImageButton": "Share image"
 }

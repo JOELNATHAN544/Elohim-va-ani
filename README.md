@@ -26,7 +26,8 @@ MVP 1 in progress. The app has an offline Bible database (OEB and KJV), a reader
 | Opt-in crash reporting | MVP 1 | In review (#69) |
 | Accessibility, localization, test suite | MVP 1 | In review (#68) |
 | Bookmarks, highlights, notes, Saved tab, share a verse as text | MVP 2 | In review (user data PR) |
-| Search, share a verse as an image | MVP 2 | Planned |
+| Share a verse as an image, daily verse picture | MVP 2 | In review (share image PR) |
+| Search | MVP 2 | Planned |
 | Hebrew text, word-by-word study | Phase 3 | Planned |
 | French, accounts and sync, web | Phase 4 | Planned |
 

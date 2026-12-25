@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elohim va'ani prototype</title>
+<meta name="claude:search" content="Clickable prototype of a mobile Bible reading app with a daily verse. Shows a phone-sized reader with book and chapter picker, verse of the day, saved bookmarks, highlights and notes, search, and settings, in light and dark themes. Uses a few sample chapters only.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Icon sprite: simple stroke icons, referenced with <use href="#i-name"> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 5.5v16M8 7h8"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+    <symbol id="i-marker" viewBox="0 0 24 24"><path d="M9 11l6 6M4 20l4-1 9.5-9.5a2.1 2.1 0 0 0-3-3L5 16zM4 20h6"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h14v14l-4 4H5zM15 21v-4h4M8 8h8M8 12h8"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6.5 8M12 5c-.5 4-3.5 7.5-7 9M13 21l4.5-10L22 21M14.5 17.5h6"/></symbol>
+  </defs>
+</svg>
+
+<div class="stage">
+
+  <!-- Side panel: prototype controls, hidden on phones -->
+  <aside class="panel" aria-label="Prototype controls">
+    <p class="eyebrow">Clickable prototype</p>
+    <h1>Elohim va'ani</h1>
+    <p class="lede">אֱלֹהִים וַאֲנִי, "God and I". An offline Bible app with a daily verse. This page follows <code>docs/SCREENS.md</code>. Only 12 sample chapters have text, starting with John 1; everything else is the real layout and flow.</p>
+
+    <div class="group">
+      <h2>Version of the app</h2>
+      <div class="seg" role="group" aria-label="Version of the app">
+        <button type="button" data-phase="1" aria-pressed="false">MVP 1<small>3 tabs</small></button>
+        <button type="button" data-phase="2" aria-pressed="true">MVP 2<small>4 tabs</small></button>
+      </div>
+      <p class="hint">MVP 1 is read, daily verse and reminder. MVP 2 (a proposal) adds search, saved items and the full verse actions.</p>
+    </div>
+
+    <div class="group">
+      <h2>Jump to a screen</h2>
+      <div class="jumps">
+        <button type="button" data-jump="read">Reader</button>
+        <button type="button" data-jump="picker">Book picker</button>
+        <button type="button" data-jump="verse">Verse selected</button>
+        <button type="button" data-jump="daily">Verse of the day</button>
+        <button type="button" data-jump="notification">Reminder</button>
+        <button type="button" data-jump="search" class="p2">Search</button>
+        <button type="button" data-jump="saved" class="p2">Saved</button>
+        <button type="button" data-jump="settings">Settings</button>
+        <button type="button" data-jump="share" class="p2">Share as image</button>
+        <button type="button" data-jump="hebrew">Hebrew (Phase 3)</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Look</h2>
+      <div class="seg" role="group" aria-label="Theme">
+        <button type="button" data-theme-set="system" aria-pressed="true">System</button>
+        <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+
+    <button type="button" class="ghost" id="resetAll">Reset the prototype</button>
+    <p class="hint">Bookmarks, highlights, notes and settings are kept in this browser only.</p>
+  </aside>
+
+  <main class="device-wrap">
+    <div class="device" id="device" data-phase="2">
+
+      <!-- OS launch screen, shown for a moment -->
+      <div class="splash" id="splash" aria-hidden="true">
+        <div class="splash-mark">א</div>
+      </div>
+
+      <!-- System notification preview (the reminder) -->
+      <button type="button" class="notif" id="notif" hidden>
+        <span class="notif-icon" aria-hidden="true">א</span>
+        <span class="notif-body">
+          <span class="notif-top"><strong>Verse of the day</strong><span>now</span></span>
+          <span class="notif-text" id="notifText"></span>
+        </span>
+      </button>
+
+      <div class="app" id="app">
+
+        <!-- READ -->
+        <section class="screen" id="screen-read" aria-label="Reader">
+          <header class="appbar">
+            <button type="button" class="title-btn" id="titleBtn" aria-haspopup="dialog">
+              <span id="titleText">Genesis 1</span>
+              <svg class="ic"><use href="#i-down"/></svg>
+            </button>
+            <span class="spacer"></span>
+            <button type="button" class="icon-btn p2" id="searchBtn" aria-label="Search">
+              <svg class="ic"><use href="#i-search"/></svg>
+            </button>
+            <button type="button" class="chip-btn" id="trBtn" aria-haspopup="menu" aria-label="Translation">OEB</button>
+          </header>
+          <div class="scroll" id="verses" tabindex="-1"></div>
+          <div class="bottom" id="readBottom"></div>
+          <div class="menu" id="trMenu" role="menu" hidden></div>
+        </section>
+
+        <!-- DAILY -->
+        <section class="screen" id="screen-daily" aria-label="Verse of the day" hidden>
+          <header class="appbar"><h2 class="bar-title">Verse of the day</h2></header>
+          <div class="scroll">
+            <div class="daily">
+              <p class="daily-text" id="dailyText"></p>
+              <p class="daily-label" id="dailyLabel"></p>
+              <div class="btn-row">
+                <button type="button" class="tonal" id="dailyCopy"><svg class="ic"><use href="#i-copy"/></svg>Copy</button>
+                <button type="button" class="tonal" id="dailyShare"><svg class="ic"><use href="#i-share"/></svg>Share</button>
+              </div>
+              <button type="button" class="text-btn" id="dailyContext">Read in context</button>
+              <button type="button" class="text-btn" id="dailyContinue" hidden></button>
+              <div class="proto-tag">
+                <span>Prototype only</span>
+                <button type="button" class="text-btn small" id="dailyNext">Show another day's verse</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SAVED -->
+        <section class="screen" id="screen-saved" aria-label="Saved" hidden>
+          <header class="appbar"><h2 class="bar-title">Saved</h2></header>
+          <div class="subtabs" role="tablist" aria-label="Saved items">
+            <button type="button" role="tab" data-sub="bookmarks" aria-selected="true">Bookmarks</button>
+            <button type="button" role="tab" data-sub="highlights" aria-selected="false">Highlights</button>
+            <button type="button" role="tab" data-sub="notes" aria-selected="false">Notes</button>
+          </div>
+          <div class="toolbar" id="savedTools"></div>
+          <div class="scroll" id="savedList"></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="screen" id="screen-settings" aria-label="Settings" hidden>
+          <header class="appbar"><h2 class="bar-title">Settings</h2></header>
+          <div class="scroll settings" id="settingsBody">
+            <h3>Appearance</h3>
+            <div class="seg wide" role="group" aria-label="Theme">
+              <button type="button" data-theme-set="system" aria-pressed="true">System</button>
+              <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+              <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+            </div>
+
+            <h3>Text size</h3>
+            <div class="slider-row">
+              <input type="range" id="fontRange" min="0.8" max="1.6" step="0.1" value="1" aria-label="Text size">
+              <output id="fontOut" for="fontRange">100%</output>
+            </div>
+            <div class="preview" id="fontPreview">In the beginning God created the heavens and the earth.</div>
+
+            <h3>Translation</h3>
+            <div class="radios" id="trRadios" role="radiogroup" aria-label="Translation"></div>
+
+            <h3>Daily verse</h3>
+            <div class="row-switch">
+              <div><strong>Daily verse reminder</strong><span>A notification with the verse of the day.</span></div>
+              <button type="button" class="switch" id="reminderSwitch" role="switch" aria-checked="false" aria-label="Daily verse reminder"><i></i></button>
+            </div>
+            <label class="row-time" id="timeRow">
+              <span><strong>Reminder time</strong><span id="timeText">8:00 AM</span></span>
+              <input type="time" id="timeInput" value="08:00" aria-label="Reminder time">
+              <svg class="ic"><use href="#i-clock"/></svg>
+            </label>
+            <button type="button" class="text-btn small proto-link" id="previewNotif">Prototype only: preview the notification</button>
+
+            <h3>Privacy</h3>
+            <div class="row-switch">
+              <div><strong>Share crash reports</strong><span>Off by default. If you turn it on, anonymous crash details (phone model, system version and what went wrong) are sent to Google Firebase. No name, notes or reading history.</span></div>
+              <button type="button" class="switch" id="crashSwitch" role="switch" aria-checked="false" aria-label="Share crash reports"><i></i></button>
+            </div>
+
+            <h3>Coming later</h3>
+            <button type="button" class="row-link" data-planned="account"><svg class="ic"><use href="#i-user"/></svg><span><strong>Account</strong><small>Phase 4. Sync notes and highlights across devices.</small></span><svg class="ic chev"><use href="#i-right"/></svg></button>
+            <button type="button" class="row-link" data-planned="plans"><svg class="ic"><use href="#i-list"/></svg><span><strong>Reading plans</strong><small>Phase 4. Bible in a year and more.</small></span><svg class="ic chev"><use href="#i-right"/></svg></button>
+            <button type="button" class="row-link" data-planned="hebrew"><svg class="ic"><use href="#i-lang"/></svg><span><strong>Hebrew study</strong><small>Phase 3. Parallel view and word-by-word meaning.</small></span><svg class="ic chev"><use href="#i-right"/></svg></button>
+
+            <h3 class="phone-only">Prototype</h3>
+            <div class="phone-only">
+              <div class="seg wide" role="group" aria-label="Version of the app">
+                <button type="button" data-phase="1" aria-pressed="false">MVP 1</button>
+                <button type="button" data-phase="2" aria-pressed="true">MVP 2</button>
+              </div>
+              <button type="button" class="ghost full" data-reset>Reset the prototype</button>
+            </div>
+            <p class="about">Elohim va'ani prototype. Sample texts: Open English Bible and King James Version, both public domain.</p>
+          </div>
+        </section>
+
+        <!-- SEARCH (opened from the reader) -->
+        <section class="screen" id="screen-search" aria-label="Search" hidden>
+          <header class="appbar">
+            <button type="button" class="icon-btn" id="searchBack" aria-label="Back"><svg class="ic"><use href="#i-left"/></svg></button>
+            <h2 class="bar-title">Search</h2>
+          </header>
+          <div class="searchbox">
+            <svg class="ic"><use href="#i-search"/></svg>
+            <input type="search" id="searchInput" placeholder="Search for a word or phrase" aria-label="Search for a word or phrase" autocomplete="off">
+            <button type="button" class="icon-btn" id="searchClear" aria-label="Clear" hidden><svg class="ic"><use href="#i-x"/></svg></button>
+          </div>
+          <div class="filters" role="group" aria-label="Scope">
+            <button type="button" data-scope="all" aria-pressed="true">All</button>
+            <button type="button" data-scope="ot" aria-pressed="false">Old Testament</button>
+            <button type="button" data-scope="nt" aria-pressed="false">New Testament</button>
+            <span class="filter-tr" id="searchTr">OEB</span>
+          </div>
+          <div class="scroll" id="searchResults"></div>
+        </section>
+
+        <!-- PLANNED / PHASE 3 and 4 mockups -->
+        <section class="screen" id="screen-planned" aria-label="Planned" hidden>
+          <header class="appbar">
+            <button type="button" class="icon-btn" id="plannedBack" aria-label="Back"><svg class="ic"><use href="#i-left"/></svg></button>
+            <h2 class="bar-title" id="plannedTitle">Planned</h2>
+          </header>
+          <div class="scroll" id="plannedBody"></div>
+        </section>
+
+        <nav class="tabbar" id="tabbar" aria-label="Main">
+          <button type="button" data-tab="read" aria-current="page"><svg class="ic"><use href="#i-book"/></svg><span>Read</span></button>
+          <button type="button" data-tab="daily"><svg class="ic"><use href="#i-sun"/></svg><span>Daily</span></button>
+          <button type="button" data-tab="saved" class="p2"><svg class="ic"><use href="#i-bookmark"/></svg><span>Saved</span></button>
+          <button type="button" data-tab="settings"><svg class="ic"><use href="#i-gear"/></svg><span>Settings</span></button>
+        </nav>
+
+        <!-- Sheets and dialogs -->
+        <div class="scrim" id="scrim" hidden></div>
+
+        <div class="sheet tall" id="pickerSheet" role="dialog" aria-modal="true" aria-label="Choose a book and chapter" hidden>
+          <div class="grab" aria-hidden="true"></div>
+          <div id="pickerBody"></div>
+        </div>
+
+        <div class="sheet" id="noteSheet" role="dialog" aria-modal="true" aria-label="Note" hidden>
+          <div class="grab" aria-hidden="true"></div>
+          <div class="sheet-pad">
+            <p class="sheet-ref" id="noteRef"></p>
+            <p class="sheet-verse" id="noteVerse"></p>
+            <label for="noteText" class="sr">Your note</label>
+            <textarea id="noteText" rows="5" placeholder="Write a note about this verse"></textarea>
+            <div class="note-foot">
+              <span id="noteSaved" class="saved-flag">Saved</span>
+              <button type="button" class="text-btn danger" id="noteDelete" hidden>Delete note</button>
+              <button type="button" class="tonal" id="noteDone">Done</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet" id="shareSheet" role="dialog" aria-modal="true" aria-label="Share" hidden>
+          <div class="grab" aria-hidden="true"></div>
+          <div class="sheet-pad" id="shareBody"></div>
+        </div>
+
+        <div class="sheet" id="wordSheet" role="dialog" aria-modal="true" aria-label="Word study" hidden>
+          <div class="grab" aria-hidden="true"></div>
+          <div class="sheet-pad" id="wordBody"></div>
+        </div>
+
+        <div class="dialog-wrap" id="permDialog" hidden>
+          <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="permTitle">
+            <p class="os-tag">System prompt (simulated)</p>
+            <h2 id="permTitle">"Elohim va'ani" would like to send you notifications</h2>
+            <p>Notifications may include alerts and sounds.</p>
+            <div class="dialog-actions">
+              <button type="button" id="permDeny">Don't allow</button>
+              <button type="button" id="permAllow" class="strong">Allow</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="snackbar" id="snackbar" role="status" aria-live="polite" hidden>
+          <span id="snackText"></span>
+          <button type="button" id="snackAction" hidden>Undo</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

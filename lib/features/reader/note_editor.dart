@@ -55,8 +55,13 @@ class NoteEditor extends ConsumerWidget {
                 ),
               ),
             // Wait for the saved notes, so an existing note is never
-            // overwritten by an editor that opened empty.
+            // overwritten by an editor that opened empty. Every autosave
+            // reloads the notes; those reloads must not replace the form with
+            // a spinner (that destroyed the text field and the keyboard while
+            // the user was typing), so a reload keeps showing the form.
             notes.when(
+              skipLoadingOnReload: true,
+              skipLoadingOnRefresh: true,
               loading: () => const Padding(
                 padding: EdgeInsets.all(AppSpacing.lg),
                 child: Center(child: CircularProgressIndicator()),

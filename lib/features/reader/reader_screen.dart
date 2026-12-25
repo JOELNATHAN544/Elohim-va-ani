@@ -170,6 +170,58 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     );
   }
 
+  /// Verse widgets by verse number, with what they were built from. A verse
+  /// whose inputs did not change gets the very same widget back, so Flutter
+  /// skips it instead of rebuilding and laying out all of the chapter.
+  final _tiles = <int, (Object, _VerseTile)>{};
+
+  Widget _tileFor(
+    Verse v, {
+    required bool selected,
+    required bool target,
+    required HighlightColor? highlight,
+    required bool bookmarked,
+    required bool hasNote,
+    required double scale,
+    required TextStyle verseStyle,
+    required TextStyle numberStyle,
+  }) {
+    final inputs = (
+      v.verse,
+      v.text,
+      selected,
+      target,
+      highlight,
+      bookmarked,
+      hasNote,
+      scale,
+      verseStyle,
+      numberStyle,
+    );
+    final cached = _tiles[v.verse];
+    if (cached != null && cached.$1 == inputs) return cached.$2;
+    final tile = _VerseTile(
+      key: ValueKey(v.verse),
+      number: v.verse,
+      text: v.text,
+      selected: selected,
+      target: target,
+      targetKey: _targetKey,
+      highlight: highlight,
+      bookmarked: bookmarked,
+      hasNote: hasNote,
+      scale: scale,
+      verseStyle: verseStyle,
+      numberStyle: numberStyle,
+      onTap: _toggleSelected,
+    );
+    _tiles[v.verse] = (inputs, tile);
+    return tile;
+  }
+
+  void _toggleSelected(int verse) =>
+      setState(() => _selected = _selected == verse ? null : verse);
+
   VerseRef _ref(int verse) =>
       (book: widget.book, chapter: widget.chapter, verse: verse);
 
@@ -352,75 +404,17 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       }
       expected = v.verse + 1;
 
-      final isTarget = v.verse == widget.verse;
-      final isSelected = v.verse == _selected;
-      final highlight = marks.highlights[v.verse];
-      final isBookmarked = marks.bookmarked.contains(v.verse);
-      final hasNote = marks.notes.contains(v.verse);
       children.add(
-        Semantics(
-          button: true,
-          selected: isSelected,
-          // Read the verse as one phrase: "Verse 16: For God so loved...".
-          label: [
-            context.l10n.verseSemantics(v.verse, v.text),
-            if (isBookmarked) context.l10n.hasBookmark,
-            if (hasNote) context.l10n.hasNote,
-          ].join(', '),
-          excludeSemantics: true,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(8),
-            onTap: () =>
-                setState(() => _selected = isSelected ? null : v.verse),
-            child: Container(
-              key: isTarget ? _targetKey : null,
-              margin: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.xs,
-              ),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? scheme.primaryContainer
-                    : isTarget
-                    ? scheme.secondaryContainer
-                    : highlight == null
-                    ? null
-                    : highlightBackground(
-                        highlight.color,
-                        Theme.of(context).brightness,
-                      ),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: '${v.verse} ', style: numberStyle),
-                    TextSpan(text: v.text),
-                    if (isBookmarked)
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.middle,
-                        child: Icon(
-                          Icons.bookmark,
-                          size: 16 * scale,
-                          color: scheme.primary,
-                        ),
-                      ),
-                    if (hasNote)
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.middle,
-                        child: Icon(
-                          Icons.sticky_note_2,
-                          size: 16 * scale,
-                          color: scheme.primary,
-                        ),
-                      ),
-                  ],
-                ),
-                style: verseStyle,
-              ),
-            ),
-          ),
+        _tileFor(
+          v,
+          selected: v.verse == _selected,
+          target: v.verse == widget.verse,
+          highlight: marks.highlights[v.verse]?.color,
+          bookmarked: marks.bookmarked.contains(v.verse),
+          hasNote: marks.notes.contains(v.verse),
+          scale: scale,
+          verseStyle: verseStyle,
+          numberStyle: numberStyle,
         ),
       );
     }
@@ -478,6 +472,112 @@ class _ChapterNavBar extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One verse. The reader keeps the same instance for a verse that did not
+/// change (see `_tileFor`), so selecting a verse or saving a note rebuilds only
+/// the verses that changed, not the whole chapter (Psalm 119 has 176).
+@immutable
+class _VerseTile extends StatelessWidget {
+  const _VerseTile({
+    super.key,
+    required this.number,
+    required this.text,
+    required this.selected,
+    required this.target,
+    required this.targetKey,
+    required this.highlight,
+    required this.bookmarked,
+    required this.hasNote,
+    required this.scale,
+    required this.verseStyle,
+    required this.numberStyle,
+    required this.onTap,
+  });
+
+  final int number;
+  final String text;
+  final bool selected;
+  final bool target;
+  final GlobalKey targetKey;
+  final HighlightColor? highlight;
+  final bool bookmarked;
+  final bool hasNote;
+  final double scale;
+  final TextStyle verseStyle;
+  final TextStyle numberStyle;
+  final void Function(int verse) onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    // Own paint layer: tapping a verse repaints it, not the whole chapter.
+    return RepaintBoundary(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        // Read the verse as one phrase: "Verse 16: For God so loved...".
+        label: [
+          context.l10n.verseSemantics(number, text),
+          if (bookmarked) context.l10n.hasBookmark,
+          if (hasNote) context.l10n.hasNote,
+        ].join(', '),
+        excludeSemantics: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => onTap(number),
+          child: Container(
+            key: target ? targetKey : null,
+            margin: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.xs,
+            ),
+            decoration: BoxDecoration(
+              color: selected
+                  ? scheme.primaryContainer
+                  : target
+                  ? scheme.secondaryContainer
+                  : highlight == null
+                  ? null
+                  : highlightBackground(
+                      highlight!,
+                      Theme.of(context).brightness,
+                    ),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '$number ', style: numberStyle),
+                  TextSpan(text: text),
+                  if (bookmarked)
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: Icon(
+                        Icons.bookmark,
+                        size: 16 * scale,
+                        color: scheme.primary,
+                      ),
+                    ),
+                  if (hasNote)
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: Icon(
+                        Icons.sticky_note_2,
+                        size: 16 * scale,
+                        color: scheme.primary,
+                      ),
+                    ),
+                ],
+              ),
+              style: verseStyle,
+            ),
+          ),
+        ),
       ),
     );
   }

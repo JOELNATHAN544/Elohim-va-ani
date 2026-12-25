@@ -112,15 +112,32 @@ class VerseCard extends StatelessWidget {
             child: SizedBox(width: 320, child: padded),
           );
 
-    final decorated = CustomPaint(
-      painter: onPicture
-          ? VerseBackgroundPainter(background ?? verseBackgrounds.first)
-          : null,
-      child: Container(
-        color: onPicture ? null : _plain[style]!.$1,
-        alignment: Alignment.center,
-        child: body,
-      ),
+    final picture = onPicture ? (background ?? verseBackgrounds.first) : null;
+    final photo = picture?.photo;
+    final decorated = Stack(
+      fit: StackFit.passthrough,
+      children: [
+        if (photo != null)
+          // A photograph, scaled to cover the card whatever its shape.
+          Positioned.fill(
+            child: Image(
+              image: photo,
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+              errorBuilder: (_, _, _) =>
+                  const ColoredBox(color: Color(0xFF1F3A5F)),
+            ),
+          )
+        else if (picture != null)
+          Positioned.fill(
+            child: CustomPaint(painter: VerseBackgroundPainter(picture)),
+          ),
+        Container(
+          color: onPicture ? null : _plain[style]!.$1,
+          alignment: Alignment.center,
+          child: body,
+        ),
+      ],
     );
 
     final card = ClipRRect(

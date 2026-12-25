@@ -34,7 +34,8 @@ A workflow triggered by a `v*` tag should build a signed Android App Bundle and 
 ## Store submission
 
 - [ ] Privacy policy published at a public URL (draft: [PRIVACY_POLICY.md](PRIVACY_POLICY.md)); host with GitHub Pages
-- [ ] Listing text, category, and screenshots for phone sizes in light and dark
+- [ ] Listing text and category: drafted in [STORE_LISTING.md](STORE_LISTING.md), review and edit
+- [ ] Screenshots for phone sizes in light and dark (take them from the test build once the daily pictures are in)
 - [ ] Content rating questionnaire (no violence or ads; religious text)
 - [ ] **Google Play Data safety form** and **Apple privacy labels** must match the app and [SECURITY_AND_PRIVACY.md](SECURITY_AND_PRIVACY.md):
 
@@ -47,6 +48,10 @@ A workflow triggered by a `v*` tag should build a signed Android App Bundle and 
 | Ads or advertising id | No |
 
 - [ ] Notification permission is asked only when the user turns the reminder on
+
+## Checking the oldest Android (7.0)
+
+Search needs FTS4 in the phone's own SQLite (decision 20, issue #31). To check it on an Android 7.0 emulator, add the label `run-integration-android7` to a pull request, or run the CI workflow by hand. The job is "Integration test (Android 7.0 emulator)" and runs the same integration test as the normal emulator job, which includes the FTS4 and search checks. If it passes, #31 can be closed.
 
 ## Test builds
 

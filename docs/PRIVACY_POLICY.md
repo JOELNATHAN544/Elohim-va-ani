@@ -10,15 +10,19 @@ Elohim va'ani ("the app") lets you read the Bible and receive a verse each day.
 
 - Your **settings**: theme, text size, translation, reminder on or off and its time.
 - Your **reading position**, so the app can open where you stopped.
-- Later versions will also keep your **bookmarks, highlights and notes** on your phone.
+- Your **bookmarks, highlights and notes**, if you make any.
 
-This stays on your device. The Bible text is part of the app. Your phone's own backup (iCloud or Google) may include your settings and, later, your notes. That backup is controlled by you and your phone's provider, not by us.
+This stays on your device. The Bible text is part of the app. Your phone's own backup (iCloud or Google) may include your settings, bookmarks, highlights and notes, so they can come back if you change phones. That backup is controlled by you and your phone's provider, not by us.
 
 ## What the app sends
 
 **Nothing by default.** The app has no accounts, no advertising, no analytics and no tracking, and it works without an internet connection.
 
 **Crash reports.** The app does not send crash reports or any usage data. If it fails, the technical details stay on your phone. If you contact us about a problem, we only see what you choose to tell us.
+
+## Sharing
+
+When you share a verse as text or as a picture, the app hands it to the app you choose (for example a messaging app) through your phone's share sheet. The app does not send it anywhere itself and does not see where it goes. Your notes are never shared unless you copy them yourself.
 
 ## Notifications
 

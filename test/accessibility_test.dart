@@ -27,6 +27,7 @@ void main() {
       'daily verse': AppRoutes.daily,
       'settings': AppRoutes.settings,
       'saved': AppRoutes.saved,
+      'search': AppRoutes.search,
       'not found': '/does-not-exist',
     }.entries) {
       testWidgets(entry.key, (tester) async {

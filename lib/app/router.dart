@@ -8,6 +8,7 @@ import '../features/daily_verse/daily_verse.dart';
 import '../l10n/context_l10n.dart';
 import '../features/reader/reader_screen.dart';
 import '../features/saved/saved_screen.dart';
+import '../features/search/search_screen.dart';
 import '../features/settings/settings_screen.dart';
 import 'app_shell.dart';
 
@@ -18,6 +19,7 @@ class AppRoutes {
   static const read = '/read';
   static const daily = '/daily';
   static const saved = '/saved';
+  static const search = '/search';
   static const settings = '/settings';
 
   /// A chapter, optionally with one verse highlighted and scrolled into view,
@@ -73,6 +75,11 @@ GoRouter createRouter({
   return GoRouter(
     initialLocation: initialLocation,
     routes: [
+      // Full screen, above the tab bar.
+      GoRoute(
+        path: AppRoutes.search,
+        builder: (context, state) => const SearchScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [

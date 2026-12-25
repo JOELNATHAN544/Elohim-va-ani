@@ -1,4 +1,5 @@
 import 'package:elohim_vaani/core/data/bible_repository.dart';
+import 'package:elohim_vaani/core/data/search.dart';
 import 'package:elohim_vaani/core/models/verse.dart';
 
 /// In-memory repository for widget tests. Every chapter has [versesPerChapter]
@@ -9,7 +10,15 @@ class FakeBibleRepository implements BibleRepository {
     this.failures = 0,
     this.translationCodes = const ['OEB', 'KJV'],
     this.missingVerses = const {},
+    this.hits = const [],
   });
+
+  /// What [search] returns (before the scope filter). Tests set this.
+  final List<SearchHit> hits;
+
+  /// The arguments of every search, in order.
+  final searches = <({String query, String translation, SearchScope scope})>[];
+  bool failSearch = false;
 
   final int versesPerChapter;
   final List<String> translationCodes;
@@ -60,5 +69,23 @@ class FakeBibleRepository implements BibleRepository {
   }) async {
     _maybeFail();
     return _verse(translation, book, chapter, verse);
+  }
+
+  @override
+  Future<List<SearchHit>> search({
+    required String query,
+    required String translation,
+    SearchScope scope = SearchScope.all,
+    int limit = 200,
+  }) async {
+    searches.add((query: query, translation: translation, scope: scope));
+    if (failSearch) throw Exception('database unavailable');
+    return [
+      for (final h in hits)
+        if (h.translation == translation &&
+            h.book >= scope.firstBook &&
+            h.book <= scope.lastBook)
+          h,
+    ];
   }
 }

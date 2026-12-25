@@ -660,6 +660,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share image'**
   String get shareImageButton;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the Bible'**
+  String get searchHint;
+
+  /// No description provided for @searchStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a word or phrase'**
+  String get searchStart;
+
+  /// No description provided for @searchStartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use quotes for an exact phrase, or type a reference such as John 3:16.'**
+  String get searchStartHint;
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No verses found for \"{query}\"'**
+  String searchNoResults(String query);
+
+  /// No description provided for @searchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not search.'**
+  String get searchError;
+
+  /// No description provided for @searchResultCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 verse} other{{count} verses}}'**
+  String searchResultCount(int count);
+
+  /// No description provided for @searchLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first {count} verses. Add a word to narrow it down.'**
+  String searchLimitReached(int count);
+
+  /// No description provided for @searchGoTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to {reference}'**
+  String searchGoTo(String reference);
+
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get searchClear;
+
+  /// No description provided for @scopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole Bible'**
+  String get scopeAll;
+
+  /// No description provided for @scopeOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Old Testament'**
+  String get scopeOld;
+
+  /// No description provided for @scopeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New Testament'**
+  String get scopeNew;
+
+  /// No description provided for @scopeBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a book'**
+  String get scopeBook;
+
+  /// No description provided for @searchTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation'**
+  String get searchTranslation;
 }
 
 class _AppLocalizationsDelegate

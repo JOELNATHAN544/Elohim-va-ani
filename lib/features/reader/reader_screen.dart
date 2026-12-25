@@ -238,6 +238,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           ),
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: context.l10n.search,
+            onPressed: () => context.push(AppRoutes.search),
+          ),
           PopupMenuButton<String>(
             tooltip: context.l10n.translationTooltip,
             initialValue: settings.translation,

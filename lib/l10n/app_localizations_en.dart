@@ -322,4 +322,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareImageButton => 'Share image';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get searchHint => 'Search the Bible';
+
+  @override
+  String get searchStart => 'Search for a word or phrase';
+
+  @override
+  String get searchStartHint =>
+      'Use quotes for an exact phrase, or type a reference such as John 3:16.';
+
+  @override
+  String searchNoResults(String query) {
+    return 'No verses found for \"$query\"';
+  }
+
+  @override
+  String get searchError => 'Could not search.';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verses',
+      one: '1 verse',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchLimitReached(int count) {
+    return 'Showing the first $count verses. Add a word to narrow it down.';
+  }
+
+  @override
+  String searchGoTo(String reference) {
+    return 'Go to $reference';
+  }
+
+  @override
+  String get searchClear => 'Clear';
+
+  @override
+  String get scopeAll => 'Whole Bible';
+
+  @override
+  String get scopeOld => 'Old Testament';
+
+  @override
+  String get scopeNew => 'New Testament';
+
+  @override
+  String get scopeBook => 'Choose a book';
+
+  @override
+  String get searchTranslation => 'Translation';
 }

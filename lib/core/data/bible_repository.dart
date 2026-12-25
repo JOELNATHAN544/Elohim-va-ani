@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../models/verse.dart';
 import 'bible_db_installer.dart';
+import 'search.dart';
 
 /// Read access to Bible text. UI code depends on this interface only, so the
 /// data source (local SQLite today, maybe a server later) can change freely.
@@ -23,6 +24,16 @@ abstract class BibleRepository {
     required int book,
     required int chapter,
     required int verse,
+  });
+
+  /// Verses of [translation] that contain the words in [query] (see
+  /// [ftsQueryFor]), in Bible order, at most [limit]. Matching ignores case
+  /// and accents.
+  Future<List<SearchHit>> search({
+    required String query,
+    required String translation,
+    SearchScope scope = SearchScope.all,
+    int limit = 200,
   });
 }
 
@@ -108,5 +119,80 @@ class SqliteBibleRepository implements BibleRepository {
       limit: 1,
     );
     return rows.isEmpty ? null : Verse.fromMap(rows.first);
+  }
+
+  /// Whether the last [search] used the FTS index (false: the slower
+  /// fallback ran). Exposed for tests and diagnostics.
+  bool lastSearchUsedIndex = true;
+
+  @override
+  Future<List<SearchHit>> search({
+    required String query,
+    required String translation,
+    SearchScope scope = SearchScope.all,
+    int limit = 200,
+  }) async {
+    final match = ftsQueryFor(query);
+    if (match == null) return const [];
+    List<Map<String, Object?>> rows;
+    try {
+      rows = await _db.rawQuery(
+        'SELECT v.translation, v.book, v.chapter, v.verse, v.text '
+        'FROM verses_fts f JOIN verses v ON v.rowid = f.rowid '
+        'WHERE verses_fts MATCH ? AND v.translation = ? '
+        'AND v.book BETWEEN ? AND ? '
+        'ORDER BY v.book, v.chapter, v.verse LIMIT ?',
+        [match, translation, scope.firstBook, scope.lastBook, limit],
+      );
+      lastSearchUsedIndex = true;
+    } on DatabaseException {
+      // The index is missing, or this SQLite build has no FTS4: slower, and
+      // case-insensitive but not accent-insensitive.
+      lastSearchUsedIndex = false;
+      rows = await _searchWithoutIndex(query, translation, scope, limit);
+    }
+    return [
+      for (final r in rows)
+        SearchHit(
+          translation: r['translation']! as String,
+          book: r['book']! as int,
+          chapter: r['chapter']! as int,
+          verse: r['verse']! as int,
+          text: cleanVerseText(r['text']! as String),
+        ),
+    ];
+  }
+
+  Future<List<Map<String, Object?>>> _searchWithoutIndex(
+    String query,
+    String translation,
+    SearchScope scope,
+    int limit,
+  ) async {
+    final words = searchWords(query);
+    final trimmed = query.trim();
+    final phrase =
+        trimmed.length > 1 && trimmed.startsWith('"') && trimmed.endsWith('"');
+    final rows = await _db.rawQuery(
+      'SELECT translation, book, chapter, verse, text FROM verses '
+      'WHERE translation = ? AND book BETWEEN ? AND ? '
+      '${[for (final _ in words) 'AND text LIKE ?'].join(' ')} '
+      'ORDER BY book, chapter, verse'
+      // A phrase is checked in Dart afterwards, so it cannot be limited here.
+      '${phrase ? '' : ' LIMIT ?'}',
+      [
+        translation,
+        scope.firstBook,
+        scope.lastBook,
+        // Words contain only letters and digits, so no LIKE wildcards.
+        for (final w in words) '%$w%',
+        if (!phrase) limit,
+      ],
+    );
+    if (!phrase) return rows;
+    return rows
+        .where((r) => containsPhrase(r['text']! as String, words))
+        .take(limit)
+        .toList();
   }
 }

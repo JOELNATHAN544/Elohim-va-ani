@@ -44,6 +44,9 @@ jobs:
       - name: Coverage
         run: python3 tools/check_coverage.py coverage/lcov.info --core-min 80 --total-min 80
 
+      - name: Verify the bundled Bible database (version, search index)
+        run: python3 tools/verify_bible_db.py assets/db/bible.db
+
       - name: Bible database build script still runs
         run: |
           python3 -c "

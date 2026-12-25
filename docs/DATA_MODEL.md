@@ -32,15 +32,15 @@ Book names and chapter counts stay in code (`lib/core/data/books.dart`).
 
 ### Search (MVP 2)
 
-A virtual table over the verse text:
+**Implemented** (#33). A virtual table over the verse text, built by `tools/build_bible_db.py` (not at runtime):
 
 ```sql
-CREATE VIRTUAL TABLE verses_fts USING fts5(text, content='verses', tokenize='unicode61 remove_diacritics 2');
+CREATE VIRTUAL TABLE verses_fts USING fts4(content="verses", matchinfo=fts3, text, tokenize=unicode61 "remove_diacritics=1");
 ```
 
-`unicode61` with diacritics removal makes French and accented text searchable without accents. The index is built by the build script, not at runtime.
+It stores only the index (the text stays in `verses`), so `verses_fts.rowid` is `verses.rowid`. `unicode61` with diacritics removal makes French and accented text searchable without accents. Adding the index made the database 3.3 MB larger (7.8 MB to 11.0 MB). Queries join back to `verses` to filter by translation and book range. `tools/verify_bible_db.py` checks the index against the verses table. If a device's SQLite has no FTS4, the app falls back to a `LIKE` scan.
 
-**Risk:** `sqflite` uses the operating system's SQLite on Android, and FTS5 is not guaranteed on older Android versions. Before building search we run the spike #31 on the oldest Android version we support (minSdk 24). If FTS5 is missing, switch to a bundled SQLite build (`sqlite3_flutter_libs` with the `sqlite3` package) instead of falling back to FTS4, so every device runs the same engine (decision 16). This is the main technical risk of the `sqflite` choice and is recorded in [DECISIONS.md](DECISIONS.md).
+**Risk:** `sqflite` uses the operating system's SQLite, and its modules differ between platforms. FTS4 was chosen because it is on every supported Android and on iOS (decision 20). The check on a real device is #31 and runs in `integration_test`.
 
 ### Hebrew study (Phase 3)
 

@@ -27,7 +27,7 @@ MVP 1 in progress. The app has an offline Bible database (OEB and KJV), a reader
 | Accessibility, localization, test suite | MVP 1 | In review (#68) |
 | Bookmarks, highlights, notes, Saved tab, share a verse as text | MVP 2 | In review (user data PR) |
 | Share a verse as an image, daily verse picture | MVP 2 | In review (share image PR) |
-| Search | MVP 2 | Planned |
+| Search (words, phrases, references, by testament or book) | MVP 2 | In review (search PR) |
 | Hebrew text, word-by-word study | Phase 3 | Planned |
 | French, accounts and sync, web | Phase 4 | Planned |
 
@@ -38,7 +38,7 @@ Details in [docs/ROADMAP.md](docs/ROADMAP.md). Design: [screens](docs/SCREENS.md
 - **Flutter / Dart** (Flutter 3.47 or newer): one codebase for Android and iOS
 - **go_router**: navigation and deep links
 - **Riverpod**: state management (target 3.x; `main` has 2.x until PR #64 or #58 merges)
-- **SQLite (`sqflite`)**: bundled Bible database, fully offline (the FTS5 check is issue #31)
+- **SQLite (`sqflite`)**: bundled Bible database, fully offline (search index: FTS4, device check is issue #31)
 - No backend yet. Firebase (Auth + Firestore) is planned for accounts and sync in Phase 4
 - Firebase Crashlytics for crash reports, opt-in only (see [docs/FIREBASE.md](docs/FIREBASE.md))
 

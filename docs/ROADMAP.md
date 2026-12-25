@@ -32,10 +32,10 @@ Last updated: 2026-12-24, `main` at `0f5e628`.
 
 ## MVP 2: Personal study (tracking #40)
 
-- [ ] Spike: confirm FTS5 on the oldest supported Android (7.0) with `sqflite` (#31). If FTS5 is missing, move to a bundled SQLite (decision 16)
+- [ ] Spike: confirm full-text search on the oldest supported Android (7.0) with `sqflite` (#31). **In review**, search PR: FTS4 chosen (decision 20), device check is in the integration test
 - [ ] `user.db`: schema, migrations and `UserDataRepository` (#32). **In review**, user data PR
-- [ ] Build the search index in the Bible database (#33)
-- [ ] Search screen (#34)
+- [ ] Build the search index in the Bible database (#33). **In review**, search PR
+- [ ] Search screen (#34). **In review**, search PR
 - [ ] Bookmarks (#35). **In review**, user data PR
 - [ ] Highlights (#36). **In review**, user data PR
 - [ ] Highlight part of a verse by word range (#72)

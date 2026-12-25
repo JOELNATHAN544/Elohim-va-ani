@@ -26,7 +26,7 @@ a phone frame with a control panel on the left.
 - Verse of the day on a picture background that changes each day, with a preview of the reminder notification. The same picture is the default for "Share as image" (square or Story size). It can be turned off in Settings. The pictures here are drawn stand-ins; the real app would bundle licensed photos.
 - Saved (bookmarks, highlights, notes) with swipe-to-delete and Undo.
 - Search by word or reference ("John 3:16").
-- Settings: theme, text size, translation, reminder time and the permission flow, crash reports.
+- Settings: theme, text size, translation, reminder time and the permission flow.
 - Phase 3 and 4 mock-ups: Hebrew parallel view with a word-study sheet, Account, Reading plans.
 
 Saved items and settings are kept in this browser's local storage only. "Reset

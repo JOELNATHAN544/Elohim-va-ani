@@ -41,14 +41,6 @@ android {
     }
 }
 
-// Firebase is optional. The config file comes from the Firebase console and is
-// not committed (see docs/FIREBASE.md). Without it the app still builds and
-// runs, and crash reporting reports itself as unavailable.
-if (file("google-services.json").exists()) {
-    apply(plugin = "com.google.gms.google-services")
-    apply(plugin = "com.google.firebase.crashlytics")
-}
-
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

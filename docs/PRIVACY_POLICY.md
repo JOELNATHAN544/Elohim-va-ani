@@ -18,7 +18,7 @@ This stays on your device. The Bible text is part of the app. Your phone's own b
 
 **Nothing by default.** The app has no accounts, no advertising, no analytics and no tracking, and it works without an internet connection.
 
-**Crash reports (optional).** In Settings you can turn on crash reports. They are **off until you turn them on**. A report contains the type of phone, the Android or iOS version, the app version and technical details of the crash, plus a random installation number made by Firebase that is not linked to you. It contains no name, email, notes or reading history, and no advertising identifier. Reports go to Google Firebase Crashlytics. You can turn this off at any time.
+**Crash reports.** The app does not send crash reports or any usage data. If it fails, the technical details stay on your phone. If you contact us about a problem, we only see what you choose to tell us.
 
 ## Notifications
 

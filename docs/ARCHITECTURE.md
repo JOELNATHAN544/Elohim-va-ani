@@ -16,7 +16,6 @@ Last updated: 2026-12-24, `main` at `e841274`. Decisions are logged in [DECISION
 | Reader extras: previous/next chapter, translation switch, saved position, settings | In review | PR #66, issues #17-#20 |
 | Daily reminder, backup rules, contributor docs | In review | PR #67, issues #23, #25, #57 |
 | Accessibility pass, localization scaffolding, MVP 1 test suite | In review | PR #68, issues #26, #27 |
-| Opt-in crash reporting (Firebase Crashlytics) | In review | PR #69, issue #24 |
 | Riverpod 3 upgrade | In review | PR #64 (Renovate), PR #58 (Dependabot) |
 | `user.db`, search, bookmarks, highlights, notes, share | Planned | MVP 2, tracking #40 |
 | Hebrew study | Planned | Phase 3, tracking #47 |
@@ -25,7 +24,7 @@ Last updated: 2026-12-24, `main` at `e841274`. Decisions are logged in [DECISION
 ## Principles
 
 1. **Offline first.** The Bible is static content. It lives in a local SQLite database bundled with the app.
-2. **No network until needed.** Reading, search, bookmarks, notes and the daily verse all work on the device. The only network traffic before Phase 4 is opt-in crash reports and (later) signed content updates.
+2. **No network until needed.** Reading, search, bookmarks, notes and the daily verse all work on the device. The app has no network permission before Phase 4, apart from (later) signed content updates.
 3. **Feature folders.** Each feature (`reader`, `daily_verse`, later `search`, `bookmarks`, `hebrew_study`) owns its UI, state and logic, so 3-4 developers can work in parallel without conflicts.
 4. **Add languages by data, not code.** Each translation is a value in the `translation` column, not a code branch.
 5. **Content and user data never share a database file.** A content update can never touch a user's notes.
@@ -44,7 +43,7 @@ Last updated: 2026-12-24, `main` at `e841274`. Decisions are logged in [DECISION
 | Secrets | `flutter_secure_storage` (Phase 4) | iOS Keychain, Android Keystore |
 | Notifications | `flutter_local_notifications` + `timezone` | Daily verse, scheduled on the device, no server (PR #67) |
 | Backend (Phase 4) | Firebase: Authentication + Cloud Firestore | See [SYNC.md](SYNC.md) |
-| Crash reporting | Firebase Crashlytics, **opt-in** | No user id, no analytics SDK (PR #69) |
+| Crash reporting | None. Errors are logged on the device only | Decision 21. Android Vitals in the Play Console shows crash rates |
 | CI | GitHub Actions | Format, analyze, test, build Android and iOS; see below |
 
 ## Layers
@@ -102,7 +101,7 @@ docs/                       these documents
 5. **Daily notification.** **Planned** (PR #67). At launch, and when the user changes the time, the app schedules local notifications for the next ~30 days. iOS allows at most 64 pending local notifications, so the app tops up the schedule each time it opens. Android 13+ needs the `POST_NOTIFICATIONS` runtime permission, asked only when the user turns the reminder on.
 6. **Settings and last position.** **In review** (PR #66, issues #19 and #20). Values go to `shared_preferences`. Until then the Settings tab is a placeholder and the reader always uses OEB.
 7. **User data.** **Planned** (MVP 2). Bookmarks, highlights and notes go to `user.db`; see [DATA_MODEL.md](DATA_MODEL.md).
-8. **Error handling and logging.** **Implemented.** `ErrorReporter` is an interface. The default `LogErrorReporter` writes through `AppLog`. `installGlobalErrorHandlers` runs in `main()` before `runApp`: `FlutterError.onError` reports a non-fatal error, and `PlatformDispatcher.onError` reports a fatal error and marks it handled. Widgets can override `errorReporterProvider`, which is how the opt-in Crashlytics reporter plugs in (PR #69). `AppLog` prints only in debug and profile builds and is silent in release. It must never log note text, tokens or email addresses. `AsyncValueView` never shows exception details to the user.
+8. **Error handling and logging.** **Implemented.** `ErrorReporter` is an interface. The default `LogErrorReporter` writes through `AppLog`. `installGlobalErrorHandlers` runs in `main()` before `runApp`: `FlutterError.onError` reports a non-fatal error, and `PlatformDispatcher.onError` reports a fatal error and marks it handled. There is no remote crash reporting (decision 21); a reporter can be added later by overriding `errorReporterProvider`. `AppLog` prints only in debug and profile builds and is silent in release. It must never log note text, tokens or email addresses. `AsyncValueView` never shows exception details to the user.
 9. **Theme.** **Implemented.** Both light and dark themes come from one seed color (`0xFF1F3A5F`). Verse text uses the bundled Noto Serif; UI text uses the platform font. Spacing uses the `AppSpacing` scale. Tests check that text colors meet WCAG AA (4.5:1).
 
 ## Navigation
@@ -121,7 +120,7 @@ The bottom tabs use `StatefulShellRoute.indexedStack`, so each tab keeps its own
 
 | Phase | Architecture change |
 |---|---|
-| MVP 1 | `bible.db` with versioned installer, preferences, local notifications (PR #67), opt-in crash reporting (PR #69) |
+| MVP 1 | `bible.db` with versioned installer, preferences, local notifications (PR #67) |
 | MVP 2 | `user.db` with bookmarks, highlights, notes, and FTS4 search (decision 20; bundled SQLite if the device check #31 fails). Rows carry UUID, timestamps and tombstones so Phase 4 needs no data migration |
 | Phase 3 | `words` and `lexicon` tables in `bible.db`, RTL rendering, parallel view |
 | Phase 4 | Firebase Auth, Firestore sync of `user.db`, French and other languages, optional web build |

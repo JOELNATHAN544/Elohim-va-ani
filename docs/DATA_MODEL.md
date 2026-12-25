@@ -111,4 +111,4 @@ Rules:
 
 ## 3. Preferences (`shared_preferences`)
 
-`translation`, `font_scale`, `theme_mode`, `last_book`, `last_chapter`, `notify_enabled`, `notify_time`, `crash_reporting_opt_in`. Small values only. Never secrets.
+`translation`, `font_scale`, `theme_mode`, `last_book`, `last_chapter`, `notify_enabled`, `notify_time`. Small values only. Never secrets.

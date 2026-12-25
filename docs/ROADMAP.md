@@ -21,7 +21,7 @@ Last updated: 2026-12-24, `main` at `0f5e628`.
 - [ ] Reader: previous/next chapter, verse selection (#17), translation switcher for OEB and KJV (#18), remember last position (#19), settings screen with font size and theme mode (#20) — PR #66
 - [ ] Daily verse reminder (#23), curated list of 365 references (#21), backup rules that exclude `bible.db` (#25), contributor guide (#57) — PR #67
 - [ ] Accessibility pass and localization scaffolding (#26), MVP 1 test suite (#27) — PR #68
-- [ ] Opt-in crash reporting with Firebase Crashlytics (#24) — PR #69
+- [x] ~~Opt-in crash reporting with Firebase Crashlytics (#24)~~ Dropped for now, see decision 21
 - [ ] Riverpod 3 upgrade — PR #64 (Renovate) and PR #58 (Dependabot)
 
 ### Planned

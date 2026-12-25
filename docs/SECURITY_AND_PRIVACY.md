@@ -1,6 +1,6 @@
 # Security and privacy
 
-Last updated: 2026-12-24. Storage and permissions are partly **Implemented**; opt-in crash reporting is **In review** (PR #69); Firebase is **Planned** (Phase 4).
+Last updated: 2026-12-24. Storage and permissions are partly **Implemented**; there is no crash reporting or analytics (decision 21); Firebase is **Planned** (Phase 4).
 
 ## What we protect
 
@@ -26,15 +26,14 @@ Last updated: 2026-12-24. Storage and permissions are partly **Implemented**; op
 |---|---|---|
 | `POST_NOTIFICATIONS` (Android 13+, iOS prompt) | MVP 1 | Daily verse. Asked only when the user turns the reminder on |
 | Exact alarms (Android) | MVP 1, only if needed | Reliable delivery at the chosen time. Prefer inexact scheduling if the time precision is acceptable |
-| `INTERNET` | When opt-in crash reporting ships (PR #69), or Phase 4 at the latest | Crash reports, then Firebase |
+| `INTERNET` | Phase 4 | Firebase (accounts and sync). Not declared before then |
 
-Until the first network feature ships the app can declare no network permission at all. The current `main` declares no network permission. With PR #69 the practical position is: **the app contacts the network only for opt-in crash reports until Phase 4.**
+The app declares no network permission today, and it contacts no server (the release manifest has no `INTERNET`).
 
-## Crash reporting
+## Crash reporting and analytics
 
-- Firebase Crashlytics, **off by default**; the user turns it on in Settings (`crash_reporting_opt_in`). Nothing is collected before that. This is **In review** (PR #69); `main` only logs errors to the console in debug builds.
-- No user id, no email, no analytics SDK, no advertising id. Crash reports contain device model, OS version and stack traces only.
-- Crashlytics is the only Firebase SDK in the app until Phase 4.
+- None (decision 21). Errors are logged on the device only, in debug and profile builds. No SDK collects or sends anything, and there is no user id, advertising id or analytics.
+- Crashes are found through Android Vitals in the Play Console, App Store Connect crash logs, store reviews and beta testers.
 
 ## Network (from Phase 4)
 
@@ -52,7 +51,7 @@ If bundled Bible data is ever updated without an app release, the app downloads 
 
 - No ads, no tracking, no data sale. Stated in the store listing.
 - Account deletion: in-app, removes the Firebase user and all their Firestore documents (required by both stores once accounts exist).
-- Privacy policy covers: opt-in crash reports, OS backups of notes, Firebase as data processor, deletion.
+- Privacy policy covers: no crash reports or analytics, OS backups of notes, Firebase as data processor, deletion.
 - GDPR: data export (a JSON file of the user's notes and bookmarks) and deletion are first-class features in Phase 4.
 - App store privacy labels (Apple) and Data safety form (Google) must match the above.
 

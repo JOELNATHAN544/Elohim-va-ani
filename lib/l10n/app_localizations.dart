@@ -361,36 +361,6 @@ abstract class AppLocalizations {
   /// **'Notifications are turned off for this app. Allow them in your phone settings to get the reminder.'**
   String get reminderDenied;
 
-  /// No description provided for @privacySection.
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy'**
-  String get privacySection;
-
-  /// No description provided for @crashReports.
-  ///
-  /// In en, this message translates to:
-  /// **'Share crash reports'**
-  String get crashReports;
-
-  /// No description provided for @crashReportsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Off by default. If you turn it on, anonymous crash details (phone model, system version and what went wrong) are sent to Google Firebase. No name, notes or reading history.'**
-  String get crashReportsSubtitle;
-
-  /// No description provided for @crashReportsUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Crash reports cannot be turned on in this version of the app.'**
-  String get crashReportsUnavailable;
-
-  /// No description provided for @sendTestCrash.
-  ///
-  /// In en, this message translates to:
-  /// **'Send a test crash (debug builds only)'**
-  String get sendTestCrash;
-
   /// No description provided for @navSaved.
   ///
   /// In en, this message translates to:

@@ -16,7 +16,7 @@
   const DAY = 24 * 3600 * 1000;
   const defaults = () => ({
     phase: 2, theme: 'system', fontScale: 1, translation: 'OEB',
-    reminderOn: false, bg: true, hour: 8, minute: 0, crash: false,
+    reminderOn: false, bg: true, hour: 8, minute: 0,
     lastPos: null, savedSub: 'bookmarks', bookmarkSort: 'canon',
     bookmarks: [{ b: 43, c: 3, v: 16, at: Date.now() - 3 * DAY }],
     highlights: [{ b: 19, c: 23, v: 1, color: 'yellow', at: Date.now() - 2 * DAY }],
@@ -564,7 +564,6 @@
     $('#trRadios').innerHTML = window.TRANSLATIONS.map((t) => `<button type="button" class="radio" role="radio" aria-checked="${t.code === S.translation}" data-code="${t.code}"><span class="dot"></span><span><strong>${esc(t.name)}</strong><small>${t.code}</small></span></button>`).join('');
     $$('#trRadios .radio').forEach((b) => b.addEventListener('click', () => { S.translation = b.dataset.code; save(); renderSettings(); renderReader(); }));
     setSwitch('#reminderSwitch', S.reminderOn);
-    setSwitch('#crashSwitch', S.crash);
     setSwitch('#bgSwitch', S.bg);
     $('#timeRow').classList.toggle('off', !S.reminderOn);
     $('#timeInput').disabled = !S.reminderOn;
@@ -595,7 +594,6 @@
     if (!Number.isNaN(h)) { S.hour = h; S.minute = m; save(); renderSettings(); }
   });
   $('#bgSwitch').addEventListener('click', () => { S.bg = !S.bg; if (!S.bg && card.style === 'photo') card.style = 's1'; save(); renderSettings(); });
-  $('#crashSwitch').addEventListener('click', () => { S.crash = !S.crash; save(); renderSettings(); });
 
   /* Reminder notification preview */
   let notifTimer = null;

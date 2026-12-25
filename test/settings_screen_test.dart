@@ -67,10 +67,11 @@ void main() {
     );
   });
 
-  testWidgets('planned features are shown disabled', (tester) async {
+  testWidgets('there is no crash-report or analytics setting', (tester) async {
     await pumpApp(tester, location: AppRoutes.settings);
-    await tester.scrollUntilVisible(find.text('Share crash reports'), 300);
+    await tester.scrollUntilVisible(find.text('Reminder time'), 300);
     expect(find.text('Daily verse reminder'), findsOneWidget);
-    expect(find.text('Share crash reports'), findsOneWidget);
+    expect(find.textContaining('crash', findRichText: true), findsNothing);
+    expect(find.text('Privacy'), findsNothing);
   });
 }

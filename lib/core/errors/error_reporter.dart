@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../logging/app_log.dart';
 
-/// Receives every unhandled error. The default implementation only logs.
-/// The opt-in crash reporter (Firebase Crashlytics) replaces it by
-/// overriding [errorReporterProvider].
+/// Receives every unhandled error. The only implementation logs on the device
+/// and sends nothing anywhere (decision 21). A remote reporter can be added
+/// later by overriding [errorReporterProvider].
 abstract class ErrorReporter {
   void report(Object error, StackTrace stack, {bool fatal = false});
 }

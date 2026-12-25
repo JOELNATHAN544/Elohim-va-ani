@@ -101,8 +101,6 @@ Status: **In review** (PRs #66, #67, #69). In `main` it is a placeholder. A scro
 3. **Translation.** Radio list of the translations in `bible.db`. Each row shows the name (for example "Berean Standard Bible") with the code below it ("BSB").
 4. **Daily verse.** Switch "Daily verse reminder" with the subtitle "A notification with the verse of the day." Below it, the row "Reminder time" (disabled while the switch is off) shows the time (default 8:00 AM) with a clock icon. Tap it to open the system time picker.
    - Turning the switch on first asks for notification permission. If the user refuses, the switch stays off and a snackbar says: "Notifications are turned off for this app. Allow them in your phone settings to get the reminder."
-5. **Privacy.** Switch "Share crash reports", off by default, with the subtitle: "Off by default. If you turn it on, anonymous crash details (phone model, system version and what went wrong) are sent to Google Firebase. No name, notes or reading history." If crash reporting is not available in the build, the switch stays off and a snackbar says "Crash reports cannot be turned on in this version of the app."
-   - Debug builds only: once the switch is on, a row "Send a test crash (debug builds only)" appears.
 
 Section titles are headings for screen readers. Settings are saved in `shared_preferences`.
 
@@ -111,7 +109,7 @@ Section titles are headings for screen readers. Settings are saved in `shared_pr
 - **Loading**: centered spinner.
 - **Error**: one short sentence in plain words and a "Try again" button. Details go to logs, never to the screen.
 - **Empty**: one sentence that says what is missing and what to do.
-- **Snackbar**: short message at the bottom, 2 seconds. Messages: "Copied", "Could not open the share sheet.", reminder denied, crash reports unavailable.
+- **Snackbar**: short message at the bottom, 2 seconds. Messages: "Copied", "Could not open the share sheet.", reminder denied.
 - **Accessibility**: targets at least 48 dp, a label on every icon-only button, and no overflow at 200% text. See `docs/ACCESSIBILITY.md` (PR #68).
 
 ## Planned screens

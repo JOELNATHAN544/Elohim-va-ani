@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/errors/crash_reporting.dart';
 import '../core/settings/settings.dart';
 import '../l10n/context_l10n.dart';
 import '../core/theme/app_theme.dart';
@@ -14,7 +13,6 @@ class ElohimVaaniApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(reminderBootstrapProvider);
-    ref.watch(crashReportingBootstrapProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appName,
       localizationsDelegates: const [

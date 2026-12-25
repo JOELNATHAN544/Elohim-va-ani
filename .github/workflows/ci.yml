@@ -80,17 +80,6 @@ jobs:
 
       - run: flutter build apk --debug
 
-      # The real Firebase config is not in the repository. Build once more with
-      # a made-up one, to prove the Google Services and Crashlytics Gradle
-      # plugins still work with this project.
-      - name: Build with a placeholder Firebase config
-        run: |
-          cat > android/app/google-services.json <<'JSON'
-          {"project_info":{"project_number":"123456789012","project_id":"ci-placeholder","storage_bucket":"ci-placeholder.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:0123456789abcdef","android_client_info":{"package_name":"com.elohimvaani.elohim_vaani"}},"oauth_client":[],"api_key":[{"current_key":"AIzaSyCIplaceholderplaceholderplaceholder0"}],"services":{"appinvite_service":{"other_platform_oauth_client":[]}}}],"configuration_version":"1"}
-          JSON
-          flutter build apk --debug
-          rm android/app/google-services.json
-
       - uses: actions/upload-artifact@v7
         with:
           name: app-debug-apk

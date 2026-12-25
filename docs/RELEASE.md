@@ -26,7 +26,6 @@ This is the working checklist for getting the app to testers and the stores (iss
 - [ ] iOS distribution certificate and provisioning profile (or fastlane match)
 - [ ] Store the keystore (base64), its passwords and the App Store Connect API key as **GitHub Actions secrets**
 - [ ] A support contact for the store listings that is not a personal address
-- [ ] Firebase project for crash reporting (#24), see [FIREBASE.md](FIREBASE.md); store the two config files as base64 GitHub Actions secrets
 
 ## Release workflow (not built yet)
 
@@ -39,12 +38,12 @@ A workflow triggered by a `v*` tag should build a signed Android App Bundle and 
 - [ ] Content rating questionnaire (no violence or ads; religious text)
 - [ ] **Google Play Data safety form** and **Apple privacy labels** must match the app and [SECURITY_AND_PRIVACY.md](SECURITY_AND_PRIVACY.md):
 
-| Question | Answer today | Answer once crash reporting ships (#24) |
-|---|---|---|
-| Collects personal data | No | No (no user id, no email) |
-| Data shared with third parties | No | Crash reports to Google Firebase, only if the user opts in |
-| Data encrypted in transit | Not applicable (no network) | Yes |
-| Can users request deletion | Not applicable | Not applicable (no account) |
-| Ads or advertising id | No | No |
+| Question | Answer (until accounts arrive in Phase 4) |
+|---|---|
+| Collects personal data | No |
+| Data shared with third parties | No |
+| Data encrypted in transit | Not applicable (no network) |
+| Can users request deletion | Not applicable (no account) |
+| Ads or advertising id | No |
 
 - [ ] Notification permission is asked only when the user turns the reminder on

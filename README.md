@@ -10,7 +10,7 @@
 
 ## Status
 
-MVP 1 in progress. The app has an offline Bible database (BSB, BBE, KJV, NHEB and part of OEB), a reader that opens any book and chapter, a verse of the day screen, and the error and logging hooks. Reader extras, daily reminder, opt-in crash reports, accessibility and settings are in review. See the [roadmap](docs/ROADMAP.md) and the [docs index](docs/README.md).
+MVP 1 in progress. The app has an offline Bible database (BSB, BBE, KJV, NHEB and part of OEB), a reader that opens any book and chapter, a verse of the day screen, and the error and logging hooks. Reader extras, daily reminder, accessibility and settings are in review. See the [roadmap](docs/ROADMAP.md) and the [docs index](docs/README.md).
 
 ## Features
 
@@ -23,7 +23,6 @@ MVP 1 in progress. The app has an offline Bible database (BSB, BBE, KJV, NHEB an
 | Previous/next chapter, verse selection, saved position | MVP 1 | In review (#66) |
 | Settings: font size and dark mode | MVP 1 | In review (#66) |
 | Daily verse reminder | MVP 1 | In review (#67) |
-| Opt-in crash reporting | MVP 1 | In review (#69) |
 | Accessibility, localization, test suite | MVP 1 | In review (#68) |
 | Bookmarks, highlights, notes, Saved tab, share a verse as text | MVP 2 | In review (user data PR) |
 | Share a verse as an image, daily verse picture | MVP 2 | In review (share image PR) |
@@ -40,7 +39,7 @@ Details in [docs/ROADMAP.md](docs/ROADMAP.md). Design: [screens](docs/SCREENS.md
 - **Riverpod**: state management (target 3.x; `main` has 2.x until PR #64 or #58 merges)
 - **SQLite (`sqflite`)**: bundled Bible database, fully offline (search index: FTS4, device check is issue #31)
 - No backend yet. Firebase (Auth + Firestore) is planned for accounts and sync in Phase 4
-- Firebase Crashlytics for crash reports, opt-in only (see [docs/FIREBASE.md](docs/FIREBASE.md))
+- No crash reporting or analytics: the app sends nothing anywhere (decision 21)
 
 ## Getting started
 

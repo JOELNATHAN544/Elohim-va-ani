@@ -1,7 +1,6 @@
 import 'package:elohim_vaani/app/app.dart';
 import 'package:elohim_vaani/app/router.dart';
 import 'package:elohim_vaani/core/data/bible_repository.dart';
-import 'package:elohim_vaani/core/errors/crash_reporting.dart';
 import 'package:elohim_vaani/core/providers.dart';
 import 'package:elohim_vaani/core/settings/reading_position.dart';
 import 'package:elohim_vaani/core/settings/settings.dart';
@@ -16,7 +15,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:elohim_vaani/features/reminders/notification_service.dart';
 
 import 'fake_bible_repository.dart';
-import 'fake_crash_backend.dart';
 import 'fake_notification_service.dart';
 import 'fake_user_data_repository.dart';
 
@@ -42,7 +40,6 @@ Future<GoRouter> pumpApp(
         notificationServiceProvider.overrideWithValue(
           FakeNotificationService(),
         ),
-        crashBackendProvider.overrideWithValue(FakeCrashBackend()),
         userDataRepositoryProvider.overrideWith(
           (ref) async => userData ?? FakeUserDataRepository(),
         ),

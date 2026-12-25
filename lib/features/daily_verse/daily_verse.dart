@@ -1,50 +1,75 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
+import '../../core/clock.dart';
+import '../../core/data/bible_repository.dart';
 import '../../core/data/books.dart';
 import '../../core/models/verse.dart';
 import '../../core/providers.dart';
+import '../../core/services/share_service.dart';
 import '../../core/settings/reading_position.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/async_value_view.dart';
+import 'verse_list.dart';
 
-/// Starter list of (book, chapter, verse). Book ids follow lib/core/data/books.dart.
-const List<(int, int, int)> _dailyReferences = [
-  (43, 3, 16), // John 3:16
-  (19, 23, 1), // Psalm 23:1
-  (20, 3, 5), // Proverbs 3:5
-  (23, 41, 10), // Isaiah 41:10
-  (50, 4, 13), // Philippians 4:13
-  (24, 29, 11), // Jeremiah 29:11
-  (45, 8, 28), // Romans 8:28
-  (6, 1, 9), // Joshua 1:9
-  (19, 119, 105), // Psalm 119:105
-  (40, 11, 28), // Matthew 11:28
-];
-
-/// Same verse for everyone on a given day, no server needed.
-(int, int, int) referenceForDate(DateTime date) {
+/// The reference for [date]: the same for everyone on a given calendar day,
+/// with no server. Only the year, month and day of [date] matter.
+DailyReference referenceForDate(DateTime date) {
   final days = DateTime.utc(
     date.year,
     date.month,
     date.day,
   ).difference(DateTime.utc(1970)).inDays;
-  return _dailyReferences[days % _dailyReferences.length];
+  return dailyReferences[days % dailyReferences.length];
 }
 
-final dailyVerseProvider = FutureProvider<Verse?>((ref) async {
-  final repo = await ref.watch(bibleRepositoryProvider.future);
-  final translation = ref.watch(settingsProvider.select((s) => s.translation));
-  final (book, chapter, verse) = referenceForDate(DateTime.now());
-  return repo.verse(
+/// A daily reference together with its text in one translation.
+class DailyPassage {
+  const DailyPassage(this.reference, this.verses);
+
+  final DailyReference reference;
+  final List<Verse> verses;
+
+  String get translation => verses.first.translation;
+
+  /// The verses joined into one paragraph.
+  String get text => verses.map((v) => v.text).join(' ');
+
+  /// For example `Psalms 23:1-3 (OEB)`.
+  String get label => '${reference.label} ($translation)';
+
+  /// The text used for copying and sharing.
+  String get shareText => '$text\n— $label';
+}
+
+/// Loads [reference] in [translation]. Null if the translation lacks it.
+Future<DailyPassage?> loadPassage(
+  BibleRepository repo,
+  DailyReference reference,
+  String translation,
+) async {
+  final chapter = await repo.chapter(
     translation: translation,
-    book: book,
-    chapter: chapter,
-    verse: verse,
+    book: reference.book,
+    chapter: reference.chapter,
   );
+  final verses = [
+    for (final v in chapter)
+      if (v.verse >= reference.firstVerse && v.verse <= reference.lastVerse) v,
+  ];
+  return verses.isEmpty ? null : DailyPassage(reference, verses);
+}
+
+/// Today's passage in the selected translation.
+final dailyPassageProvider = FutureProvider<DailyPassage?>((ref) async {
+  final today = ref.watch(todayProvider);
+  final translation = ref.watch(settingsProvider.select((s) => s.translation));
+  final repo = await ref.watch(bibleRepositoryProvider.future);
+  return loadPassage(repo, referenceForDate(today), translation);
 });
 
 class DailyVerseScreen extends ConsumerWidget {
@@ -52,64 +77,119 @@ class DailyVerseScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final verse = ref.watch(dailyVerseProvider);
+    final passage = ref.watch(dailyPassageProvider);
     final scale = ref.watch(settingsProvider.select((s) => s.fontScale));
     final last = ref.watch(readingPositionProvider);
+    final styles = AppTextStyles.of(context);
+
     return Scaffold(
       appBar: AppBar(title: const Text('Verse of the day')),
-      body: AsyncValueView<Verse?>(
-        value: verse,
+      body: AsyncValueView<DailyPassage?>(
+        value: passage,
         errorMessage: 'Could not load the verse.',
         onRetry: () {
           ref.invalidate(bibleRepositoryProvider);
-          ref.invalidate(dailyVerseProvider);
+          ref.invalidate(dailyPassageProvider);
         },
-        data: (v) => v == null
+        data: (p) => p == null
             ? const Center(
-                child: Text('Verse not found. Build the Bible database first.'),
-              )
-            : Center(
                 child: Padding(
                   padding: AppSpacing.screen,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        v.text,
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.of(context).verse
-                            .copyWith(fontSize: 22 * scale),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Text(
-                        '${v.reference} (${v.translation})',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      TextButton(
-                        onPressed: () => context.go(
-                          AppRoutes.chapter(v.book, v.chapter, verse: v.verse),
+                  child: Text(
+                    'Today\'s verse is not available in this translation.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              )
+            : SingleChildScrollView(
+                padding: AppSpacing.screen,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(height: AppSpacing.lg),
+                        Text(
+                          p.text,
+                          textAlign: TextAlign.center,
+                          style: styles.verse.copyWith(fontSize: 22 * scale),
                         ),
-                        child: const Text('Read in context'),
-                      ),
-                      if (last != null)
+                        const SizedBox(height: AppSpacing.md),
+                        Text(
+                          p.label,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: AppSpacing.sm,
+                          children: [
+                            FilledButton.tonalIcon(
+                              onPressed: () => _copy(context, p),
+                              icon: const Icon(Icons.copy),
+                              label: const Text('Copy'),
+                            ),
+                            FilledButton.tonalIcon(
+                              onPressed: () => _share(context, ref, p),
+                              icon: const Icon(Icons.share),
+                              label: const Text('Share'),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
                         TextButton(
                           onPressed: () => context.go(
                             AppRoutes.chapter(
-                              last.book,
-                              last.chapter,
-                              resume: true,
+                              p.reference.book,
+                              p.reference.chapter,
+                              verse: p.reference.firstVerse,
                             ),
                           ),
-                          child: Text(
-                            'Continue reading ${bookById(last.book).name} ${last.chapter}',
-                          ),
+                          child: const Text('Read in context'),
                         ),
-                    ],
+                        if (last != null)
+                          TextButton(
+                            onPressed: () => context.go(
+                              AppRoutes.chapter(
+                                last.book,
+                                last.chapter,
+                                resume: true,
+                              ),
+                            ),
+                            child: Text(
+                              'Continue reading ${bookById(last.book).name} ${last.chapter}',
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
       ),
     );
+  }
+
+  Future<void> _copy(BuildContext context, DailyPassage p) async {
+    await Clipboard.setData(ClipboardData(text: p.shareText));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Copied'), duration: Duration(seconds: 2)),
+    );
+  }
+
+  Future<void> _share(
+    BuildContext context,
+    WidgetRef ref,
+    DailyPassage p,
+  ) async {
+    try {
+      await ref.read(shareServiceProvider).shareText(p.shareText);
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open the share sheet.')),
+      );
+    }
   }
 }

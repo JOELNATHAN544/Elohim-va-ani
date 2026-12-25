@@ -10,7 +10,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' show UniqueKey;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:elohim_vaani/features/reminders/notification_service.dart';
+
 import 'fake_bible_repository.dart';
+import 'fake_notification_service.dart';
 
 /// Pumps the whole app with a fake repository and in-memory preferences.
 /// [prefs] seeds `SharedPreferences` (for example a saved reading position).
@@ -19,6 +22,7 @@ Future<GoRouter> pumpApp(
   String location = AppRoutes.read,
   BibleRepository? repository,
   Map<String, Object> prefs = const {},
+  List<Override> overrides = const [],
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final sharedPrefs = await SharedPreferences.getInstance();
@@ -29,6 +33,10 @@ Future<GoRouter> pumpApp(
       key: UniqueKey(),
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sharedPrefs),
+        notificationServiceProvider.overrideWithValue(
+          FakeNotificationService(),
+        ),
+        ...overrides,
         bibleRepositoryProvider.overrideWith(
           (ref) async => repository ?? FakeBibleRepository(),
         ),

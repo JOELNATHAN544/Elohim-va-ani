@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/providers.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
+import '../reminders/notification_service.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -91,13 +92,29 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Text('Coming soon', style: heading),
-          const SwitchListTile(
-            value: false,
-            onChanged: null,
-            title: Text('Daily verse reminder'),
-            subtitle: Text('Planned: a notification at a time you choose.'),
+          Text('Daily verse', style: heading),
+          SwitchListTile(
+            key: const Key('reminder-switch'),
+            value: settings.reminderEnabled,
+            onChanged: (on) => _toggleReminder(context, ref, on),
+            title: const Text('Daily verse reminder'),
+            subtitle: const Text('A notification with the verse of the day.'),
           ),
+          ListTile(
+            key: const Key('reminder-time'),
+            enabled: settings.reminderEnabled,
+            title: const Text('Reminder time'),
+            subtitle: Text(
+              TimeOfDay(
+                hour: settings.reminderHour,
+                minute: settings.reminderMinute,
+              ).format(context),
+            ),
+            trailing: const Icon(Icons.schedule),
+            onTap: () => _pickTime(context, ref),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text('Coming soon', style: heading),
           const SwitchListTile(
             value: false,
             onChanged: null,
@@ -107,5 +124,48 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _toggleReminder(
+    BuildContext context,
+    WidgetRef ref,
+    bool on,
+  ) async {
+    final notifier = ref.read(settingsProvider.notifier);
+    if (!on) {
+      await notifier.setReminderEnabled(false);
+      return;
+    }
+    final granted = await ref
+        .read(notificationServiceProvider)
+        .requestPermission();
+    if (granted) {
+      await notifier.setReminderEnabled(true);
+    } else if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Notifications are turned off for this app. '
+            'Allow them in your phone settings to get the reminder.',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _pickTime(BuildContext context, WidgetRef ref) async {
+    final settings = ref.read(settingsProvider);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: settings.reminderHour,
+        minute: settings.reminderMinute,
+      ),
+    );
+    if (picked != null) {
+      await ref
+          .read(settingsProvider.notifier)
+          .setReminderTime(picked.hour, picked.minute);
+    }
   }
 }

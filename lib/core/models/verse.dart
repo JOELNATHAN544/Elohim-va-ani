@@ -23,6 +23,15 @@ class Verse {
     book: m['book'] as int,
     chapter: m['chapter'] as int,
     verse: m['verse'] as int,
-    text: m['text'] as String,
+    text: cleanVerseText(m['text'] as String),
   );
 }
+
+/// Matches an acrostic section heading that the KJV source text puts at the
+/// start of some verses (Psalm 119), such as `נ NUN. `: one Hebrew letter,
+/// its Latin name in capitals, and a full stop.
+final RegExp _acrosticHeading = RegExp(r'^[\u0590-\u05FF]\s+[A-Z]+\.\s*');
+
+/// Removes source-data artifacts from verse text before it is shown, copied,
+/// shared or put in a notification.
+String cleanVerseText(String text) => text.replaceFirst(_acrosticHeading, '');

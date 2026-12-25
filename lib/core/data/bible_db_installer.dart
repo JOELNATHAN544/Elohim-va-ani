@@ -56,6 +56,17 @@ class BibleDbInstaller {
     await tmp.rename(target);
   }
 
+  /// Deletes [path] if it exists. Used to remove the database from a location
+  /// earlier builds used. Failure to delete is not an error.
+  static Future<void> deleteIfExists(String path) async {
+    try {
+      final file = File(path);
+      if (await file.exists()) await file.delete();
+    } on FileSystemException {
+      // Leave it; it is only wasted space.
+    }
+  }
+
   /// Parses the text of `content_version.txt`.
   static int parseBundledVersion(String text) {
     final v = int.tryParse(text.trim());

@@ -112,7 +112,11 @@ void main() {
     });
 
     testWidgets('daily verse opens in context', (tester) async {
-      final router = await pumpApp(tester, location: AppRoutes.daily);
+      final router = await pumpApp(
+        tester,
+        location: AppRoutes.daily,
+        repository: FakeBibleRepository(versesPerChapter: 200),
+      );
       await tester.tap(find.text('Read in context'));
       await tester.pumpAndSettle();
       expect(router.state.uri.path, startsWith('/read/'));
@@ -123,6 +127,7 @@ void main() {
       final router = await pumpApp(
         tester,
         location: AppRoutes.daily,
+        repository: FakeBibleRepository(versesPerChapter: 200),
         prefs: {'last_book': 19, 'last_chapter': 23},
       );
       expect(find.text('Continue reading Psalms 23'), findsOneWidget);

@@ -54,10 +54,12 @@ flutter run          # pick an Android emulator/device or an iOS simulator
 The `android/` and `ios/` projects are already committed (Android id `com.elohimvaani.elohim_vaani`, iOS bundle id `com.elohimvaani.elohimVaani`), so no `flutter create` step is needed. Checks:
 
 ```bash
-dart format --set-exit-if-changed lib test
+dart format --set-exit-if-changed lib test integration_test
 flutter analyze
-flutter test
+flutter test --coverage
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the coverage check and the emulator integration test.
 
 ## Project layout
 
@@ -78,6 +80,8 @@ lib/
 assets/db/bible.db        bundled Bible texts (OEB, KJV)
 android/  ios/            Flutter platform projects
 test/                     unit and widget tests
+integration_test/         end-to-end test for a device or emulator
+lib/l10n/                 UI strings (ARB) and generated localizations
 tools/build_bible_db.py   builds or extends the Bible database from CSV
 docs/                     architecture and roadmap
 ```

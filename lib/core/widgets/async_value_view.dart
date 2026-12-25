@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/context_l10n.dart';
 import '../theme/app_theme.dart';
 
 /// Renders an [AsyncValue] with consistent loading and error states.
@@ -14,21 +15,25 @@ class AsyncValueView<T> extends StatelessWidget {
     required this.value,
     required this.data,
     required this.onRetry,
-    this.errorMessage = 'Something went wrong.',
+    this.errorMessage,
   });
 
   final AsyncValue<T> value;
   final Widget Function(T data) data;
   final VoidCallback onRetry;
-  final String errorMessage;
+
+  /// Shown on failure. Defaults to a generic localized message.
+  final String? errorMessage;
 
   @override
   Widget build(BuildContext context) {
     return value.when(
       data: data,
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) =>
-          ErrorRetryView(message: errorMessage, onRetry: onRetry),
+      error: (error, stack) => ErrorRetryView(
+        message: errorMessage ?? context.l10n.errorGeneric,
+        onRetry: onRetry,
+      ),
       // Keep showing the previous data while a refresh is running.
       skipLoadingOnRefresh: true,
       skipLoadingOnReload: false,
@@ -67,7 +72,7 @@ class ErrorRetryView extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               FilledButton.tonal(
                 onPressed: onRetry,
-                child: const Text('Try again'),
+                child: Text(context.l10n.tryAgain),
               ),
             ],
           ),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/data/books.dart';
 import '../core/settings/reading_position.dart';
 import '../features/daily_verse/daily_verse.dart';
+import '../l10n/context_l10n.dart';
 import '../features/reader/reader_screen.dart';
 import '../features/settings/settings_screen.dart';
 import 'app_shell.dart';
@@ -162,16 +163,16 @@ class _NotFoundScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Not found')),
+      appBar: AppBar(title: Text(context.l10n.notFoundTitle)),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('This page does not exist.'),
+            Text(context.l10n.notFoundBody),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () => context.go(AppRoutes.read),
-              child: const Text('Back to reading'),
+              child: Text(context.l10n.backToReading),
             ),
           ],
         ),

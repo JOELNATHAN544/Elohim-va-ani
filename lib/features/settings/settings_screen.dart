@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/providers.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/context_l10n.dart';
 import '../reminders/notification_service.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -15,45 +16,45 @@ class SettingsScreen extends ConsumerWidget {
     final notifier = ref.read(settingsProvider.notifier);
     final translations = ref.watch(translationsProvider).valueOrNull;
     final styles = AppTextStyles.of(context);
-    final heading = Theme.of(context).textTheme.titleMedium;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(context.l10n.settings)),
       body: ListView(
         padding: AppSpacing.screen,
         children: [
-          Text('Appearance', style: heading),
+          _Heading(context.l10n.appearance),
           const SizedBox(height: AppSpacing.sm),
           SegmentedButton<ThemeMode>(
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: ThemeMode.system,
-                label: Text('System'),
-                icon: Icon(Icons.brightness_auto),
+                label: Text(context.l10n.themeSystem),
+                icon: const Icon(Icons.brightness_auto),
               ),
               ButtonSegment(
                 value: ThemeMode.light,
-                label: Text('Light'),
-                icon: Icon(Icons.light_mode),
+                label: Text(context.l10n.themeLight),
+                icon: const Icon(Icons.light_mode),
               ),
               ButtonSegment(
                 value: ThemeMode.dark,
-                label: Text('Dark'),
-                icon: Icon(Icons.dark_mode),
+                label: Text(context.l10n.themeDark),
+                icon: const Icon(Icons.dark_mode),
               ),
             ],
             selected: {settings.themeMode},
             onSelectionChanged: (s) => notifier.setThemeMode(s.first),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Text('Text size', style: heading),
+          _Heading(context.l10n.textSize),
           Slider(
             value: settings.fontScale,
             min: minFontScale,
             max: maxFontScale,
             divisions: 8,
             label: '${(settings.fontScale * 100).round()}%',
-            semanticFormatterCallback: (v) => '${(v * 100).round()} percent',
+            semanticFormatterCallback: (v) =>
+                context.l10n.textSizePercent((v * 100).round()),
             onChanged: notifier.setFontScale,
           ),
           Container(
@@ -65,7 +66,7 @@ class SettingsScreen extends ConsumerWidget {
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
-              'In the beginning God created the heavens and the earth.',
+              context.l10n.fontPreview,
               key: const Key('font-preview'),
               style: styles.verse.copyWith(
                 fontSize: styles.verse.fontSize! * settings.fontScale,
@@ -73,7 +74,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Text('Translation', style: heading),
+          _Heading(context.l10n.translationSection),
           const SizedBox(height: AppSpacing.sm),
           RadioGroup<String>(
             groupValue: settings.translation,
@@ -92,18 +93,18 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Text('Daily verse', style: heading),
+          _Heading(context.l10n.dailyVerseSection),
           SwitchListTile(
             key: const Key('reminder-switch'),
             value: settings.reminderEnabled,
             onChanged: (on) => _toggleReminder(context, ref, on),
-            title: const Text('Daily verse reminder'),
-            subtitle: const Text('A notification with the verse of the day.'),
+            title: Text(context.l10n.reminderTitle),
+            subtitle: Text(context.l10n.reminderSubtitle),
           ),
           ListTile(
             key: const Key('reminder-time'),
             enabled: settings.reminderEnabled,
-            title: const Text('Reminder time'),
+            title: Text(context.l10n.reminderTime),
             subtitle: Text(
               TimeOfDay(
                 hour: settings.reminderHour,
@@ -114,12 +115,12 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => _pickTime(context, ref),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Text('Coming soon', style: heading),
-          const SwitchListTile(
+          _Heading(context.l10n.comingSoon),
+          SwitchListTile(
             value: false,
             onChanged: null,
-            title: Text('Share crash reports'),
-            subtitle: Text('Planned: opt-in and anonymous.'),
+            title: Text(context.l10n.crashReports),
+            subtitle: Text(context.l10n.crashReportsSubtitle),
           ),
         ],
       ),
@@ -142,14 +143,8 @@ class SettingsScreen extends ConsumerWidget {
     if (granted) {
       await notifier.setReminderEnabled(true);
     } else if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Notifications are turned off for this app. '
-            'Allow them in your phone settings to get the reminder.',
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.reminderDenied)));
     }
   }
 
@@ -168,4 +163,17 @@ class SettingsScreen extends ConsumerWidget {
           .setReminderTime(picked.hour, picked.minute);
     }
   }
+}
+
+/// A section heading that screen readers can jump between.
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+  );
 }

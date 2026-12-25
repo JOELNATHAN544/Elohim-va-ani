@@ -16,10 +16,10 @@ python3 -m http.server 8000
 
 | File | What it holds |
 |---|---|
-| `index.html` | Page shell and the prototype menu (screens, state demos, reset) |
-| `styles.css` | Light and dark themes from the seed `#1F3A5F`, layout, components |
-| `app.js` | Hash router, screens, flows, and prototype-only behaviour |
-| `data.js` | Sample data (books, sample chapters, daily list, Hebrew sample, plans) |
+| `index.html` | Page shell, the prototype menu (screens, state demos, reset), and the load order of the other files |
+| `styles.css`, `styles-*.css` | Light and dark themes from the seed `#1F3A5F`, layout, components |
+| `app-*.js` | Hash router, screens, flows, and prototype-only behaviour. The files share one scope and load in order |
+| `data.js`, `data-*.js` | Sample data: books, daily list, plans, lexicon, and the sample chapters (KJV, OEB, WLC) |
 
 ## What it shows
 

@@ -6,6 +6,10 @@
   <title>Elohim va'ani - HTML prototype</title>
   <link rel="icon" href="../assets/branding/icon.png">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles-reader.css">
+  <link rel="stylesheet" href="styles-sheets.css">
+  <link rel="stylesheet" href="styles-screens.css">
+  <link rel="stylesheet" href="styles-preview.css">
 </head>
 <body>
   <header class="proto-topbar">
@@ -79,7 +83,32 @@
     </div>
   </main>
 
+  <!-- Sample data: base, lexicon, then the sample chapters (KJV, OEB, WLC). -->
   <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data-lexicon.js"></script>
+  <script src="data-chapters-kjv-1.js"></script>
+  <script src="data-chapters-kjv-2.js"></script>
+  <script src="data-chapters-kjv-3.js"></script>
+  <script src="data-chapters-kjv-4.js"></script>
+  <script src="data-chapters-kjv-5.js"></script>
+  <script src="data-chapters-kjv-6.js"></script>
+  <script src="data-chapters-oeb-1.js"></script>
+  <script src="data-chapters-oeb-2.js"></script>
+  <script src="data-chapters-oeb-3.js"></script>
+  <script src="data-chapters-oeb-4.js"></script>
+  <script src="data-chapters-wlc-1.js"></script>
+
+  <!-- Prototype script. Load in this order. -->
+  <script src="app-core.js"></script>
+  <script src="app-shell.js"></script>
+  <script src="app-reader.js"></script>
+  <script src="app-reader-menus.js"></script>
+  <script src="app-sheets.js"></script>
+  <script src="app-daily.js"></script>
+  <script src="app-settings.js"></script>
+  <script src="app-saved.js"></script>
+  <script src="app-search.js"></script>
+  <script src="app-account.js"></script>
+  <script src="app-panel.js"></script>
 </body>
 </html>

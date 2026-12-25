@@ -1,7 +1,9 @@
 import 'package:elohim_vaani/app/router.dart';
 import 'package:elohim_vaani/core/services/share_service.dart';
 import 'package:elohim_vaani/core/user_data/user_data.dart';
-import 'package:material_ui/material_ui.dart' show Icons, TextField;
+import 'package:flutter/widgets.dart' show EditableText, EditableTextState;
+import 'package:material_ui/material_ui.dart'
+    show CircularProgressIndicator, Icons, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -196,6 +198,42 @@ void main() {
       await tester.pumpAndSettle();
       expect((await data.notes()).single.body, 'God so loved');
       expect(find.text('Saved'), findsWidgets);
+    });
+
+    testWidgets('the editor keeps its text field and focus while autosaving', (
+      tester,
+    ) async {
+      final data = FakeUserDataRepository();
+      await pumpApp(tester, location: AppRoutes.chapter(43, 3), userData: data);
+      await _select(tester, 2);
+      await tester.tap(find.text('Note'));
+      await tester.pumpAndSettle();
+      final before = tester.state<EditableTextState>(find.byType(EditableText));
+
+      await tester.enterText(find.byType(TextField), 'God so');
+      // Step through the autosave frame by frame: a spinner must never replace
+      // the field, which is what made typing impossible.
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(find.byType(TextField), findsOneWidget);
+      }
+      expect((await data.notes()).single.body, 'God so');
+
+      final after = tester.state<EditableTextState>(find.byType(EditableText));
+      expect(
+        identical(before, after),
+        isTrue,
+        reason: 'same field, not rebuilt',
+      );
+      expect(after.widget.focusNode.hasFocus, isTrue);
+
+      // Typing goes on from where it was, and saves again.
+      await tester.enterText(find.byType(TextField), 'God so loved');
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      expect((await data.notes()).single.body, 'God so loved');
+      expect(find.text('God so loved'), findsOneWidget);
     });
 
     testWidgets('closing the sheet right after typing still saves', (

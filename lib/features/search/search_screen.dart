@@ -227,11 +227,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             title: l10n.searchNoResults(_query),
           );
         }
-        return ListView(
-          children: [
-            ?goTo,
-            if (hits.isNotEmpty)
-              Padding(
+        // Built as you scroll: up to 200 results, each with highlighting.
+        final header = (goTo != null ? 1 : 0) + (hits.isNotEmpty ? 1 : 0);
+        return ListView.builder(
+          itemCount: header + hits.length,
+          itemBuilder: (context, i) {
+            if (goTo != null && i == 0) return goTo;
+            if (hits.isNotEmpty && i == header - 1) {
+              return Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md,
                   vertical: AppSpacing.xs,
@@ -242,17 +245,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       : l10n.searchResultCount(hits.length),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
+              );
+            }
+            final h = hits[i - header];
+            return ListTile(
+              title: Text(
+                h.reference,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
-            for (final h in hits)
-              ListTile(
-                title: Text(
-                  h.reference,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: _Snippet(text: h.text, words: words),
-                onTap: () => _open(h.book, h.chapter, h.verse),
-              ),
-          ],
+              subtitle: _Snippet(text: h.text, words: words),
+              onTap: () => _open(h.book, h.chapter, h.verse),
+            );
+          },
         );
       },
     );

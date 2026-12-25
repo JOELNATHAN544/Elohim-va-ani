@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'sqlite_user_data_repository.dart';
@@ -40,6 +41,22 @@ class ChapterMarks {
   final Set<int> bookmarked;
   final Map<int, Highlight> highlights;
   final Set<int> notes;
+
+  /// Equal when the same verses have the same marks. Saving the text of a note
+  /// reloads the lists but changes nothing here, so the reader is not rebuilt.
+  @override
+  bool operator ==(Object other) =>
+      other is ChapterMarks &&
+      setEquals(other.bookmarked, bookmarked) &&
+      setEquals(other.notes, notes) &&
+      other.highlights.length == highlights.length &&
+      highlights.entries.every(
+        (e) => other.highlights[e.key]?.color == e.value.color,
+      );
+
+  @override
+  int get hashCode =>
+      Object.hash(bookmarked.length, notes.length, highlights.length);
 }
 
 typedef ChapterKey = ({int book, int chapter});

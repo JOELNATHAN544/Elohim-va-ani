@@ -87,6 +87,10 @@ tools/build_bible_db.py   builds or extends the Bible database from CSV
 docs/                     architecture and roadmap
 ```
 
+## Daily verse pictures
+
+The verse of the day and the shared image card use a picture chosen by the date. Until photographs are added they are drawn in code. To use real photos, run `python3 tools/add_background.py photo1.jpg photo2.jpg --credit "Photographer, source URL, licence"` (needs Pillow). It crops and compresses each photo to about 200 KB, adds it to `assets/backgrounds/`, and records the credit in `assets/backgrounds/CREDITS.md`. Only add photos you may bundle in an app (CC0, public domain, or a licence such as Unsplash or Pexels that allows it). About 30 photos give a month without a repeat.
+
 ## Bible texts and licensing
 
 Only public-domain (or CC0) texts are bundled. Source: [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases), checked 2026-12-25 against each text's own licence note there.

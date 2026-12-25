@@ -2,18 +2,38 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'photo_backgrounds.dart';
+
 /// A picture behind the verse of the day and on the shared image card.
 ///
-/// These are drawn in code (sky, sun or stars, layered hills), so the app
-/// needs no image files and there is no photo licence to track. To use
-/// photographs instead, replace [verseBackgrounds] with a list of painters
-/// that draw bundled images; nothing else depends on how they are drawn.
+/// Real photographs when the app has any (see `photo_backgrounds.dart` and
+/// `tools/add_background.py`), otherwise pictures drawn in code (sky, sun or
+/// stars, layered hills) so the app still has a background with no image files.
 class VerseBackground {
-  const VerseBackground(this.name, this.paint);
+  const VerseBackground(this.name, this.paint) : photo = null, credit = null;
+
+  /// A photograph. [credit] says who made it and under which licence.
+  const VerseBackground.photo(
+    this.name,
+    ImageProvider this.photo, {
+    this.credit,
+  }) : paint = _noPaint;
 
   final String name;
   final void Function(Canvas canvas, Size size) paint;
+
+  /// The photograph, or null for a drawn picture.
+  final ImageProvider? photo;
+  final String? credit;
 }
+
+void _noPaint(Canvas canvas, Size size) {}
+
+/// The pictures to rotate through: photographs when any are bundled, the drawn
+/// ones otherwise.
+final List<VerseBackground> verseBackgrounds = photoBackgrounds.isNotEmpty
+    ? photoBackgrounds
+    : drawnBackgrounds;
 
 /// Which background belongs to [date]. The same date always gives the same
 /// picture, on every device and offline, so the daily screen and the shared
@@ -140,7 +160,7 @@ void _mountain(Canvas c, Size s, List<(double, double)> pts, Color color) {
 
 /// Eight scenes. Each is plain shapes on a gradient, kept calm and low
 /// contrast so verse text on a darkened panel stays easy to read.
-final List<VerseBackground> verseBackgrounds = [
+final List<VerseBackground> drawnBackgrounds = [
   VerseBackground('Sunrise', (c, s) {
     _sky(c, s, const Color(0xFFF6B26B), const Color(0xFFFFE3B0));
     _disc(c, s, 0.7, 0.55, 0.16, const Color(0xFFFFF3D6));

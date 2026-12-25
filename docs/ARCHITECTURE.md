@@ -1,6 +1,6 @@
 # Architecture
 
-Last updated: 2026-12-24, `main` at `e841274`. Decisions are logged in [DECISIONS.md](DECISIONS.md). All documents are listed in [docs/README.md](README.md).
+Last updated: 2026-12-25, `main` at `069ac09`. Decisions are logged in [DECISIONS.md](DECISIONS.md). All documents are listed in [docs/README.md](README.md).
 
 ## Status at a glance
 
@@ -13,6 +13,7 @@ Last updated: 2026-12-24, `main` at `e841274`. Decisions are logged in [DECISION
 | Error handling and logging hooks | Implemented (log only) | `lib/core/errors/`, `lib/core/logging/` |
 | Navigation shell, theme, unit and widget tests, CI | Implemented | `lib/app/`, `lib/core/theme/`, `test/`, `.github/workflows/ci.yml` |
 | Screen map: every screen, its states, and the planned screens | Implemented (document) | [SCREENS.md](SCREENS.md) |
+| Screens and flows prototype (HTML/CSS/JS, sample data) | Prototype only, not app code | [prototype/README.md](../prototype/README.md) |
 | Reader extras: previous/next chapter, translation switch, saved position, settings | In review | PR #66, issues #17-#20 |
 | Daily reminder, backup rules, contributor docs | In review | PR #67, issues #23, #25, #57 |
 | Accessibility pass, localization scaffolding, MVP 1 test suite | In review | PR #68, issues #26, #27 |
@@ -91,6 +92,7 @@ assets/
   fonts/                    Noto Serif and its licence
   branding/                 placeholder icon and splash images
 docs/                       these documents
+prototype/                  static HTML prototype of every screen (sample data)
 ```
 
 ## How the app works at runtime

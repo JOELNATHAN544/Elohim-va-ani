@@ -17,6 +17,14 @@ class _FakeShare implements ShareService {
     if (fail) throw Exception('no share sheet');
     shared.add(text);
   }
+
+  final images = <({Uint8List png, String text})>[];
+
+  @override
+  Future<void> shareImage(Uint8List png, String text) async {
+    if (fail) throw Exception('no share sheet');
+    images.add((png: png, text: text));
+  }
 }
 
 const _v2 = (book: 43, chapter: 3, verse: 2);
@@ -259,6 +267,8 @@ void main() {
       await _select(tester, 2);
       await tester.tap(find.text('Share'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Share as text'));
+      await tester.pumpAndSettle();
       expect(share.shared.single, 'OEB Text of 43:3:2\n— John 3:2 (OEB)');
     });
 
@@ -271,6 +281,8 @@ void main() {
       );
       await _select(tester, 2);
       await tester.tap(find.text('Share'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Share as text'));
       await tester.pumpAndSettle();
       expect(find.text('Could not open the share sheet.'), findsOneWidget);
     });

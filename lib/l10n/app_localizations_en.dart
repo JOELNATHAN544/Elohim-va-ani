@@ -276,4 +276,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hasNote => 'has a note';
+
+  @override
+  String get verseBackground => 'Daily verse background';
+
+  @override
+  String get verseBackgroundSubtitle =>
+      'A new picture each day. The same picture is used when you share the verse as an image.';
+
+  @override
+  String get shareAsText => 'Share as text';
+
+  @override
+  String get shareAsTextHint => 'Opens the phone\'s share sheet';
+
+  @override
+  String get shareAsImage => 'Share as image';
+
+  @override
+  String get shareAsImageHint => 'A verse card to post or send';
+
+  @override
+  String get cardStylePicture => 'Daily picture';
+
+  @override
+  String get cardStyleNavy => 'Navy';
+
+  @override
+  String get cardStylePaper => 'Paper';
+
+  @override
+  String get cardStyleTeal => 'Teal';
+
+  @override
+  String get cardSizeSquare => 'Square';
+
+  @override
+  String get cardSizeStory => 'Story';
+
+  @override
+  String get cardStyleLabel => 'Style';
+
+  @override
+  String get cardSizeLabel => 'Size';
+
+  @override
+  String get shareImageButton => 'Share image';
 }

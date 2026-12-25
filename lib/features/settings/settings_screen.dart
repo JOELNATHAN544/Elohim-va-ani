@@ -97,6 +97,13 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           _Heading(context.l10n.dailyVerseSection),
           SwitchListTile(
+            key: const Key('background-switch'),
+            value: settings.verseBackground,
+            onChanged: ref.read(settingsProvider.notifier).setVerseBackground,
+            title: Text(context.l10n.verseBackground),
+            subtitle: Text(context.l10n.verseBackgroundSubtitle),
+          ),
+          SwitchListTile(
             key: const Key('reminder-switch'),
             value: settings.reminderEnabled,
             onChanged: (on) => _toggleReminder(context, ref, on),

@@ -1,3 +1,5 @@
+import '../../core/data/languages.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/backgrounds/verse_backgrounds.dart';
@@ -64,7 +66,9 @@ class VerseCard extends StatelessWidget {
         Text(
           text,
           textAlign: TextAlign.center,
+          textDirection: startsWithHebrew(text) ? TextDirection.rtl : null,
           style: styles.verse.copyWith(
+            fontFamily: startsWithHebrew(text) ? hebrewFontFamily : null,
             fontSize: 22 * textScale,
             color: ink,
             height: 1.5,

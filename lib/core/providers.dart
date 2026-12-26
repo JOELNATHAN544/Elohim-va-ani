@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/bible_repository.dart';
+import 'data/hebrew_repository.dart';
 import 'data/languages.dart';
 import 'settings/settings.dart';
 
@@ -38,4 +39,9 @@ String translationName(String code) => translationNames[code] ?? code;
 /// The language of the selected translation. Book names follow it.
 final languageProvider = Provider<BibleLanguage>(
   (ref) => languageOf(ref.watch(settingsProvider.select((s) => s.translation))),
+);
+
+/// Word-by-word Hebrew data. Opened the first time a Hebrew word is looked up.
+final hebrewRepositoryProvider = FutureProvider<HebrewRepository>(
+  (ref) => SqliteHebrewRepository.open(),
 );

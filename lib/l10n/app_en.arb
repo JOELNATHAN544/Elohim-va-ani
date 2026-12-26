@@ -192,5 +192,38 @@
   "languageSystem": "Phone language",
   "languageHint": "The language of the app's menus and buttons. Bible texts are chosen under Translation.",
   "pairedTranslation": "Read with Hebrew",
-  "pairedNone": "Hebrew only"
+  "pairedNone": "Hebrew only",
+  "wordStudy": "Words",
+  "wordSheetTitle": "Hebrew words",
+  "wordTapHint": "Tap a word to see its meaning.",
+  "strongsNumber": "Strong's {number}",
+  "@strongsNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "wordGrammar": "Grammar",
+  "wordMeaning": "Meaning",
+  "wordOrigin": "Origin",
+  "wordKjv": "In the King James Bible",
+  "wordOccurrences": "{count, plural, =1{Occurs once} other{Occurs {count} times}}",
+  "@wordOccurrences": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wordOccurrencesShown": "First {shown} verses",
+  "@wordOccurrencesShown": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      }
+    }
+  },
+  "wordNoData": "There is no word data for this verse.",
+  "wordLoadError": "The word data could not be loaded."
 }

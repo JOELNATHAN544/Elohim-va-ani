@@ -76,7 +76,7 @@ Measured on 2026-12-26:
 | File size | 22 MB, about 7 MB compressed |
 | Words with no Strong's number | 5,951: standalone prefixes such as "to" and "in" |
 
-**Separate file, not bundled yet.** `bible.db` is already 58 MB. The Hebrew data would add 22 MB for everyone, so it stays a separate `hebrew.db` and is not added to `assets/` until the first Hebrew screen (#43) needs it. Then we decide whether to ship it in the app or download it on first use.
+**Separate file, bundled from the word sheet (#45).** `bible.db` is already 66 MB, so the word data stays its own `hebrew.db` (`assets/db/hebrew.db`, with its version in `hebrew_version.txt`). The app copies it to its cache folder the first time a Hebrew word is looked up, the same way as `bible.db`, so nothing is opened or copied for people who never use it. Decision: bundle it, rather than download it on first use, so the word study works offline from the first launch.
 
 **Checked against another copy of the text.** The WLC text in scrollmapper's `WLC.json` is an independent copy. After ignoring spacing, accents and invisible joiner characters, 21,850 of the 23,213 verses (94%) agree with this database letter for letter and vowel for vowel. The rest differ in single marks (a dagesh or shin dot) or in how a Ketiv/Qere alternative is written. Those are differences between editions of the same text, not damage from the conversion.
 
@@ -99,3 +99,9 @@ The reading text is added to `bible.db` as the translation `WLC` so the reader, 
 While Hebrew is selected, a menu in the reader's top bar ("Read with Hebrew") chooses a second text shown with each verse, BSB by default, or "Hebrew only". On a phone the translation is under the Hebrew verse. On a screen 720 wide or more the two sit side by side, Hebrew on the right. Each verse is its own row, so the two always stay level and there is no scroll syncing to get wrong. Swiping or picking another chapter loads both together.
 
 The verses are matched with `assets/data/verse_map.csv` (1,977 rows, 26 KB), made from `hebrew.db` by `tools/export_verse_map.py`. A Hebrew verse with no row has the same number in English. A Hebrew verse that is part of a longer English verse shows that English verse.
+
+## Word study (#45)
+
+With a Hebrew verse selected, the action bar has a "Words" button. It opens a sheet with the verse's words as chips (right to left). Tapping a word shows: the word in large Hebrew type, Strong's transliteration and pronunciation, Strong's number and dictionary form, its meaning, its grammar in plain English (from the OSHB code, for example "verb, Qal, perfect, third person, masculine, singular"; prefixes such as "and" or "the" are listed as parts), where it comes from, how the King James Version translates it, and how many times it occurs, with chips for the first 30 verses (tap one to open it). A bare prefix with no Strong's number shows its grammar only.
+
+The words are chips in a sheet rather than tappable text in the verse, so that tapping a verse still selects it for notes and highlights. The grammar text is in English in every app language; the labels are translated.

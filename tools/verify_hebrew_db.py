@@ -8,6 +8,7 @@ Checks the counts the sources are known to have, that every Strong's number a
 word uses exists in the lexicon, that every verse has words, that the verse map
 points at real verses, and that the Hebrew was not normalised. Exits 1 on failure.
 """
+import os
 import sqlite3
 import sys
 import unicodedata
@@ -63,6 +64,13 @@ def main(path: str) -> int:
     )
     if bad_map:
         problems.append(f"{bad_map} verse map entries name a Hebrew verse that does not exist")
+
+    version = one("PRAGMA user_version")
+    version_file = os.path.join(os.path.dirname(os.path.abspath(path)), "hebrew_version.txt")
+    if version < 1:
+        problems.append("user_version is not set")
+    elif os.path.exists(version_file) and int(open(version_file).read()) != version:
+        problems.append(f"hebrew_version.txt does not match user_version {version}")
 
     # Genesis 1:1 is the known reference point.
     gen = [r[0] for r in con.execute(

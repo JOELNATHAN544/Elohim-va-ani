@@ -31,6 +31,10 @@ import xml.etree.ElementTree as ET
 OSIS = "{http://www.bibletechnologies.net/2003/OSIS/namespace}"
 
 # OSIS book id, in the app's canonical order (1 = Genesis ... 39 = Malachi).
+# Bump when the content changes: the app re-installs its copy when this is higher
+# (it is the SQLite user_version, same scheme as bible.db).
+CONTENT_VERSION = 1
+
 BOOKS = (
     "Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh "
     "Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic "
@@ -189,6 +193,7 @@ def build(wlc_dir: str, strongs_xml: str, verse_map_xml: str, out: str) -> dict:
         "verse_map_entries": str(len(vmap)),
     }
     con.executemany("INSERT INTO meta VALUES (?,?)", meta.items())
+    con.execute(f"PRAGMA user_version = {CONTENT_VERSION}")
     con.commit()
     con.execute("VACUUM")
     con.close()
@@ -199,6 +204,9 @@ def main() -> None:
     if len(sys.argv) != 5:
         sys.exit(__doc__)
     meta = build(*sys.argv[1:5])
+    # The app reads this small file to learn the version without opening the database.
+    with open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[4])), "hebrew_version.txt"), "w") as f:
+        f.write(f"{CONTENT_VERSION}\n")
     print(f"Wrote {meta['words']} words, {meta['lexicon_entries']} lexicon entries, "
           f"{meta['verse_map_entries']} verse map entries to {sys.argv[4]}")
 

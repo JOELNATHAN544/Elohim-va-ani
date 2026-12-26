@@ -109,5 +109,17 @@
   "languageSystem": "Idioma del teléfono",
   "languageHint": "El idioma de los menús y botones de la aplicación. Los textos bíblicos se eligen en Traducción.",
   "pairedTranslation": "Leer con el hebreo",
-  "pairedNone": "Solo hebreo"
+  "pairedNone": "Solo hebreo",
+  "wordStudy": "Palabras",
+  "wordSheetTitle": "Palabras hebreas",
+  "wordTapHint": "Toque una palabra para ver su significado.",
+  "strongsNumber": "Strong {number}",
+  "wordGrammar": "Gramática",
+  "wordMeaning": "Significado",
+  "wordOrigin": "Origen",
+  "wordKjv": "En la Biblia King James",
+  "wordOccurrences": "{count, plural, =1{Aparece una vez} other{Aparece {count} veces}}",
+  "wordOccurrencesShown": "Primeros {shown} versículos",
+  "wordNoData": "No hay datos de palabras para este versículo.",
+  "wordLoadError": "No se pudieron cargar los datos de las palabras."
 }

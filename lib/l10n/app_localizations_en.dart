@@ -381,4 +381,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairedNone => 'Hebrew only';
+
+  @override
+  String get wordStudy => 'Words';
+
+  @override
+  String get wordSheetTitle => 'Hebrew words';
+
+  @override
+  String get wordTapHint => 'Tap a word to see its meaning.';
+
+  @override
+  String strongsNumber(String number) {
+    return 'Strong\'s $number';
+  }
+
+  @override
+  String get wordGrammar => 'Grammar';
+
+  @override
+  String get wordMeaning => 'Meaning';
+
+  @override
+  String get wordOrigin => 'Origin';
+
+  @override
+  String get wordKjv => 'In the King James Bible';
+
+  @override
+  String wordOccurrences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Occurs $count times',
+      one: 'Occurs once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wordOccurrencesShown(int shown) {
+    return 'First $shown verses';
+  }
+
+  @override
+  String get wordNoData => 'There is no word data for this verse.';
+
+  @override
+  String get wordLoadError => 'The word data could not be loaded.';
 }

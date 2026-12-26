@@ -128,5 +128,9 @@
   "creditsHebrew": "Hébreu",
   "creditsFonts": "Polices",
   "creditsPackages": "Licences des logiciels libres",
-  "aboutSection": "À propos"
+  "aboutSection": "À propos",
+  "wordAllOccurrences": "Entrée du dictionnaire et tous les versets",
+  "strongsNotFound": "Il n'y a pas d'entrée pour {number}.",
+  "wordNeverUsed": "Absent du texte de l'Ancien Testament",
+  "searchHebrewEntries": "Entrées du dictionnaire hébreu"
 }

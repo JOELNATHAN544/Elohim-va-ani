@@ -51,6 +51,12 @@ def main(path: str) -> int:
     if empty:
         problems.append(f"{empty} words have an empty text, lemma or grammar code")
 
+    no_plain = one("SELECT COUNT(*) FROM words WHERE plain = ''") + one(
+        "SELECT COUNT(*) FROM lexicon WHERE lemma_plain = ''"
+    )
+    if no_plain:
+        problems.append(f"{no_plain} rows have no plain (letters only) form")
+
     gaps = one(
         "SELECT COUNT(*) FROM (SELECT book, chapter, verse, MAX(position) AS m, COUNT(*) AS n "
         "FROM words GROUP BY book, chapter, verse) WHERE m != n"

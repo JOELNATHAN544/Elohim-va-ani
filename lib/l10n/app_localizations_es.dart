@@ -453,4 +453,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aboutSection => 'Acerca de';
+
+  @override
+  String get wordAllOccurrences =>
+      'Entrada del diccionario y todos los versículos';
+
+  @override
+  String strongsNotFound(String number) {
+    return 'No hay entrada para $number.';
+  }
+
+  @override
+  String get wordNeverUsed => 'No se usa en el texto del Antiguo Testamento';
+
+  @override
+  String get searchHebrewEntries => 'Entradas del diccionario hebreo';
 }

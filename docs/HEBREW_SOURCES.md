@@ -109,3 +109,7 @@ The words are chips in a sheet rather than tappable text in the verse, so that t
 ## Credits in the app
 
 Settings > About > "Credits and licences" lists every text, the Hebrew data and the fonts with their licences, including the CC BY 4.0 credit for the Open Scriptures Hebrew Bible, and opens the licences of the open-source packages. The list is in `lib/features/settings/credits_screen.dart`; update it when a text or font is added.
+
+## Dictionary and Strong's search (#46)
+
+Search accepts a Strong's number (`H430`, the H is required) or Hebrew letters, with or without vowel points, and lists the matching dictionary entries instead of verses. A typed word matches an entry whose dictionary form is that word, or whose root is used in the text spelled that way (so a word with a prefix, like "the earth", finds `H776`). An entry opens a screen with the definition and a list of every verse where the number occurs (H430 has over two thousand), each with its Hebrew text, built as you scroll; tapping one opens it in the reader. The word sheet links to the same screen. Matching uses a letters-only column (`plain`, `lemma_plain`) in `hebrew.db`, made by `plain_hebrew` in `tools/build_hebrew_db.py` and `plainHebrew` in `lib/core/data/hebrew_text.dart`, which must give the same result (both are tested on the same examples). `hebrew.db` content version 2, 25 MB.

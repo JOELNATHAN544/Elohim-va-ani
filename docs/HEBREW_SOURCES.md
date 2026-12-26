@@ -1,0 +1,85 @@
+# Hebrew sources and licences
+
+Decision for issue #41, checked 2026-12-26 by reading each project's own licence files. Nothing from this page is bundled in the app yet.
+
+## What the study screens need
+
+| Need | Used for |
+|---|---|
+| Hebrew Old Testament text with vowel points and accents | Hebrew reading mode (#43), parallel view (#44) |
+| Each word with its root (lemma), Strong's number and grammar | Word-by-word sheet (#45), Strong's search (#46) |
+| A Strong's dictionary (meaning of each number) | Word sheet and lexicon (#45, #46) |
+| A map between Hebrew and English verse numbers | Parallel view (#44) |
+
+## Chosen sources
+
+| Source | What it gives | Licence | Attribution |
+|---|---|---|---|
+| **Open Scriptures Hebrew Bible (OSHB)**, `github.com/openscriptures/morphhb`, folder `wlc` | The Westminster Leningrad Codex text, every one of its 306,785 words tagged with lemma (Strong's number) and grammar code, in 39 book files | Text: public domain. Lemma and grammar tags: **CC BY 4.0** | Required: "Original work of the Open Scriptures Hebrew Bible available at https://github.com/openscriptures/morphhb" |
+| **OSHB `VerseMap.xml`** (same repository) | Maps Hebrew (WLC) verse numbers to English (KJV) ones, about 2,000 entries, "full" or "partial" | CC BY 4.0 (same project) | Same line as above |
+| **Strong's Hebrew dictionary** (1894), `github.com/openscriptures/strongs`, folder `hebrew` | 8,674 entries: Hebrew word, transliteration, pronunciation, derivation, short definition, KJV renderings | The 1894 text is public domain; the XML file says `<rights>Public Domain</rights>` | Not required; we credit Strong and Open Scriptures anyway |
+
+Why these:
+
+- They are the same project, so the words, Strong's numbers and verse map fit each other.
+- The Hebrew text is the WLC, public domain, with vowels and accents.
+- Every word has a lemma and a grammar code, so no matching step is needed.
+
+## Things to know
+
+1. **The scrollmapper copy of the WLC is not used for this.** It is the same text, but it has no word tags, and its books are in a different order from the canonical order the app uses. OSHB's own files are the source.
+2. **Strong's JSON versus XML.** Open Scriptures also publishes a JSON/JS version of the dictionary and labels it CC BY-SA. The underlying 1894 text is public domain, and the XML says so. Plan: build the lexicon from the XML and use only Strong's own fields (word, transliteration, pronunciation, derivation, definition, KJV renderings). The XML file also holds extra definitions from other works (one rights line names the Moody Bible Institute), so those fields are **not** used. If you prefer zero ambiguity, the alternative is to accept CC BY-SA for the lexicon data only; say if you want that instead.
+3. **Verse numbers differ** between the Hebrew and English Bibles in about 2,000 verses (Psalm titles counted as verse 1, Joel 2 and 3, Malachi 3 and 4, and many more). The parallel view must use the verse map, not matching numbers.
+4. **Normalisation.** OSHB asks users not to apply NFC normalisation to the Hebrew, because it reorders vowel and accent marks. `docs/DATA_MODEL.md` said NFC; it now says to keep the text exactly as published.
+5. **Glosses.** OSHB has no per-word English meaning. For each word the app shows the Strong's definition and KJV renderings of its root. A custom gloss would be new work (and new licence questions).
+
+## Not chosen
+
+| Source | Why not |
+|---|---|
+| Miqra al pi ha-Mesorah (MapM) | Good text, but CC BY-SA 4.0 (share-alike) and no word tags. Possible later |
+| Samaritan Pentateuch | Copyrighted, free for non-commercial use only |
+| Modern Hebrew Bible (scrollmapper `HebModern`) | No licence stated |
+| Sefaria texts | Licences differ text by text, many non-commercial; each would need its own check |
+| Hebrew New Testament (Delitzsch), issue #73 | Not in these sources; separate check |
+
+## Attribution wording for the About screen (when Hebrew ships)
+
+> Hebrew text: Westminster Leningrad Codex (public domain). Word analysis and verse map: Original work of the Open Scriptures Hebrew Bible available at https://github.com/openscriptures/morphhb (CC BY 4.0). Dictionary: James Strong, A Concise Dictionary of the Words in the Hebrew Bible (1894, public domain), digitised by Open Scriptures.
+
+## The data pipeline (#42)
+
+`tools/build_hebrew_db.py` builds a separate `hebrew.db` from the three source files, and `tools/verify_hebrew_db.py` checks it. Re-running replaces the output, so the result is the same every time. The Python tests (`python3 -m unittest discover tools/tests`) run in CI.
+
+```
+git clone --depth 1 https://github.com/openscriptures/morphhb
+git clone --depth 1 https://github.com/openscriptures/strongs
+python3 tools/build_hebrew_db.py morphhb/wlc strongs/hebrew/StrongHebrewG.xml morphhb/wlc/VerseMap.xml hebrew.db
+python3 tools/verify_hebrew_db.py hebrew.db
+```
+
+What it does:
+
+1. Reads each OSHB book file and writes the `words` table. The `/` marks inside a word (prefixes such as "and", "the", "in") are taken out of the shown text; the punctuation after a word (maqqef, paseq, end of verse) is kept in `trail`. Alternative Ketiv/Qere readings are left out.
+2. Reads `StrongHebrewG.xml` and writes the `lexicon` table with Strong's own fields only.
+3. Reads `VerseMap.xml` into `verse_map` for the parallel view.
+4. Records the credits in a `meta` table, so the About screen can read them from the data.
+
+Measured on 2026-12-26:
+
+| | |
+|---|---|
+| Hebrew verses, books | 23,213 verses, 39 books |
+| Words | 305,507 (alternative Ketiv/Qere readings are not counted) |
+| Lexicon entries | 8,674 (every Strong's number a word uses is in it) |
+| Verse map entries | 1,978 |
+| File size | 22 MB, about 7 MB compressed |
+| Words with no Strong's number | 5,951: standalone prefixes such as "to" and "in" |
+
+**Separate file, not bundled yet.** `bible.db` is already 58 MB. The Hebrew data would add 22 MB for everyone, so it stays a separate `hebrew.db` and is not added to `assets/` until the first Hebrew screen (#43) needs it. Then we decide whether to ship it in the app or download it on first use.
+
+**Checked against another copy of the text.** The WLC text in scrollmapper's `WLC.json` is an independent copy. After ignoring spacing, accents and invisible joiner characters, 21,850 of the 23,213 verses (94%) agree with this database letter for letter and vowel for vowel. The rest differ in single marks (a dagesh or shin dot) or in how a Ketiv/Qere alternative is written. Those are differences between editions of the same text, not damage from the conversion.
+
+**Not NFC.** The issue text asked for NFC normalisation. OSHB's authors warn against it because it reorders vowel and accent marks, so the Hebrew is stored exactly as published, and the verify script fails if it ever looks normalised.
+
+**Per-word transliteration.** The sources give a transliteration for each Strong's entry (the root), not for each word form as it appears in a verse. The word sheet shows the root's transliteration. A transliteration of each inflected form would have to be generated, and is not part of this step.

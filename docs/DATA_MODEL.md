@@ -66,7 +66,7 @@ CREATE TABLE lexicon (
 );
 ```
 
-Hebrew is stored as Unicode (NFC) and rendered right to left. Sources: Open Scriptures (Hebrew Bible, Strong's) and Sefaria. Check each source's licence before bundling.
+Hebrew is stored as Unicode **exactly as published** (no NFC normalisation: it reorders vowel and accent marks, and OSHB warns against it) and rendered right to left. Sources and licences: [HEBREW_SOURCES.md](HEBREW_SOURCES.md) (OSHB for words, grammar and verse map; Strong's 1894 for the lexicon). Hebrew and English verse numbers differ in about 2,000 verses, so a small verse-map table (from OSHB `VerseMap.xml`) is also needed for the parallel view.
 
 ## 2. `user.db` (user data, read/write)
 

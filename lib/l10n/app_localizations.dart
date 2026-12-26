@@ -744,6 +744,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The language of the app\'s menus and buttons. Bible texts are chosen under Translation.'**
   String get languageHint;
+
+  /// No description provided for @highlightWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight words'**
+  String get highlightWords;
+
+  /// No description provided for @highlightWordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch and hold a word, drag to choose the words, then tap a color.'**
+  String get highlightWordsHint;
+
+  /// No description provided for @removeWordHighlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove word highlights'**
+  String get removeWordHighlights;
+
+  /// No description provided for @savedPhrases.
+  ///
+  /// In en, this message translates to:
+  /// **'Words'**
+  String get savedPhrases;
 }
 
 class _AppLocalizationsDelegate

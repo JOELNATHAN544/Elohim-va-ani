@@ -96,6 +96,7 @@ class _Row extends ConsumerWidget {
     required this.onTap,
     this.leading,
     this.extra,
+    this.showVerse = true,
   });
 
   final String id;
@@ -104,6 +105,9 @@ class _Row extends ConsumerWidget {
   final VoidCallback onTap;
   final Widget? leading;
   final String? extra;
+
+  /// False for a highlighted phrase, which shows its own words instead.
+  final bool showVerse;
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
@@ -128,11 +132,11 @@ class _Row extends ConsumerWidget {
         leading: leading,
         title: Text(reference),
         subtitle: Text(
-          [?extra, ?verse?.text].join('\n'),
+          [?extra, if (showVerse) ?verse?.text].join('\n'),
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
         ),
-        isThreeLine: extra != null,
+        isThreeLine: extra != null && showVerse,
         onTap: onTap,
         trailing: IconButton(
           icon: const Icon(Icons.delete_outline),
@@ -216,14 +220,31 @@ class _HighlightsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final brightness = Theme.of(context).brightness;
+    final phrases =
+        ref.watch(phraseHighlightsProvider).valueOrNull ?? <PhraseHighlight>[];
     return AsyncValueView<List<Highlight>>(
       value: ref.watch(highlightsProvider),
       errorMessage: l10n.errorGeneric,
       onRetry: () => ref.invalidate(highlightsProvider),
       data: (items) {
-        if (items.isEmpty) return _Empty(l10n.emptyHighlights);
+        if (items.isEmpty && phrases.isEmpty) {
+          return _Empty(l10n.emptyHighlights);
+        }
         return ListView(
           children: [
+            for (final p in phrases)
+              _Row(
+                id: p.id,
+                kind: UserItemKind.phrase,
+                ref: p.ref,
+                extra: '“${p.quote}”',
+                showVerse: false,
+                leading: CircleAvatar(
+                  radius: 12,
+                  backgroundColor: highlightBackground(p.color, brightness),
+                ),
+                onTap: () => _open(context, p.ref),
+              ),
             for (final h in items)
               _Row(
                 id: h.id,

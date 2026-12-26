@@ -24,7 +24,7 @@ MVP 1 in progress. The app has an offline Bible database (English: BSB, BBE, KJV
 | Settings: font size and dark mode | MVP 1 | In review (#66) |
 | Daily verse reminder | MVP 1 | In review (#67) |
 | Accessibility, localization, test suite | MVP 1 | In review (#68) |
-| Bookmarks, highlights, notes, Saved tab, share a verse as text | MVP 2 | In review (user data PR) |
+| Bookmarks, highlights (whole verse or chosen words), notes, Saved tab, share a verse as text | MVP 2 | Implemented |
 | Share a verse as an image, daily verse picture | MVP 2 | In review (share image PR) |
 | Search (words, phrases, references, by testament or book) | MVP 2 | In review (search PR) |
 | Hebrew text, word-by-word study | Phase 3 | Planned |

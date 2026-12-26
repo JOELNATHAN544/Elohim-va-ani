@@ -376,4 +376,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get languageHint =>
       'El idioma de los menús y botones de la aplicación. Los textos bíblicos se eligen en Traducción.';
+
+  @override
+  String get highlightWords => 'Resaltar palabras';
+
+  @override
+  String get highlightWordsHint =>
+      'Mantenga pulsada una palabra, arrastre para elegir las palabras y toque un color.';
+
+  @override
+  String get removeWordHighlights => 'Quitar resaltado de palabras';
+
+  @override
+  String get savedPhrases => 'Palabras';
 }

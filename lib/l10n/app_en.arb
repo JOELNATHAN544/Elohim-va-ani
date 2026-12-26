@@ -190,5 +190,9 @@
   "searchTranslation": "Translation",
   "language": "Language",
   "languageSystem": "Phone language",
-  "languageHint": "The language of the app's menus and buttons. Bible texts are chosen under Translation."
+  "languageHint": "The language of the app's menus and buttons. Bible texts are chosen under Translation.",
+  "highlightWords": "Highlight words",
+  "highlightWordsHint": "Touch and hold a word, drag to choose the words, then tap a color.",
+  "removeWordHighlights": "Remove word highlights",
+  "savedPhrases": "Words"
 }

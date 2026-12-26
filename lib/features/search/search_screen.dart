@@ -97,9 +97,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final settings = ref.watch(settingsProvider);
-    final translation = _translation ?? settings.translation;
-    final translations =
-        ref.watch(translationsProvider).valueOrNull ?? [translation];
+    // Search is for the texts in Latin letters; Hebrew has its own matching.
+    final translation =
+        _translation ??
+        translationOrFallback(settings.translation, defaultTranslation);
+    final translations = [
+      for (final t
+          in ref.watch(translationsProvider).valueOrNull ?? [translation])
+        if (!hebrewTranslations.contains(t)) t,
+    ];
     final isBook =
         _scope != SearchScope.all &&
         _scope != SearchScope.oldTestament &&

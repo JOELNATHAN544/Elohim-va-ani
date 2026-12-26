@@ -23,7 +23,10 @@ import '../../core/widgets/async_value_view.dart';
 import 'chapter_picker.dart';
 import '../share/share_sheet.dart';
 import 'note_editor.dart';
+import '../../core/data/languages.dart';
+import '../../core/data/verse_map.dart';
 import 'verse_actions.dart';
+import '../hebrew/word_sheet.dart';
 
 /// Verses of one chapter in the selected translation.
 final chapterProvider =
@@ -40,6 +43,47 @@ final chapterProvider =
         book: loc.book,
         chapter: loc.chapter,
       );
+    });
+
+/// The translation read next to the Hebrew, by Hebrew verse number: the
+/// English verses the verse map says match each Hebrew verse. Null when
+/// Hebrew is not selected or no translation is paired with it.
+final pairedVersesProvider =
+    FutureProvider.family<Map<int, List<Verse>>?, ({int book, int chapter})>((
+      ref,
+      loc,
+    ) async {
+      final settings = ref.watch(settingsProvider);
+      final paired = settings.pairedTranslation;
+      if (paired == null ||
+          languageOf(settings.translation) != BibleLanguage.he) {
+        return null;
+      }
+      final repo = await ref.watch(bibleRepositoryProvider.future);
+      final map = await ref.watch(verseMapProvider.future);
+      final hebrew = await ref.watch(chapterProvider(loc).future);
+      final chapters = map.englishChapters(
+        loc.book,
+        loc.chapter,
+        hebrew.map((v) => v.verse),
+      );
+      final english = <VerseAddress, Verse>{};
+      for (final c in chapters) {
+        for (final v in await repo.chapter(
+          translation: paired,
+          book: loc.book,
+          chapter: c,
+        )) {
+          english[(chapter: v.chapter, verse: v.verse)] = v;
+        }
+      }
+      return {
+        for (final h in hebrew)
+          h.verse: [
+            for (final a in map.englishFor(loc.book, loc.chapter, h.verse))
+              if (english[a] != null) english[a]!,
+          ],
+      };
     });
 
 /// Reads one chapter. The position comes from the route, so deep links,
@@ -158,8 +202,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     final towardsNext = rtl ? v > 0 : v < 0;
     _go(
       towardsNext
-          ? nextChapter(widget.book, widget.chapter)
-          : previousChapter(widget.book, widget.chapter),
+          ? nextChapter(widget.book, widget.chapter, ref.read(languageProvider))
+          : previousChapter(
+              widget.book,
+              widget.chapter,
+              ref.read(languageProvider),
+            ),
     );
   }
 
@@ -190,7 +238,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     required double scale,
     required TextStyle verseStyle,
     required TextStyle numberStyle,
+    List<Verse>? paired,
   }) {
+    final pairedText = paired == null || paired.isEmpty
+        ? null
+        : paired.map((p) => p.text).join(' ');
     final inputs = (
       v.verse,
       v.text,
@@ -202,6 +254,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       scale,
       verseStyle,
       numberStyle,
+      pairedText,
     );
     final cached = _tiles[v.verse];
     if (cached != null && cached.$1 == inputs) return cached.$2;
@@ -215,9 +268,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       highlight: highlight,
       bookmarked: bookmarked,
       hasNote: hasNote,
+      rightToLeft: languageOf(v.translation).rightToLeft,
       scale: scale,
       verseStyle: verseStyle,
       numberStyle: numberStyle,
+      pairedText: pairedText,
       onTap: _toggleSelected,
     );
     _tiles[v.verse] = (inputs, tile);
@@ -267,12 +322,13 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     final loc = (book: widget.book, chapter: widget.chapter);
     final marks = ref.watch(chapterMarksProvider(loc));
     final verses = ref.watch(chapterProvider(loc));
+    final paired = ref.watch(pairedVersesProvider(loc)).valueOrNull;
     final settings = ref.watch(settingsProvider);
     final translations = ref.watch(translationsProvider).valueOrNull;
     final language = ref.watch(languageProvider);
     final bookTitle = bookName(widget.book, language);
-    final prev = previousChapter(widget.book, widget.chapter);
-    final next = nextChapter(widget.book, widget.chapter);
+    final prev = previousChapter(widget.book, widget.chapter, language);
+    final next = nextChapter(widget.book, widget.chapter, language);
 
     return Scaffold(
       appBar: AppBar(
@@ -301,6 +357,21 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             tooltip: context.l10n.search,
             onPressed: () => context.push(AppRoutes.search),
           ),
+          if (languageOf(settings.translation) == BibleLanguage.he)
+            PopupMenuButton<String>(
+              tooltip: context.l10n.pairedTranslation,
+              icon: const Icon(Icons.vertical_split),
+              initialValue: settings.pairedTranslation ?? '',
+              onSelected: (code) => ref
+                  .read(settingsProvider.notifier)
+                  .setPairedTranslation(code.isEmpty ? null : code),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: '', child: Text(context.l10n.pairedNone)),
+                for (final t in translations ?? const <String>[])
+                  if (!hebrewTranslations.contains(t))
+                    PopupMenuItem(value: t, child: Text(t)),
+              ],
+            ),
           PopupMenuButton<String>(
             tooltip: context.l10n.translationTooltip,
             initialValue: settings.translation,
@@ -341,7 +412,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                     ref.invalidate(chapterProvider(loc));
                   },
                   data: (verses) =>
-                      _chapterBody(verses, settings.fontScale, marks),
+                      _chapterBody(verses, settings.fontScale, marks, paired),
                 ),
               ),
               if (_selected != null) _selectedBar(verses.valueOrNull, marks),
@@ -368,10 +439,23 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       onCopy: v == null ? null : () => _copy(v),
       onShare: v == null ? null : () => _share(v),
       onClose: () => setState(() => _selected = null),
+      onWords: languageOf(ref.read(settingsProvider).translation).rightToLeft
+          ? () => showHebrewWordSheet(
+              context,
+              book: widget.book,
+              chapter: widget.chapter,
+              verse: selected,
+            )
+          : null,
     );
   }
 
-  Widget _chapterBody(List<Verse> verses, double scale, ChapterMarks marks) {
+  Widget _chapterBody(
+    List<Verse> verses,
+    double scale,
+    ChapterMarks marks,
+    Map<int, List<Verse>>? paired,
+  ) {
     if (verses.isEmpty) {
       return Center(
         child: Padding(
@@ -425,6 +509,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           scale: scale,
           verseStyle: verseStyle,
           numberStyle: numberStyle,
+          paired: paired?[v.verse],
         ),
       );
     }
@@ -461,9 +546,11 @@ class _VerseTile extends StatelessWidget {
     required this.highlight,
     required this.bookmarked,
     required this.hasNote,
+    required this.rightToLeft,
     required this.scale,
     required this.verseStyle,
     required this.numberStyle,
+    required this.pairedText,
     required this.onTap,
   });
 
@@ -475,10 +562,51 @@ class _VerseTile extends StatelessWidget {
   final HighlightColor? highlight;
   final bool bookmarked;
   final bool hasNote;
+
+  /// True for Hebrew: laid out right to left in a font that has the vowel
+  /// points and cantillation marks.
+  final bool rightToLeft;
   final double scale;
   final TextStyle verseStyle;
   final TextStyle numberStyle;
+
+  /// The verse in the paired translation, shown beside or under a Hebrew verse.
+  final String? pairedText;
   final void Function(int verse) onTap;
+
+  /// The Hebrew verse with its paired translation: under it on a phone, beside
+  /// it (Hebrew on the right) on a wide screen, so the two stay level.
+  Widget _withPaired(BuildContext context, Widget hebrew) {
+    final text = pairedText;
+    if (text == null) return hebrew;
+    final english = Text(
+      text,
+      textDirection: TextDirection.ltr,
+      style: verseStyle.copyWith(
+        fontSize: (verseStyle.fontSize ?? 18) * 0.9,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    );
+    if (MediaQuery.sizeOf(context).width >= 720) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        textDirection: TextDirection.rtl,
+        children: [
+          Expanded(child: hebrew),
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(child: english),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        hebrew,
+        const SizedBox(height: AppSpacing.xs),
+        english,
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -491,6 +619,7 @@ class _VerseTile extends StatelessWidget {
         // Read the verse as one phrase: "Verse 16: For God so loved...".
         label: [
           context.l10n.verseSemantics(number, text),
+          ?pairedText,
           if (bookmarked) context.l10n.hasBookmark,
           if (hasNote) context.l10n.hasNote,
         ].join(', '),
@@ -518,32 +647,42 @@ class _VerseTile extends StatelessWidget {
                     ),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: '$number ', style: numberStyle),
-                  TextSpan(text: text),
-                  if (bookmarked)
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: Icon(
-                        Icons.bookmark,
-                        size: 16 * scale,
-                        color: scheme.primary,
+            child: _withPaired(
+              context,
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: '$number ', style: numberStyle),
+                    TextSpan(text: text),
+                    if (bookmarked)
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Icon(
+                          Icons.bookmark,
+                          size: 16 * scale,
+                          color: scheme.primary,
+                        ),
                       ),
-                    ),
-                  if (hasNote)
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: Icon(
-                        Icons.sticky_note_2,
-                        size: 16 * scale,
-                        color: scheme.primary,
+                    if (hasNote)
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Icon(
+                          Icons.sticky_note_2,
+                          size: 16 * scale,
+                          color: scheme.primary,
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
+                textDirection: rightToLeft ? TextDirection.rtl : null,
+                style: rightToLeft
+                    ? verseStyle.copyWith(
+                        fontFamily: hebrewFontFamily,
+                        fontSize: (verseStyle.fontSize ?? 18) * 1.15,
+                        height: 1.9,
+                      )
+                    : verseStyle,
               ),
-              style: verseStyle,
             ),
           ),
         ),

@@ -19,7 +19,7 @@ class ReadingPosition {
   static ReadingPosition? validated(int? book, int? chapter, double? fraction) {
     if (book == null || chapter == null) return null;
     if (book < 1 || book > bibleBooks.length) return null;
-    if (chapter < 1 || chapter > bookById(book).chapters) return null;
+    if (chapter < 1 || chapter > maxChapters(book)) return null;
     return ReadingPosition(book, chapter, (fraction ?? 0).clamp(0.0, 1.0));
   }
 }

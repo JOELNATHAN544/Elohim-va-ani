@@ -375,4 +375,59 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get languageHint =>
       'La langue des menus et des boutons de l\'application. Les textes bibliques se choisissent sous Traduction.';
+
+  @override
+  String get pairedTranslation => 'Lire avec l\'hébreu';
+
+  @override
+  String get pairedNone => 'Hébreu seul';
+
+  @override
+  String get wordStudy => 'Mots';
+
+  @override
+  String get wordSheetTitle => 'Mots hébreux';
+
+  @override
+  String get wordTapHint => 'Touchez un mot pour voir son sens.';
+
+  @override
+  String strongsNumber(String number) {
+    return 'Strong $number';
+  }
+
+  @override
+  String get wordGrammar => 'Grammaire';
+
+  @override
+  String get wordMeaning => 'Sens';
+
+  @override
+  String get wordOrigin => 'Origine';
+
+  @override
+  String get wordKjv => 'Dans la Bible King James';
+
+  @override
+  String wordOccurrences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Apparaît $count fois',
+      one: 'Apparaît une fois',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wordOccurrencesShown(int shown) {
+    return '$shown premiers versets';
+  }
+
+  @override
+  String get wordNoData => 'Il n\'y a pas de données de mots pour ce verset.';
+
+  @override
+  String get wordLoadError =>
+      'Les données des mots n\'ont pas pu être chargées.';
 }

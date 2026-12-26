@@ -94,7 +94,11 @@ class _BookList extends StatelessWidget {
     return ListView(
       controller: controller,
       children: [
-        for (final b in bibleBooks) ...[
+        // The Hebrew text has the Old Testament only.
+        for (final b
+            in language == BibleLanguage.he
+                ? bibleBooks.take(oldTestamentBookCount)
+                : bibleBooks) ...[
           if (b.id == 1 || b.id == oldTestamentBookCount + 1)
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
@@ -112,7 +116,7 @@ class _BookList extends StatelessWidget {
             ),
           ListTile(
             title: Text(bookName(b.id, language)),
-            trailing: Text('${b.chapters}'),
+            trailing: Text('${chaptersIn(b.id, language)}'),
             onTap: () => onPick(b.id),
           ),
         ],
@@ -147,7 +151,9 @@ class _ChapterGrid extends StatelessWidget {
             onPressed: onBack,
           ),
           title: Text(bookName(book.id, language)),
-          subtitle: Text(context.l10n.chaptersCount(book.chapters)),
+          subtitle: Text(
+            context.l10n.chaptersCount(chaptersIn(book.id, language)),
+          ),
         ),
         Expanded(
           child: GridView.builder(
@@ -158,7 +164,7 @@ class _ChapterGrid extends StatelessWidget {
               mainAxisSpacing: AppSpacing.sm,
               crossAxisSpacing: AppSpacing.sm,
             ),
-            itemCount: book.chapters,
+            itemCount: chaptersIn(book.id, language),
             itemBuilder: (context, i) => FilledButton.tonal(
               style: FilledButton.styleFrom(
                 padding: EdgeInsets.zero,

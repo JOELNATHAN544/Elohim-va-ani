@@ -23,6 +23,7 @@ import '../../core/widgets/async_value_view.dart';
 import 'chapter_picker.dart';
 import '../share/share_sheet.dart';
 import 'note_editor.dart';
+import '../../core/data/languages.dart';
 import 'verse_actions.dart';
 
 /// Verses of one chapter in the selected translation.
@@ -158,8 +159,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     final towardsNext = rtl ? v > 0 : v < 0;
     _go(
       towardsNext
-          ? nextChapter(widget.book, widget.chapter)
-          : previousChapter(widget.book, widget.chapter),
+          ? nextChapter(widget.book, widget.chapter, ref.read(languageProvider))
+          : previousChapter(
+              widget.book,
+              widget.chapter,
+              ref.read(languageProvider),
+            ),
     );
   }
 
@@ -215,6 +220,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       highlight: highlight,
       bookmarked: bookmarked,
       hasNote: hasNote,
+      rightToLeft: languageOf(v.translation).rightToLeft,
       scale: scale,
       verseStyle: verseStyle,
       numberStyle: numberStyle,
@@ -271,8 +277,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     final translations = ref.watch(translationsProvider).valueOrNull;
     final language = ref.watch(languageProvider);
     final bookTitle = bookName(widget.book, language);
-    final prev = previousChapter(widget.book, widget.chapter);
-    final next = nextChapter(widget.book, widget.chapter);
+    final prev = previousChapter(widget.book, widget.chapter, language);
+    final next = nextChapter(widget.book, widget.chapter, language);
 
     return Scaffold(
       appBar: AppBar(
@@ -461,6 +467,7 @@ class _VerseTile extends StatelessWidget {
     required this.highlight,
     required this.bookmarked,
     required this.hasNote,
+    required this.rightToLeft,
     required this.scale,
     required this.verseStyle,
     required this.numberStyle,
@@ -475,6 +482,10 @@ class _VerseTile extends StatelessWidget {
   final HighlightColor? highlight;
   final bool bookmarked;
   final bool hasNote;
+
+  /// True for Hebrew: laid out right to left in a font that has the vowel
+  /// points and cantillation marks.
+  final bool rightToLeft;
   final double scale;
   final TextStyle verseStyle;
   final TextStyle numberStyle;
@@ -543,7 +554,14 @@ class _VerseTile extends StatelessWidget {
                     ),
                 ],
               ),
-              style: verseStyle,
+              textDirection: rightToLeft ? TextDirection.rtl : null,
+              style: rightToLeft
+                  ? verseStyle.copyWith(
+                      fontFamily: hebrewFontFamily,
+                      fontSize: (verseStyle.fontSize ?? 18) * 1.15,
+                      height: 1.9,
+                    )
+                  : verseStyle,
             ),
           ),
         ),

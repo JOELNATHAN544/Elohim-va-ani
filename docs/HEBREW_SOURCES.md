@@ -83,3 +83,13 @@ Measured on 2026-12-26:
 **Not NFC.** The issue text asked for NFC normalisation. OSHB's authors warn against it because it reorders vowel and accent marks, so the Hebrew is stored exactly as published, and the verify script fails if it ever looks normalised.
 
 **Per-word transliteration.** The sources give a transliteration for each Strong's entry (the root), not for each word form as it appears in a verse. The word sheet shows the root's transliteration. A transliteration of each inflected form would have to be generated, and is not part of this step.
+
+## Hebrew reading text in the app (#43)
+
+The reading text is added to `bible.db` as the translation `WLC` so the reader, the translation menu, notes, highlights and bookmarks work on it like on any other text. `tools/hebrew_verses_csv.py` writes the verse text from `hebrew.db`, then `tools/build_bible_db.py hebrew_verses.csv assets/db/bible.db WLC` adds it.
+
+- 23,213 verses, Old Testament only (the New Testament has no Hebrew). `bible.db` grew from 58 MB to 66 MB (about 26 MB compressed in the app download).
+- The word-by-word data (`words`, `lexicon`, `verse_map`) is still the separate 22 MB `hebrew.db`, not shipped, until the word sheet (#45) needs it.
+- Chapters follow the Hebrew numbering: Joel has 4 chapters and Malachi 3 (English: 3 and 4). Verse numbers differ from English in about 2,000 verses, so the verse of the day, its reminder and search use another text while Hebrew is selected; the parallel view (#44) uses the verse map.
+- Font: Noto Serif Hebrew (SIL Open Font License, `assets/fonts/OFL-NotoSerifHebrew.txt`). Every one of the 79 characters in the text is in the font (checked).
+- Book names are shown in Hebrew while Hebrew is selected.

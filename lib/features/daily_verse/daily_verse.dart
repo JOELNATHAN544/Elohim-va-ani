@@ -76,7 +76,13 @@ final dailyPassageProvider = FutureProvider<DailyPassage?>((ref) async {
   final today = ref.watch(todayProvider);
   final translation = ref.watch(settingsProvider.select((s) => s.translation));
   final repo = await ref.watch(bibleRepositoryProvider.future);
-  return loadPassage(repo, referenceForDate(today), translation);
+  // The Hebrew text numbers some verses differently, so the verse of the day
+  // is shown in the default translation while Hebrew is selected.
+  return loadPassage(
+    repo,
+    referenceForDate(today),
+    translationOrFallback(translation, defaultTranslation),
+  );
 });
 
 class DailyVerseScreen extends ConsumerWidget {

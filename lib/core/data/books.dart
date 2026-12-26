@@ -89,4 +89,26 @@ String bookName(int id, [BibleLanguage language = BibleLanguage.en]) =>
       BibleLanguage.en => bookById(id).name,
       BibleLanguage.fr => frenchBookNames[id - 1],
       BibleLanguage.es => spanishBookNames[id - 1],
+      // The Hebrew text has the Old Testament only; the New Testament books
+      // keep their English names.
+      BibleLanguage.he =>
+        id <= hebrewBookNames.length
+            ? hebrewBookNames[id - 1]
+            : bookById(id).name,
     };
+
+/// Chapters in book [id] as [language] numbers them.
+int chaptersIn(int id, [BibleLanguage language = BibleLanguage.en]) =>
+    language == BibleLanguage.he && id <= hebrewChapterCounts.length
+    ? hebrewChapterCounts[id - 1]
+    : bookById(id).chapters;
+
+/// The most chapters book [id] has in any language the app shows. A chapter
+/// address is valid up to this.
+int maxChapters(int id) {
+  final english = bookById(id).chapters;
+  return id <= hebrewChapterCounts.length &&
+          hebrewChapterCounts[id - 1] > english
+      ? hebrewChapterCounts[id - 1]
+      : english;
+}

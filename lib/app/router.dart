@@ -9,6 +9,7 @@ import '../l10n/context_l10n.dart';
 import '../features/reader/reader_screen.dart';
 import '../features/saved/saved_screen.dart';
 import '../features/search/search_screen.dart';
+import '../features/settings/credits_screen.dart';
 import '../features/settings/settings_screen.dart';
 import 'app_shell.dart';
 
@@ -21,6 +22,7 @@ class AppRoutes {
   static const saved = '/saved';
   static const search = '/search';
   static const settings = '/settings';
+  static const credits = '/settings/credits';
 
   /// A chapter, optionally with one verse highlighted and scrolled into view,
   /// or (with [resume]) scrolled to where the user stopped last time.
@@ -160,6 +162,12 @@ GoRouter createRouter({
               GoRoute(
                 path: AppRoutes.settings,
                 builder: (context, state) => const SettingsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'credits',
+                    builder: (context, state) => const CreditsScreen(),
+                  ),
+                ],
               ),
             ],
           ),

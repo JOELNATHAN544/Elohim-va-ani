@@ -429,4 +429,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wordLoadError => 'The word data could not be loaded.';
+
+  @override
+  String get credits => 'Credits and licences';
+
+  @override
+  String get creditsIntro =>
+      'The Bible texts, Hebrew data and fonts in this app, and what their licences ask of us. Thank you to everyone who made them free to use.';
+
+  @override
+  String get creditsBibleTexts => 'Bible texts';
+
+  @override
+  String get creditsHebrew => 'Hebrew';
+
+  @override
+  String get creditsFonts => 'Fonts';
+
+  @override
+  String get creditsPackages => 'Open-source software licences';
+
+  @override
+  String get aboutSection => 'About';
 }

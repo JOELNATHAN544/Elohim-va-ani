@@ -105,3 +105,7 @@ The verses are matched with `assets/data/verse_map.csv` (1,977 rows, 26 KB), mad
 With a Hebrew verse selected, the action bar has a "Words" button. It opens a sheet with the verse's words as chips (right to left). Tapping a word shows: the word in large Hebrew type, Strong's transliteration and pronunciation, Strong's number and dictionary form, its meaning, its grammar in plain English (from the OSHB code, for example "verb, Qal, perfect, third person, masculine, singular"; prefixes such as "and" or "the" are listed as parts), where it comes from, how the King James Version translates it, and how many times it occurs, with chips for the first 30 verses (tap one to open it). A bare prefix with no Strong's number shows its grammar only.
 
 The words are chips in a sheet rather than tappable text in the verse, so that tapping a verse still selects it for notes and highlights. The grammar text is in English in every app language; the labels are translated.
+
+## Credits in the app
+
+Settings > About > "Credits and licences" lists every text, the Hebrew data and the fonts with their licences, including the CC BY 4.0 credit for the Open Scriptures Hebrew Bible, and opens the licences of the open-source packages. The list is in `lib/features/settings/credits_screen.dart`; update it when a text or font is added.

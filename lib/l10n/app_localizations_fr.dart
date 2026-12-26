@@ -375,4 +375,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get languageHint =>
       'La langue des menus et des boutons de l\'application. Les textes bibliques se choisissent sous Traduction.';
+
+  @override
+  String get highlightWords => 'Surligner des mots';
+
+  @override
+  String get highlightWordsHint =>
+      'Touchez et maintenez un mot, faites glisser pour choisir les mots, puis touchez une couleur.';
+
+  @override
+  String get removeWordHighlights => 'Retirer les surlignages de mots';
+
+  @override
+  String get savedPhrases => 'Mots';
 }

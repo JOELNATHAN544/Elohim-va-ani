@@ -107,5 +107,9 @@
   "searchTranslation": "Traducción",
   "language": "Idioma",
   "languageSystem": "Idioma del teléfono",
-  "languageHint": "El idioma de los menús y botones de la aplicación. Los textos bíblicos se eligen en Traducción."
+  "languageHint": "El idioma de los menús y botones de la aplicación. Los textos bíblicos se eligen en Traducción.",
+  "highlightWords": "Resaltar palabras",
+  "highlightWordsHint": "Mantenga pulsada una palabra, arrastre para elegir las palabras y toque un color.",
+  "removeWordHighlights": "Quitar resaltado de palabras",
+  "savedPhrases": "Palabras"
 }

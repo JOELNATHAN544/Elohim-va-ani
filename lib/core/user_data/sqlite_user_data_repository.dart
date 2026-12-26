@@ -22,11 +22,11 @@ class SqliteUserDataRepository implements UserDataRepository {
   static const _fileName = 'user.db';
 
   /// Current schema version. Add a step to [migrations] when this grows.
-  static const schemaVersion = 1;
+  static const schemaVersion = 2;
 
   /// Upgrade steps keyed by the version they produce. Version 1 is created
   /// directly, so this is empty until the first schema change.
-  static const Map<int, Migration> migrations = {};
+  static const Map<int, Migration> migrations = {2: _createV2};
 
   /// Opens (creating on first run) `user.db` in the app support directory,
   /// which iOS and Android include in backups.
@@ -47,7 +47,10 @@ class SqliteUserDataRepository implements UserDataRepository {
     final db = await openDatabase(
       path,
       version: version,
-      onCreate: (db, _) => _createV1(db),
+      onCreate: (db, _) async {
+        await _createV1(db);
+        await _createV2(db);
+      },
       onUpgrade: (db, from, to) => migrate(db, from, to, upgradeSteps),
     );
     return SqliteUserDataRepository._(db, now ?? DateTime.now);
@@ -96,10 +99,24 @@ class SqliteUserDataRepository implements UserDataRepository {
         $_common)''');
   }
 
+  /// Version 2: highlights of a phrase inside a verse.
+  static Future<void> _createV2(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE phrase_highlights (
+        id TEXT PRIMARY KEY,
+        book INTEGER NOT NULL, chapter INTEGER NOT NULL, verse INTEGER NOT NULL,
+        translation TEXT NOT NULL,
+        start_char INTEGER NOT NULL, end_char INTEGER NOT NULL,
+        quote TEXT NOT NULL,
+        color TEXT NOT NULL,
+        $_common)''');
+  }
+
   static String _table(UserItemKind kind) => switch (kind) {
     UserItemKind.bookmark => 'bookmarks',
     UserItemKind.highlight => 'highlights',
     UserItemKind.note => 'notes',
+    UserItemKind.phrase => 'phrase_highlights',
   };
 
   int get _ms => _now().toUtc().millisecondsSinceEpoch;
@@ -236,6 +253,68 @@ class SqliteUserDataRepository implements UserDataRepository {
   }
 
   @override
+  Future<List<PhraseHighlight>> phraseHighlights() async {
+    final rows = await _db.query(
+      'phrase_highlights',
+      where: _live,
+      orderBy: 'book, chapter, verse, start_char',
+    );
+    return [
+      for (final r in rows)
+        PhraseHighlight(
+          id: r['id'] as String,
+          book: r['book'] as int,
+          chapter: r['chapter'] as int,
+          verse: r['verse'] as int,
+          translation: r['translation'] as String,
+          start: r['start_char'] as int,
+          end: r['end_char'] as int,
+          quote: r['quote'] as String,
+          color: HighlightColor.values.firstWhere(
+            (c) => c.name == r['color'],
+            orElse: () => HighlightColor.yellow,
+          ),
+          createdAt: _time(r['created_at']),
+        ),
+    ];
+  }
+
+  @override
+  Future<void> addPhraseHighlight(
+    VerseRef ref, {
+    required String translation,
+    required int start,
+    required int end,
+    required String quote,
+    required HighlightColor color,
+  }) async {
+    if (start < 0 || end <= start || quote.isEmpty) return;
+    await _db.transaction((txn) async {
+      final now = _ms;
+      // Replace phrases of the same translation that overlap this range.
+      await txn.rawUpdate(
+        'UPDATE phrase_highlights SET deleted_at = ?, updated_at = ?, dirty = 1 '
+        'WHERE $_live AND $_atVerse AND translation = ? AND start_char < ? AND end_char > ?',
+        [now, now, ..._args(ref), translation, end, start],
+      );
+      await txn.insert('phrase_highlights', {
+        'id': newId(),
+        'book': ref.book,
+        'chapter': ref.chapter,
+        'verse': ref.verse,
+        'translation': translation,
+        'start_char': start,
+        'end_char': end,
+        'quote': quote,
+        'color': color.name,
+        'created_at': now,
+        'updated_at': now,
+        'dirty': 1,
+      });
+    });
+  }
+
+  @override
   Future<List<Note>> notes() async {
     final rows = await _db.query(
       'notes',
@@ -320,7 +399,10 @@ class SqliteUserDataRepository implements UserDataRepository {
         chapter: r['chapter'] as int,
         verse: r['verse'] as int,
       );
-      await _clearVerse(txn, table, ref, keepId: id);
+      // A verse may hold several phrases, so bringing one back replaces none.
+      if (kind != UserItemKind.phrase) {
+        await _clearVerse(txn, table, ref, keepId: id);
+      }
       await txn.update(
         table,
         {'deleted_at': null, 'updated_at': _ms, 'dirty': 1},

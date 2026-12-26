@@ -23,6 +23,8 @@ import '../../core/widgets/async_value_view.dart';
 import 'chapter_picker.dart';
 import '../share/share_sheet.dart';
 import 'note_editor.dart';
+import 'phrase_sheet.dart';
+import '../../core/user_data/phrase_anchor.dart';
 import 'verse_actions.dart';
 
 /// Verses of one chapter in the selected translation.
@@ -187,6 +189,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     required HighlightColor? highlight,
     required bool bookmarked,
     required bool hasNote,
+    required List<PhraseHighlight> phrases,
     required double scale,
     required TextStyle verseStyle,
     required TextStyle numberStyle,
@@ -199,6 +202,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       highlight,
       bookmarked,
       hasNote,
+      phraseKey(phrases),
+      v.translation,
       scale,
       verseStyle,
       numberStyle,
@@ -215,6 +220,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       highlight: highlight,
       bookmarked: bookmarked,
       hasNote: hasNote,
+      segments: phrases.isEmpty
+          ? null
+          : segmentVerse(v.text, phrases, translation: v.translation),
       scale: scale,
       verseStyle: verseStyle,
       numberStyle: numberStyle,
@@ -364,6 +372,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       onBookmark: () =>
           _save(() => actions.toggleBookmark(_ref(selected), on: !bookmarked)),
       onHighlight: () => _pickHighlight(selected, marks.highlights[selected]),
+      hasWordHighlights: marks.phrases.containsKey(selected),
+      onHighlightWords: v == null
+          ? () {}
+          : () => showPhraseSheet(
+              context,
+              verse: v,
+              style: AppTextStyles.of(context).verse,
+            ),
       onNote: () => showNoteEditor(context, _ref(selected)),
       onCopy: v == null ? null : () => _copy(v),
       onShare: v == null ? null : () => _share(v),
@@ -422,6 +438,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           highlight: marks.highlights[v.verse]?.color,
           bookmarked: marks.bookmarked.contains(v.verse),
           hasNote: marks.notes.contains(v.verse),
+          phrases: marks.phrases[v.verse] ?? const [],
           scale: scale,
           verseStyle: verseStyle,
           numberStyle: numberStyle,
@@ -461,6 +478,7 @@ class _VerseTile extends StatelessWidget {
     required this.highlight,
     required this.bookmarked,
     required this.hasNote,
+    required this.segments,
     required this.scale,
     required this.verseStyle,
     required this.numberStyle,
@@ -475,6 +493,10 @@ class _VerseTile extends StatelessWidget {
   final HighlightColor? highlight;
   final bool bookmarked;
   final bool hasNote;
+
+  /// The verse cut at the edges of its highlighted phrases, or null if it has
+  /// none.
+  final List<VerseSegment>? segments;
   final double scale;
   final TextStyle verseStyle;
   final TextStyle numberStyle;
@@ -522,7 +544,21 @@ class _VerseTile extends StatelessWidget {
               TextSpan(
                 children: [
                   TextSpan(text: '$number ', style: numberStyle),
-                  TextSpan(text: text),
+                  if (segments == null)
+                    TextSpan(text: text)
+                  else
+                    for (final s in segments!)
+                      TextSpan(
+                        text: s.text,
+                        style: s.color == null
+                            ? null
+                            : TextStyle(
+                                backgroundColor: highlightBackground(
+                                  s.color!,
+                                  Theme.of(context).brightness,
+                                ),
+                              ),
+                      ),
                   if (bookmarked)
                     WidgetSpan(
                       alignment: PlaceholderAlignment.middle,

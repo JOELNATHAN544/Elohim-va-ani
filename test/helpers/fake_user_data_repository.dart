@@ -10,6 +10,7 @@ class FakeUserDataRepository implements UserDataRepository {
   final _bookmarks = <Bookmark>[];
   final _highlights = <Highlight>[];
   final _notes = <Note>[];
+  final _phrases = <PhraseHighlight>[];
   final _deleted = <String>{};
 
   bool _live(String id) => !_deleted.contains(id);
@@ -60,6 +61,45 @@ class FakeUserDataRepository implements UserDataRepository {
         book: ref.book,
         chapter: ref.chapter,
         verse: ref.verse,
+        color: color,
+        createdAt: _now(),
+      ),
+    );
+  }
+
+  @override
+  Future<List<PhraseHighlight>> phraseHighlights() async => [
+    for (final p in _phrases)
+      if (_live(p.id)) p,
+  ];
+
+  @override
+  Future<void> addPhraseHighlight(
+    VerseRef ref, {
+    required String translation,
+    required int start,
+    required int end,
+    required String quote,
+    required HighlightColor color,
+  }) async {
+    for (final p in await phraseHighlights()) {
+      if (p.ref == ref &&
+          p.translation == translation &&
+          p.start < end &&
+          p.end > start) {
+        _deleted.add(p.id);
+      }
+    }
+    _phrases.add(
+      PhraseHighlight(
+        id: SqliteUserDataRepository.newId(),
+        book: ref.book,
+        chapter: ref.chapter,
+        verse: ref.verse,
+        translation: translation,
+        start: start,
+        end: end,
+        quote: quote,
         color: color,
         createdAt: _now(),
       ),

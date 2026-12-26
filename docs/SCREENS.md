@@ -54,7 +54,7 @@ Actions and states:
 - Switching translation keeps the book, chapter and verse. A verse missing in the chosen translation shows "N  (not in this translation)" in italic. An empty chapter shows "No text found for this chapter in the selected translation."
 - Text size follows the Settings value (80% to 160%).
 - Position: the app saves the chapter and the scroll fraction 400 ms after scrolling stops, and when a chapter opens.
-- Planned (MVP 2): the action bar grows to Bookmark, Highlight, Note, Copy and Share (see [Planned screens](#planned-screens)).
+- The action bar has Bookmark, Highlight (whole verse), Highlight words, Note, Copy and Share. **Highlight words** opens a sheet with the verse as selectable text: touch and hold a word, drag to choose the words, tap a color. The words are highlighted only in the translation they were chosen in. They are listed under Saved > Highlights with their words, and can be swiped away (Undo).
 
 ### Book and chapter picker
 

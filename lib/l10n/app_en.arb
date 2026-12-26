@@ -190,5 +190,7 @@
   "searchTranslation": "Translation",
   "language": "Language",
   "languageSystem": "Phone language",
-  "languageHint": "The language of the app's menus and buttons. Bible texts are chosen under Translation."
+  "languageHint": "The language of the app's menus and buttons. Bible texts are chosen under Translation.",
+  "pairedTranslation": "Read with Hebrew",
+  "pairedNone": "Hebrew only"
 }

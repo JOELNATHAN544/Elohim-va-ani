@@ -29,3 +29,6 @@ key.properties
 
 # Test coverage output
 /coverage/
+
+# Python
+__pycache__/

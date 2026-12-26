@@ -47,6 +47,9 @@ jobs:
       - name: Verify the bundled Bible database (version, search index)
         run: python3 tools/verify_bible_db.py assets/db/bible.db
 
+      - name: Hebrew pipeline tests
+        run: python3 -m unittest discover tools/tests
+
       - name: Bible database build script still runs
         run: |
           python3 -c "

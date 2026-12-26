@@ -20,6 +20,11 @@ class ElohimVaaniApp extends ConsumerWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
+      locale: ref.watch(
+        settingsProvider.select(
+          (s) => s.languageCode == null ? null : Locale(s.languageCode!),
+        ),
+      ),
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ref.watch(settingsProvider.select((s) => s.themeMode)),

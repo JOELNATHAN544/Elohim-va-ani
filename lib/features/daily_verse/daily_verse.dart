@@ -1,4 +1,7 @@
 import 'package:flutter/services.dart';
+
+import '../../core/data/languages.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,7 +46,8 @@ class DailyPassage {
   String get text => verses.map((v) => v.text).join(' ');
 
   /// For example `Psalms 23:1-3 (BSB)`.
-  String get label => '${reference.label} ($translation)';
+  String get label =>
+      '${reference.labelIn(languageOf(translation))} ($translation)';
 
   /// The text used for copying and sharing.
   String get shareText => '$text\n— $label';
@@ -173,7 +177,7 @@ class DailyVerseScreen extends ConsumerWidget {
                             ),
                             child: Text(
                               context.l10n.continueReading(
-                                bookById(last.book).name,
+                                bookName(last.book, languageOf(p.translation)),
                                 last.chapter,
                               ),
                             ),

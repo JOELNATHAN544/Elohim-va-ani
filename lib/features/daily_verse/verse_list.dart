@@ -1,4 +1,5 @@
 import '../../core/data/books.dart';
+import '../../core/data/languages.dart';
 
 /// A verse, or a short run of verses, in one chapter.
 class DailyReference {
@@ -17,8 +18,11 @@ class DailyReference {
   bool get isRange => lastVerse > firstVerse;
 
   /// For example `John 3:16` or `Psalms 23:1-3`.
-  String get label =>
-      '${bookById(book).name} $chapter:$firstVerse${isRange ? '-$lastVerse' : ''}';
+  String get label => labelIn(BibleLanguage.en);
+
+  /// The same, with the book named in [language] (`Juan 3:16`).
+  String labelIn(BibleLanguage language) =>
+      '${bookName(book, language)} $chapter:$firstVerse${isRange ? '-$lastVerse' : ''}';
 
   @override
   bool operator ==(Object other) =>

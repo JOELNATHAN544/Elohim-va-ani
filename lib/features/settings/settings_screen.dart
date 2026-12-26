@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/data/languages.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/providers.dart';
@@ -83,13 +86,68 @@ class SettingsScreen extends ConsumerWidget {
             },
             child: Column(
               children: [
-                for (final code in translations ?? [settings.translation])
-                  RadioListTile<String>(
-                    value: code,
-                    title: Text(translationName(code)),
-                    subtitle: Text(code),
+                for (final (language, codes) in groupByLanguage(
+                  translations ?? [settings.translation],
+                )) ...[
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.md,
+                      AppSpacing.sm,
+                      AppSpacing.md,
+                      0,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        language.nativeName,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  for (final code in codes)
+                    RadioListTile<String>(
+                      value: code,
+                      title: Text(translationName(code)),
+                      subtitle: Text(code),
+                    ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          _Heading(context.l10n.language),
+          const SizedBox(height: AppSpacing.sm),
+          RadioGroup<String?>(
+            groupValue: settings.languageCode,
+            onChanged: notifier.setLanguage,
+            child: Column(
+              children: [
+                RadioListTile<String?>(
+                  key: const Key('language-system'),
+                  value: null,
+                  title: Text(context.l10n.languageSystem),
+                ),
+                for (final language in BibleLanguage.values)
+                  RadioListTile<String?>(
+                    key: Key('language-${language.name}'),
+                    value: language.name,
+                    title: Text(language.nativeName),
                   ),
               ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              0,
+            ),
+            child: Text(
+              context.l10n.languageHint,
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
           const SizedBox(height: AppSpacing.lg),

@@ -13,8 +13,10 @@ import '../../l10n/app_localizations.dart';
 
 /// Strings for notifications, which are built without a [BuildContext].
 /// Uses the device language, or English if the app does not support it.
-AppLocalizations reminderStrings() {
-  final locale = PlatformDispatcher.instance.locale;
+AppLocalizations reminderStrings([String? languageCode]) {
+  final locale = languageCode == null
+      ? PlatformDispatcher.instance.locale
+      : Locale(languageCode);
   return AppLocalizations.delegate.isSupported(locale)
       ? lookupAppLocalizations(locale)
       : lookupAppLocalizations(const Locale('en'));

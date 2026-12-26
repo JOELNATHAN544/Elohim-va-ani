@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
 import '../../core/data/books.dart';
+import '../../core/widgets/translation_menu.dart';
 import '../../core/data/chapter_navigation.dart';
 import '../../core/models/verse.dart';
 import '../../core/providers.dart';
@@ -141,7 +142,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   }
 
   Future<void> _pick() async {
-    final target = await showChapterPicker(context);
+    final target = await showChapterPicker(
+      context,
+      language: ref.read(languageProvider),
+    );
     if (!mounted) return;
     _go(target);
   }
@@ -265,7 +269,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     final verses = ref.watch(chapterProvider(loc));
     final settings = ref.watch(settingsProvider);
     final translations = ref.watch(translationsProvider).valueOrNull;
-    final book = bookById(widget.book);
+    final language = ref.watch(languageProvider);
+    final bookTitle = bookName(widget.book, language);
     final prev = previousChapter(widget.book, widget.chapter);
     final next = nextChapter(widget.book, widget.chapter);
 
@@ -282,7 +287,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             children: [
               Flexible(
                 child: Text(
-                  '${book.name} ${widget.chapter}',
+                  '$bookTitle ${widget.chapter}',
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -300,13 +305,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             tooltip: context.l10n.translationTooltip,
             initialValue: settings.translation,
             onSelected: ref.read(settingsProvider.notifier).setTranslation,
-            itemBuilder: (_) => [
-              for (final code in translations ?? [settings.translation])
-                PopupMenuItem(
-                  value: code,
-                  child: Text('$code · ${translationName(code)}'),
-                ),
-            ],
+            itemBuilder: (_) => translationMenuItems(
+              context,
+              translations ?? [settings.translation],
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Center(child: Text(settings.translation)),

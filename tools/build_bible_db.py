@@ -40,6 +40,18 @@ FTS_SQL = (
 )
 
 
+def clean_text(text: str) -> str:
+    """Removes typesetting leftovers some sources keep (for example USFM/LaTeX
+    from the French Perret-Gentil Rilliet text: `{[}word{]}`, `\\csp{`, `c{\\oe}ur`).
+    Square brackets stay: translators use them for words added for clarity."""
+    text = text.replace("{\\oe}", "\u0153").replace("{\\OE}", "\u0152")
+    text = text.replace("{[}", "[").replace("{]}", "]")
+    text = text.replace("\\csp{", "")
+    text = text.replace(" \\ ", " ")  # a lone backslash marks a line break in a psalm
+    text = text.replace("{", "").replace("}", "")
+    return " ".join(text.split())
+
+
 def build_index(con: sqlite3.Connection) -> None:
     """(Re)build the search index so it matches the `verses` table exactly."""
     con.execute("DROP TABLE IF EXISTS verses_fts")
@@ -100,7 +112,7 @@ def main() -> None:
                 book = int(raw)
             else:
                 book = book_ids.setdefault(raw, len(book_ids) + 1)
-            rows.append((translation, book, int(r["chapter"]), int(r["verse"]), r["text"].strip()))
+            rows.append((translation, book, int(r["chapter"]), int(r["verse"]), clean_text(r["text"])))
     if max(r[1] for r in rows) != 66:
         sys.exit("Expected 66 books, check the CSV book column.")
     con.executemany("INSERT OR REPLACE INTO verses VALUES (?,?,?,?,?)", rows)

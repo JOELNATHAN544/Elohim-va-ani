@@ -59,6 +59,9 @@ void main() {
   testWidgets('the translation can be chosen in settings', (tester) async {
     await pumpApp(tester, location: AppRoutes.settings);
     expect(find.text('Berean Standard Bible'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
+    await tester.pumpAndSettle();
+    expect(find.text('English'), findsWidgets);
     await tester.tap(find.text('King James Version'));
     await tester.pumpAndSettle();
     expect(

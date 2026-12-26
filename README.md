@@ -10,7 +10,7 @@
 
 ## Status
 
-MVP 1 in progress. The app has an offline Bible database (BSB, BBE, KJV, NHEB and part of OEB), a reader that opens any book and chapter, a verse of the day screen, and the error and logging hooks. Reader extras, daily reminder, accessibility and settings are in review. See the [roadmap](docs/ROADMAP.md) and the [docs index](docs/README.md).
+MVP 1 in progress. The app has an offline Bible database (English: BSB, BBE, KJV, NHEB and part of OEB; French: LSG, PGR; Spanish: RV1909), a reader that opens any book and chapter, a verse of the day screen, and the error and logging hooks. Reader extras, daily reminder, accessibility and settings are in review. See the [roadmap](docs/ROADMAP.md) and the [docs index](docs/README.md).
 
 ## Features
 
@@ -19,7 +19,7 @@ MVP 1 in progress. The app has an offline Bible database (BSB, BBE, KJV, NHEB an
 | Read any book and chapter | MVP 1 | Implemented |
 | Verse deep link: open the chapter and scroll to the verse | MVP 1 | Implemented |
 | Daily verse screen | MVP 1 | Implemented (10 references; 365-reference list is #21) |
-| Translation switch (BSB, BBE, KJV, NHEB, OEB) | MVP 1 | Implemented |
+| Translation switch (English, French and Spanish), menus in English, French and Spanish | MVP 1 | Implemented |
 | Previous/next chapter, verse selection, saved position | MVP 1 | In review (#66) |
 | Settings: font size and dark mode | MVP 1 | In review (#66) |
 | Daily verse reminder | MVP 1 | In review (#67) |
@@ -78,7 +78,7 @@ lib/
   features/
     reader/               read book / chapter / verses
     daily_verse/          verse of the day
-assets/db/bible.db        bundled Bible texts (BSB, BBE, KJV, NHEB, OEB)
+assets/db/bible.db        bundled Bible texts (English, French, Spanish)
 android/  ios/            Flutter platform projects
 test/                     unit and widget tests
 integration_test/         end-to-end test for a device or emulator
@@ -93,7 +93,7 @@ The verse of the day and the shared image card use a picture chosen by the date.
 
 ## Bible texts and licensing
 
-Only public-domain (or CC0) texts are bundled. Source: [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases), checked 2026-12-25 against each text's own licence note there.
+Only public-domain (or CC0) texts are bundled. Sources: [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases), checked 2026-12-25 against each text's own licence note there, and for Louis Segond [BibleCorps/FRA-B-LSG1910-PD-UBS](https://github.com/BibleCorps/FRA-B-LSG1910-PD-UBS) (United Bible Societies digital library, marked public domain). The menus group translations by language.
 
 | Code | Name | Licence | Notes |
 |---|---|---|---|
@@ -102,8 +102,11 @@ Only public-domain (or CC0) texts are bundled. Source: [scrollmapper/bible_datab
 | KJV | King James Version | Public domain | Complete |
 | NHEB | New Heart English Bible | Public domain | Based on the World English Bible, complete |
 | OEB | Open English Bible | CC0 | **New Testament only** in this source, so it is no longer the default (decision 22) |
+| LSG | Louis Segond (1910) | Public domain | French, the most used French Bible, complete. Hebrew verse numbering in a few places (Exodus 7–8, Leviticus 5–6, Numbers 29–30 and similar), so a few verse numbers differ from the English texts |
+| PGR | Perret-Gentil et Rilliet (1866) | Public domain | French, complete |
+| RV1909 | Reina-Valera (1909) | Public domain | Spanish, complete except 18 verses empty in the source |
 
-The World English Bible itself is not in this source; NHEB is its maintained derivative. Hebrew (Open Scriptures / Sefaria) and Louis Segond 1910 (French) are planned. Modern copyrighted translations (NIV, ESV, ...) need a licence and are out of scope.
+The World English Bible itself is not in this source; NHEB is its maintained derivative. Hebrew (Open Scriptures / Sefaria) is planned. Reina-Valera Gómez is in the source but is CC BY-NC-ND, so it is not used. The popular modern Spanish texts (RVR1960, NVI) are copyrighted and out of scope. Modern copyrighted translations (NIV, ESV, ...) need a licence and are out of scope.
 
 To rebuild or add a translation:
 

@@ -11,6 +11,9 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
       throw UnimplementedError('Override sharedPreferencesProvider in main().'),
 );
 
+/// Languages the app's own menus are translated into.
+const supportedLanguageCodes = ['en', 'fr', 'es'];
+
 /// Allowed range for the reading text scale.
 const double minFontScale = 0.8;
 const double maxFontScale = 1.6;
@@ -24,6 +27,7 @@ class AppSettings {
     this.reminderHour = 8,
     this.reminderMinute = 0,
     this.verseBackground = true,
+    this.languageCode,
   });
 
   final ThemeMode themeMode;
@@ -44,6 +48,10 @@ class AppSettings {
   /// Show a picture behind the verse of the day (and on shared images).
   final bool verseBackground;
 
+  /// Language of the app's menus (`en`, `fr`, `es`), or null to follow the
+  /// phone's language.
+  final String? languageCode;
+
   AppSettings copyWith({
     ThemeMode? themeMode,
     double? fontScale,
@@ -52,6 +60,8 @@ class AppSettings {
     int? reminderHour,
     int? reminderMinute,
     bool? verseBackground,
+    String? languageCode,
+    bool useSystemLanguage = false,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     fontScale: fontScale ?? this.fontScale,
@@ -60,6 +70,7 @@ class AppSettings {
     reminderHour: reminderHour ?? this.reminderHour,
     reminderMinute: reminderMinute ?? this.reminderMinute,
     verseBackground: verseBackground ?? this.verseBackground,
+    languageCode: useSystemLanguage ? null : languageCode ?? this.languageCode,
   );
 }
 
@@ -71,6 +82,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   static const _reminderHourKey = 'reminder_hour';
   static const _reminderMinuteKey = 'reminder_minute';
   static const _verseBackgroundKey = 'verse_background';
+  static const _languageKey = 'ui_language';
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
@@ -87,6 +99,10 @@ class SettingsNotifier extends Notifier<AppSettings> {
       reminderHour: (prefs.getInt(_reminderHourKey) ?? 8).clamp(0, 23),
       reminderMinute: (prefs.getInt(_reminderMinuteKey) ?? 0).clamp(0, 59),
       verseBackground: prefs.getBool(_verseBackgroundKey) ?? true,
+      languageCode:
+          supportedLanguageCodes.contains(prefs.getString(_languageKey))
+          ? prefs.getString(_languageKey)
+          : null,
     );
   }
 
@@ -104,6 +120,16 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> setReminderEnabled(bool enabled) async {
     state = state.copyWith(reminderEnabled: enabled);
     await _prefs.setBool(_reminderEnabledKey, enabled);
+  }
+
+  /// Sets the menu language, or follows the phone when [code] is null.
+  Future<void> setLanguage(String? code) async {
+    state = state.copyWith(languageCode: code, useSystemLanguage: code == null);
+    if (code == null) {
+      await _prefs.remove(_languageKey);
+    } else {
+      await _prefs.setString(_languageKey, code);
+    }
   }
 
   Future<void> setVerseBackground(bool on) async {

@@ -61,6 +61,8 @@ void main() {
     'search finds Psalm 23 in the real database',
     timeout: const Timeout(Duration(minutes: 4)),
     (tester) async {
+      // A specific phrase, because the results list builds only the rows on
+      // screen and a broad word would put Psalm 23 far below them.
       // A focused text field blinks its cursor forever, so pumpAndSettle would
       // never finish on the search screen: pump for a set time instead.
       app.main();
@@ -71,7 +73,7 @@ void main() {
       await _pumpFor(tester, const Duration(seconds: 1));
       await _settle(tester, find.byType(EditableText));
       _log('search screen is open');
-      await tester.enterText(find.byType(EditableText), 'shepherd');
+      await tester.enterText(find.byType(EditableText), '"is my shepherd"');
       await _settle(tester, find.text('Psalms 23:1'));
       _log('results are showing');
       expect(find.text('Psalms 23:1'), findsOneWidget);

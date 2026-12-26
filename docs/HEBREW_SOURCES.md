@@ -47,9 +47,39 @@ Why these:
 
 > Hebrew text: Westminster Leningrad Codex (public domain). Word analysis and verse map: Original work of the Open Scriptures Hebrew Bible available at https://github.com/openscriptures/morphhb (CC BY 4.0). Dictionary: James Strong, A Concise Dictionary of the Words in the Hebrew Bible (1894, public domain), digitised by Open Scriptures.
 
-## Plan for the data pipeline (#42)
+## The data pipeline (#42)
 
-1. A script reads OSHB `wlc/*.xml`, splits each `<w>` into its parts (the `/` marks prefixes such as "and", "the", "in"), and writes the `words` table.
-2. A script reads `StrongHebrewG.xml` and writes the `lexicon` table, with the fields listed above.
-3. A script reads `VerseMap.xml` into a small table for the parallel view.
-4. A check script verifies counts (23,213 verses, 306,785 words), that every Strong's number used in a word exists in the lexicon, and the sizes.
+`tools/build_hebrew_db.py` builds a separate `hebrew.db` from the three source files, and `tools/verify_hebrew_db.py` checks it. Re-running replaces the output, so the result is the same every time. The Python tests (`python3 -m unittest discover tools/tests`) run in CI.
+
+```
+git clone --depth 1 https://github.com/openscriptures/morphhb
+git clone --depth 1 https://github.com/openscriptures/strongs
+python3 tools/build_hebrew_db.py morphhb/wlc strongs/hebrew/StrongHebrewG.xml morphhb/wlc/VerseMap.xml hebrew.db
+python3 tools/verify_hebrew_db.py hebrew.db
+```
+
+What it does:
+
+1. Reads each OSHB book file and writes the `words` table. The `/` marks inside a word (prefixes such as "and", "the", "in") are taken out of the shown text; the punctuation after a word (maqqef, paseq, end of verse) is kept in `trail`. Alternative Ketiv/Qere readings are left out.
+2. Reads `StrongHebrewG.xml` and writes the `lexicon` table with Strong's own fields only.
+3. Reads `VerseMap.xml` into `verse_map` for the parallel view.
+4. Records the credits in a `meta` table, so the About screen can read them from the data.
+
+Measured on 2026-12-26:
+
+| | |
+|---|---|
+| Hebrew verses, books | 23,213 verses, 39 books |
+| Words | 305,507 (alternative Ketiv/Qere readings are not counted) |
+| Lexicon entries | 8,674 (every Strong's number a word uses is in it) |
+| Verse map entries | 1,978 |
+| File size | 22 MB, about 7 MB compressed |
+| Words with no Strong's number | 5,951: standalone prefixes such as "to" and "in" |
+
+**Separate file, not bundled yet.** `bible.db` is already 58 MB. The Hebrew data would add 22 MB for everyone, so it stays a separate `hebrew.db` and is not added to `assets/` until the first Hebrew screen (#43) needs it. Then we decide whether to ship it in the app or download it on first use.
+
+**Checked against another copy of the text.** The WLC text in scrollmapper's `WLC.json` is an independent copy. After ignoring spacing, accents and invisible joiner characters, 21,850 of the 23,213 verses (94%) agree with this database letter for letter and vowel for vowel. The rest differ in single marks (a dagesh or shin dot) or in how a Ketiv/Qere alternative is written. Those are differences between editions of the same text, not damage from the conversion.
+
+**Not NFC.** The issue text asked for NFC normalisation. OSHB's authors warn against it because it reorders vowel and accent marks, so the Hebrew is stored exactly as published, and the verify script fails if it ever looks normalised.
+
+**Per-word transliteration.** The sources give a transliteration for each Strong's entry (the root), not for each word form as it appears in a verse. The word sheet shows the root's transliteration. A transliteration of each inflected form would have to be generated, and is not part of this step.

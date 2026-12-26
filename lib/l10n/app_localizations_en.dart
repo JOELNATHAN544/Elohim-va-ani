@@ -365,4 +365,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchTranslation => 'Translation';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageSystem => 'Phone language';
+
+  @override
+  String get languageHint =>
+      'The language of the app\'s menus and buttons. Bible texts are chosen under Translation.';
 }

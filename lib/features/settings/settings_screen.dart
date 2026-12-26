@@ -117,6 +117,40 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
+          _Heading(context.l10n.language),
+          const SizedBox(height: AppSpacing.sm),
+          RadioGroup<String?>(
+            groupValue: settings.languageCode,
+            onChanged: notifier.setLanguage,
+            child: Column(
+              children: [
+                RadioListTile<String?>(
+                  key: const Key('language-system'),
+                  value: null,
+                  title: Text(context.l10n.languageSystem),
+                ),
+                for (final language in BibleLanguage.values)
+                  RadioListTile<String?>(
+                    key: Key('language-${language.name}'),
+                    value: language.name,
+                    title: Text(language.nativeName),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              0,
+            ),
+            child: Text(
+              context.l10n.languageHint,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
           _Heading(context.l10n.dailyVerseSection),
           SwitchListTile(
             key: const Key('background-switch'),

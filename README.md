@@ -19,7 +19,7 @@ MVP 1 in progress. The app has an offline Bible database (English: BSB, BBE, KJV
 | Read any book and chapter | MVP 1 | Implemented |
 | Verse deep link: open the chapter and scroll to the verse | MVP 1 | Implemented |
 | Daily verse screen | MVP 1 | Implemented (10 references; 365-reference list is #21) |
-| Translation switch (English, French and Spanish) | MVP 1 | Implemented |
+| Translation switch (English, French and Spanish), menus in English, French and Spanish | MVP 1 | Implemented |
 | Previous/next chapter, verse selection, saved position | MVP 1 | In review (#66) |
 | Settings: font size and dark mode | MVP 1 | In review (#66) |
 | Daily verse reminder | MVP 1 | In review (#67) |

@@ -19,15 +19,35 @@
   "readInContext": "Read in context",
   "continueReading": "Continue reading {book} {chapter}",
   "@continueReading": {
-    "placeholders": {"book": {"type": "String"}, "chapter": {"type": "int"}}
+    "placeholders": {
+      "book": {
+        "type": "String"
+      },
+      "chapter": {
+        "type": "int"
+      }
+    }
   },
   "errorChapter": "Could not load this chapter.",
   "noChapterText": "No text found for this chapter in the selected translation.",
   "verseMissing": "{verse}  (not in this translation)",
-  "@verseMissing": {"placeholders": {"verse": {"type": "int"}}},
+  "@verseMissing": {
+    "placeholders": {
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
   "verseSemantics": "Verse {verse}: {text}",
   "@verseSemantics": {
-    "placeholders": {"verse": {"type": "int"}, "text": {"type": "String"}}
+    "placeholders": {
+      "verse": {
+        "type": "int"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
   },
   "translationTooltip": "Translation",
   "previousChapter": "Previous chapter",
@@ -37,9 +57,21 @@
   "newTestament": "New Testament",
   "allBooks": "All books",
   "chaptersCount": "{count, plural, =1{1 chapter} other{{count} chapters}}",
-  "@chaptersCount": {"placeholders": {"count": {"type": "int"}}},
+  "@chaptersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "chapterNumber": "Chapter {chapter}",
-  "@chapterNumber": {"placeholders": {"chapter": {"type": "int"}}},
+  "@chapterNumber": {
+    "placeholders": {
+      "chapter": {
+        "type": "int"
+      }
+    }
+  },
   "settings": "Settings",
   "appearance": "Appearance",
   "themeSystem": "System",
@@ -47,7 +79,13 @@
   "themeDark": "Dark",
   "textSize": "Text size",
   "textSizePercent": "{percent} percent",
-  "@textSizePercent": {"placeholders": {"percent": {"type": "int"}}},
+  "@textSizePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "fontPreview": "In the beginning God created the heavens and the earth.",
   "translationSection": "Translation",
   "dailyVerseSection": "Daily verse",
@@ -83,7 +121,13 @@
   "itemDeleted": "Deleted",
   "undo": "Undo",
   "deleteItem": "Delete {reference}",
-  "@deleteItem": {"placeholders": {"reference": {"type": "String"}}},
+  "@deleteItem": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
   "hasBookmark": "bookmarked",
   "hasNote": "has a note",
   "verseBackground": "Daily verse background",
@@ -106,18 +150,45 @@
   "searchStart": "Search for a word or phrase",
   "searchStartHint": "Use quotes for an exact phrase, or type a reference such as John 3:16.",
   "searchNoResults": "No verses found for \"{query}\"",
-  "@searchNoResults": {"placeholders": {"query": {"type": "String"}}},
+  "@searchNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "searchError": "Could not search.",
   "searchResultCount": "{count, plural, =1{1 verse} other{{count} verses}}",
-  "@searchResultCount": {"placeholders": {"count": {"type": "int"}}},
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchLimitReached": "Showing the first {count} verses. Add a word to narrow it down.",
-  "@searchLimitReached": {"placeholders": {"count": {"type": "int"}}},
+  "@searchLimitReached": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchGoTo": "Go to {reference}",
-  "@searchGoTo": {"placeholders": {"reference": {"type": "String"}}},
+  "@searchGoTo": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
   "searchClear": "Clear",
   "scopeAll": "Whole Bible",
   "scopeOld": "Old Testament",
   "scopeNew": "New Testament",
   "scopeBook": "Choose a book",
-  "searchTranslation": "Translation"
+  "searchTranslation": "Translation",
+  "language": "Language",
+  "languageSystem": "Phone language",
+  "languageHint": "The language of the app's menus and buttons. Bible texts are chosen under Translation."
 }

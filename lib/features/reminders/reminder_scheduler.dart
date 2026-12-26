@@ -31,7 +31,7 @@ Future<int> syncReminders({
     await service.cancelAll();
     return 0;
   }
-  final l10n = reminderStrings();
+  final l10n = reminderStrings(settings.languageCode);
   final reminders = <ScheduledReminder>[];
   for (final planned in planReminders(
     now: now,

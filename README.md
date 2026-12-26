@@ -106,7 +106,7 @@ Only public-domain (or CC0) texts are bundled. Sources: [scrollmapper/bible_data
 | PGR | Perret-Gentil et Rilliet (1866) | Public domain | French, complete |
 | RV1909 | Reina-Valera (1909) | Public domain | Spanish, complete except 18 verses empty in the source |
 
-The World English Bible itself is not in this source; NHEB is its maintained derivative. Hebrew (Open Scriptures / Sefaria) is planned. Reina-Valera Gómez is in the source but is CC BY-NC-ND, so it is not used. The popular modern Spanish texts (RVR1960, NVI) are copyrighted and out of scope. Modern copyrighted translations (NIV, ESV, ...) need a licence and are out of scope.
+The World English Bible itself is not in this source; NHEB is its maintained derivative. Hebrew (Open Scriptures Hebrew Bible and Strong's 1894) is planned; sources and licences are in [docs/HEBREW_SOURCES.md](docs/HEBREW_SOURCES.md). Reina-Valera Gómez is in the source but is CC BY-NC-ND, so it is not used. The popular modern Spanish texts (RVR1960, NVI) are copyrighted and out of scope. Modern copyrighted translations (NIV, ESV, ...) need a licence and are out of scope.
 
 To rebuild or add a translation:
 

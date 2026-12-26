@@ -744,6 +744,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The language of the app\'s menus and buttons. Bible texts are chosen under Translation.'**
   String get languageHint;
+
+  /// No description provided for @pairedTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Read with Hebrew'**
+  String get pairedTranslation;
+
+  /// No description provided for @pairedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Hebrew only'**
+  String get pairedNone;
+
+  /// No description provided for @wordStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Words'**
+  String get wordStudy;
+
+  /// No description provided for @wordSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hebrew words'**
+  String get wordSheetTitle;
+
+  /// No description provided for @wordTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a word to see its meaning.'**
+  String get wordTapHint;
+
+  /// No description provided for @strongsNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong\'s {number}'**
+  String strongsNumber(String number);
+
+  /// No description provided for @wordGrammar.
+  ///
+  /// In en, this message translates to:
+  /// **'Grammar'**
+  String get wordGrammar;
+
+  /// No description provided for @wordMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning'**
+  String get wordMeaning;
+
+  /// No description provided for @wordOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Origin'**
+  String get wordOrigin;
+
+  /// No description provided for @wordKjv.
+  ///
+  /// In en, this message translates to:
+  /// **'In the King James Bible'**
+  String get wordKjv;
+
+  /// No description provided for @wordOccurrences.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Occurs once} other{Occurs {count} times}}'**
+  String wordOccurrences(int count);
+
+  /// No description provided for @wordOccurrencesShown.
+  ///
+  /// In en, this message translates to:
+  /// **'First {shown} verses'**
+  String wordOccurrencesShown(int shown);
+
+  /// No description provided for @wordNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no word data for this verse.'**
+  String get wordNoData;
+
+  /// No description provided for @wordLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The word data could not be loaded.'**
+  String get wordLoadError;
+
+  /// No description provided for @credits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits and licences'**
+  String get credits;
+
+  /// No description provided for @creditsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The Bible texts, Hebrew data and fonts in this app, and what their licences ask of us. Thank you to everyone who made them free to use.'**
+  String get creditsIntro;
+
+  /// No description provided for @creditsBibleTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Bible texts'**
+  String get creditsBibleTexts;
+
+  /// No description provided for @creditsHebrew.
+  ///
+  /// In en, this message translates to:
+  /// **'Hebrew'**
+  String get creditsHebrew;
+
+  /// No description provided for @creditsFonts.
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts'**
+  String get creditsFonts;
+
+  /// No description provided for @creditsPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source software licences'**
+  String get creditsPackages;
+
+  /// No description provided for @aboutSection.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutSection;
 }
 
 class _AppLocalizationsDelegate

@@ -25,6 +25,7 @@ class VerseActionBar extends StatelessWidget {
     required this.onCopy,
     required this.onShare,
     required this.onClose,
+    this.onWords,
   });
 
   final bool bookmarked;
@@ -36,6 +37,9 @@ class VerseActionBar extends StatelessWidget {
   final VoidCallback? onCopy;
   final VoidCallback? onShare;
   final VoidCallback onClose;
+
+  /// Opens the Hebrew word study; null for texts that are not Hebrew.
+  final VoidCallback? onWords;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +95,8 @@ class VerseActionBar extends StatelessWidget {
                   ),
                   action(Icons.copy, l10n.copy, onCopy),
                   action(Icons.share, l10n.share, onShare),
+                  if (onWords != null)
+                    action(Icons.translate, l10n.wordStudy, onWords),
                 ],
               ),
             ),

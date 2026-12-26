@@ -1,3 +1,4 @@
+import 'package:elohim_vaani/core/data/languages.dart';
 import 'package:elohim_vaani/features/daily_verse/daily_verse.dart';
 import 'package:elohim_vaani/features/daily_verse/verse_list.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,6 +54,9 @@ void main() {
 
     for (final r in dailyReferences) {
       for (final tr in translations) {
+        // The Hebrew text has the Old Testament only and numbers some verses
+        // differently; the verse of the day uses another text for it.
+        if (hebrewTranslations.contains(tr)) continue;
         // OEB has no Old Testament text in its source, so it is only checked
         // for the verses it has (see decision 22).
         final withText = tr == 'OEB' ? '' : "AND text <> '' ";

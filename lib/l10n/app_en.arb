@@ -190,5 +190,58 @@
   "searchTranslation": "Translation",
   "language": "Language",
   "languageSystem": "Phone language",
-  "languageHint": "The language of the app's menus and buttons. Bible texts are chosen under Translation."
+  "languageHint": "The language of the app's menus and buttons. Bible texts are chosen under Translation.",
+  "pairedTranslation": "Read with Hebrew",
+  "pairedNone": "Hebrew only",
+  "wordStudy": "Words",
+  "wordSheetTitle": "Hebrew words",
+  "wordTapHint": "Tap a word to see its meaning.",
+  "strongsNumber": "Strong's {number}",
+  "@strongsNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "wordGrammar": "Grammar",
+  "wordMeaning": "Meaning",
+  "wordOrigin": "Origin",
+  "wordKjv": "In the King James Bible",
+  "wordOccurrences": "{count, plural, =1{Occurs once} other{Occurs {count} times}}",
+  "@wordOccurrences": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wordOccurrencesShown": "First {shown} verses",
+  "@wordOccurrencesShown": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      }
+    }
+  },
+  "wordNoData": "There is no word data for this verse.",
+  "wordLoadError": "The word data could not be loaded.",
+  "credits": "Credits and licences",
+  "creditsIntro": "The Bible texts, Hebrew data and fonts in this app, and what their licences ask of us. Thank you to everyone who made them free to use.",
+  "creditsBibleTexts": "Bible texts",
+  "creditsHebrew": "Hebrew",
+  "creditsFonts": "Fonts",
+  "creditsPackages": "Open-source software licences",
+  "aboutSection": "About",
+  "wordAllOccurrences": "Dictionary entry and all verses",
+  "strongsNotFound": "There is no entry for {number}.",
+  "wordNeverUsed": "Not used in the Old Testament text",
+  "searchHebrewEntries": "Hebrew dictionary entries",
+  "@strongsNotFound": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }

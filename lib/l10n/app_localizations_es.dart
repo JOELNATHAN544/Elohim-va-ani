@@ -376,4 +376,96 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get languageHint =>
       'El idioma de los menús y botones de la aplicación. Los textos bíblicos se eligen en Traducción.';
+
+  @override
+  String get pairedTranslation => 'Leer con el hebreo';
+
+  @override
+  String get pairedNone => 'Solo hebreo';
+
+  @override
+  String get wordStudy => 'Palabras';
+
+  @override
+  String get wordSheetTitle => 'Palabras hebreas';
+
+  @override
+  String get wordTapHint => 'Toque una palabra para ver su significado.';
+
+  @override
+  String strongsNumber(String number) {
+    return 'Strong $number';
+  }
+
+  @override
+  String get wordGrammar => 'Gramática';
+
+  @override
+  String get wordMeaning => 'Significado';
+
+  @override
+  String get wordOrigin => 'Origen';
+
+  @override
+  String get wordKjv => 'En la Biblia King James';
+
+  @override
+  String wordOccurrences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aparece $count veces',
+      one: 'Aparece una vez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wordOccurrencesShown(int shown) {
+    return 'Primeros $shown versículos';
+  }
+
+  @override
+  String get wordNoData => 'No hay datos de palabras para este versículo.';
+
+  @override
+  String get wordLoadError =>
+      'No se pudieron cargar los datos de las palabras.';
+
+  @override
+  String get credits => 'Créditos y licencias';
+
+  @override
+  String get creditsIntro =>
+      'Los textos bíblicos, los datos hebreos y las fuentes de esta aplicación, y lo que piden sus licencias. Gracias a todos los que los hicieron de uso libre.';
+
+  @override
+  String get creditsBibleTexts => 'Textos bíblicos';
+
+  @override
+  String get creditsHebrew => 'Hebreo';
+
+  @override
+  String get creditsFonts => 'Fuentes';
+
+  @override
+  String get creditsPackages => 'Licencias de software libre';
+
+  @override
+  String get aboutSection => 'Acerca de';
+
+  @override
+  String get wordAllOccurrences =>
+      'Entrada del diccionario y todos los versículos';
+
+  @override
+  String strongsNotFound(String number) {
+    return 'No hay entrada para $number.';
+  }
+
+  @override
+  String get wordNeverUsed => 'No se usa en el texto del Antiguo Testamento';
+
+  @override
+  String get searchHebrewEntries => 'Entradas del diccionario hebreo';
 }

@@ -375,4 +375,95 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get languageHint =>
       'La langue des menus et des boutons de l\'application. Les textes bibliques se choisissent sous Traduction.';
+
+  @override
+  String get pairedTranslation => 'Lire avec l\'hébreu';
+
+  @override
+  String get pairedNone => 'Hébreu seul';
+
+  @override
+  String get wordStudy => 'Mots';
+
+  @override
+  String get wordSheetTitle => 'Mots hébreux';
+
+  @override
+  String get wordTapHint => 'Touchez un mot pour voir son sens.';
+
+  @override
+  String strongsNumber(String number) {
+    return 'Strong $number';
+  }
+
+  @override
+  String get wordGrammar => 'Grammaire';
+
+  @override
+  String get wordMeaning => 'Sens';
+
+  @override
+  String get wordOrigin => 'Origine';
+
+  @override
+  String get wordKjv => 'Dans la Bible King James';
+
+  @override
+  String wordOccurrences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Apparaît $count fois',
+      one: 'Apparaît une fois',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wordOccurrencesShown(int shown) {
+    return '$shown premiers versets';
+  }
+
+  @override
+  String get wordNoData => 'Il n\'y a pas de données de mots pour ce verset.';
+
+  @override
+  String get wordLoadError =>
+      'Les données des mots n\'ont pas pu être chargées.';
+
+  @override
+  String get credits => 'Crédits et licences';
+
+  @override
+  String get creditsIntro =>
+      'Les textes bibliques, les données hébraïques et les polices de cette application, et ce que demandent leurs licences. Merci à tous ceux qui les ont rendus libres d\'utilisation.';
+
+  @override
+  String get creditsBibleTexts => 'Textes bibliques';
+
+  @override
+  String get creditsHebrew => 'Hébreu';
+
+  @override
+  String get creditsFonts => 'Polices';
+
+  @override
+  String get creditsPackages => 'Licences des logiciels libres';
+
+  @override
+  String get aboutSection => 'À propos';
+
+  @override
+  String get wordAllOccurrences => 'Entrée du dictionnaire et tous les versets';
+
+  @override
+  String strongsNotFound(String number) {
+    return 'Il n\'y a pas d\'entrée pour $number.';
+  }
+
+  @override
+  String get wordNeverUsed => 'Absent du texte de l\'Ancien Testament';
+
+  @override
+  String get searchHebrewEntries => 'Entrées du dictionnaire hébreu';
 }

@@ -2,6 +2,10 @@
 
 <!-- What does this change, and why? Link the issue: Closes #123 -->
 
+## Release size
+
+<!-- Add one label: `release:major` (breaking or a big step), `release:minor` (new feature), `release:patch` (fix; the default if there is no label) or `release:skip` (docs, CI, chores: no release). Merging makes a release. See docs/RELEASE.md. -->
+
 ## Type of change
 
 - [ ] Bug fix

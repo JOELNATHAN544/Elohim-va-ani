@@ -4,10 +4,22 @@ This is the working checklist for getting the app to testers and the stores (iss
 
 ## Versioning
 
-- `version:` in `pubspec.yaml` is `MAJOR.MINOR.PATCH+BUILD`, for example `0.1.0+1`.
-- The name (`0.1.0`) is what users see. The build number (`+1`) must **increase with every upload** to Google Play or TestFlight.
-- A release is a Git tag `vMAJOR.MINOR.PATCH` on `main`.
-- Changelog: list merged pull requests since the last tag. GitHub's "Generate release notes" does this.
+- A release is a Git tag `vMAJOR.MINOR.PATCH` on `main`. **The tag is the version.** `version:` in `pubspec.yaml` is only where the first release starts (`0.1.0`); the release workflow gives each build its own name and number, so `pubspec.yaml` is not edited for releases.
+- The name (`0.2.0`) is what users see. The build number is the workflow run number, which goes up with every build, as Google Play and TestFlight require.
+- Changelog: GitHub's generated release notes list the pull requests merged since the last tag.
+
+### Release size comes from the pull request label
+
+Every pull request gets one label before it is merged:
+
+| Label | Use for | Example |
+|---|---|---|
+| `release:major` | a breaking change or a big step | 1.4.2 -> 2.0.0 |
+| `release:minor` | a new feature | 1.4.2 -> 1.5.0 |
+| `release:patch` | a fix or small change. **The default** when there is no label | 1.4.2 -> 1.4.3 |
+| `release:skip` | docs, CI and chores that need no release | no release |
+
+The first release is the version in `pubspec.yaml`, `v0.1.0`, whatever the label. If two pull requests are merged before a release is built, the biggest label wins, and if all of them say skip nothing is released. Dependency update bots do not label their pull requests, so each of those is a patch release unless you add `release:skip`.
 
 ## Before tagging
 
@@ -27,9 +39,19 @@ This is the working checklist for getting the app to testers and the stores (iss
 - [ ] Store the keystore (base64), its passwords and the App Store Connect API key as **GitHub Actions secrets**
 - [ ] A support contact for the store listings that is not a personal address
 
-## Release workflow (not built yet)
+## Release workflow
 
-A workflow triggered by a `v*` tag should build a signed Android App Bundle and an iOS IPA and upload them to Google Play internal testing and TestFlight. It cannot be written and tested until the accounts and secrets above exist, so #29 stays open. When it is added, it must not print secrets and must run only on tags from `main`.
+`.github/workflows/release.yml` runs after every merge to `main`:
+
+1. **Choose the version** (`tools/release_version.py`): reads the labels of the pull requests merged since the last `v*` tag and works out the next version.
+2. **Check**: format, analyze, tests and the Bible database check. Nothing is released if they fail.
+3. **Publish**: builds `flutter build apk --release` with that name and number, creates the tag `vX.Y.Z` on the merged commit, and a GitHub release with generated notes, the APK and its SHA-256.
+
+To release by hand (for example after a skipped change), run the **Release** workflow from the Actions tab and choose the size. Releases run one at a time, in merge order.
+
+The APK is **signed with the debug key**, so it is for testers, not the stores: there is no release keystore yet. The signed Android App Bundle for Google Play, and the iOS build for TestFlight, still need the accounts and secrets above, so #29 stays open. When they are added, the new steps must not print secrets and must run only for `main`.
+
+The separate **Test build (latest main)** pre-release in `ci.yml` keeps being replaced on every merge; the releases are the numbered ones.
 
 ## Store submission
 

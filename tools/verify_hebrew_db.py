@@ -51,9 +51,12 @@ def main(path: str) -> int:
     if empty:
         problems.append(f"{empty} words have an empty text, lemma or grammar code")
 
+    # Positions must be exactly 1..n: a duplicate and a missing one in the same
+    # verse would cancel out in a max-versus-count check, so also count distinct.
     gaps = one(
-        "SELECT COUNT(*) FROM (SELECT book, chapter, verse, MAX(position) AS m, COUNT(*) AS n "
-        "FROM words GROUP BY book, chapter, verse) WHERE m != n"
+        "SELECT COUNT(*) FROM (SELECT MIN(position) AS lo, MAX(position) AS hi, "
+        "COUNT(DISTINCT position) AS d, COUNT(*) AS n "
+        "FROM words GROUP BY book, chapter, verse) WHERE lo != 1 OR hi != n OR d != n"
     )
     if gaps:
         problems.append(f"{gaps} verses have gaps in their word positions")

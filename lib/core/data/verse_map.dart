@@ -8,10 +8,10 @@ typedef VerseAddress = ({int chapter, int verse});
 /// are split differently), so the verses are matched through this map, built
 /// from OSHB's `VerseMap.xml` (see docs/HEBREW_SOURCES.md).
 class VerseMap {
-  const VerseMap._(this._differing);
+  const VerseMap._(this._differing, this._claimed);
 
   /// A map in which every verse has the same number in both Bibles.
-  static const identity = VerseMap._({});
+  static const identity = VerseMap._({}, {});
 
   /// Reads `assets/data/verse_map.csv`: book, Hebrew chapter, Hebrew verse,
   /// English chapter, English verse, one row for each verse that differs.
@@ -26,14 +26,30 @@ class VerseMap {
         verse: f[4],
       ));
     }
-    return VerseMap._(differing);
+    return VerseMap._(differing, {
+      for (final e in differing.entries)
+        for (final a in e.value) (e.key.$1, a.chapter, a.verse),
+    });
   }
 
   final Map<(int, int, int), List<VerseAddress>> _differing;
 
+  /// English verses that a listed Hebrew verse points at (book, chapter, verse).
+  final Set<(int, int, int)> _claimed;
+
   /// The English verses for Hebrew [book] [chapter]:[verse].
-  List<VerseAddress> englishFor(int book, int chapter, int verse) =>
-      _differing[(book, chapter, verse)] ?? [(chapter: chapter, verse: verse)];
+  ///
+  /// A Hebrew verse that is not listed has the same number in English, unless
+  /// a listed verse already points there. That is a Psalm title: Hebrew verse 1
+  /// is the title, which English prints unnumbered, and Hebrew verse 2 is
+  /// English verse 1. The title then has no English verse, so it is shown
+  /// alone instead of repeating verse 1.
+  List<VerseAddress> englishFor(int book, int chapter, int verse) {
+    final listed = _differing[(book, chapter, verse)];
+    if (listed != null) return listed;
+    if (_claimed.contains((book, chapter, verse))) return const [];
+    return [(chapter: chapter, verse: verse)];
+  }
 
   /// The English chapters that hold the verses of Hebrew [book] [chapter]
   /// (with [verses] verses).

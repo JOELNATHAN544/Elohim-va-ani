@@ -28,6 +28,7 @@ class AppSettings {
     this.reminderMinute = 0,
     this.verseBackground = true,
     this.languageCode,
+    this.pairedTranslation = defaultTranslation,
   });
 
   final ThemeMode themeMode;
@@ -52,6 +53,9 @@ class AppSettings {
   /// phone's language.
   final String? languageCode;
 
+  /// Translation shown under the Hebrew verses, or null for Hebrew alone.
+  final String? pairedTranslation;
+
   AppSettings copyWith({
     ThemeMode? themeMode,
     double? fontScale,
@@ -62,6 +66,8 @@ class AppSettings {
     bool? verseBackground,
     String? languageCode,
     bool useSystemLanguage = false,
+    String? pairedTranslation,
+    bool noPairedTranslation = false,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     fontScale: fontScale ?? this.fontScale,
@@ -71,6 +77,9 @@ class AppSettings {
     reminderMinute: reminderMinute ?? this.reminderMinute,
     verseBackground: verseBackground ?? this.verseBackground,
     languageCode: useSystemLanguage ? null : languageCode ?? this.languageCode,
+    pairedTranslation: noPairedTranslation
+        ? null
+        : pairedTranslation ?? this.pairedTranslation,
   );
 }
 
@@ -83,6 +92,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   static const _reminderMinuteKey = 'reminder_minute';
   static const _verseBackgroundKey = 'verse_background';
   static const _languageKey = 'ui_language';
+  static const _pairedKey = 'paired_translation';
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
@@ -99,6 +109,12 @@ class SettingsNotifier extends Notifier<AppSettings> {
       reminderHour: (prefs.getInt(_reminderHourKey) ?? 8).clamp(0, 23),
       reminderMinute: (prefs.getInt(_reminderMinuteKey) ?? 0).clamp(0, 59),
       verseBackground: prefs.getBool(_verseBackgroundKey) ?? true,
+      // Not saved: BSB. Saved as an empty text: Hebrew alone.
+      pairedTranslation: switch (prefs.getString(_pairedKey)) {
+        null => defaultTranslation,
+        '' => null,
+        final code => code,
+      },
       languageCode:
           supportedLanguageCodes.contains(prefs.getString(_languageKey))
           ? prefs.getString(_languageKey)
@@ -143,6 +159,14 @@ class SettingsNotifier extends Notifier<AppSettings> {
     state = state.copyWith(reminderHour: h, reminderMinute: m);
     await _prefs.setInt(_reminderHourKey, h);
     await _prefs.setInt(_reminderMinuteKey, m);
+  }
+
+  /// Chooses the translation shown under Hebrew verses; null for none.
+  Future<void> setPairedTranslation(String? code) async {
+    state = code == null
+        ? state.copyWith(noPairedTranslation: true)
+        : state.copyWith(pairedTranslation: code);
+    await _prefs.setString(_pairedKey, code ?? '');
   }
 
   Future<void> setTranslation(String code) async {

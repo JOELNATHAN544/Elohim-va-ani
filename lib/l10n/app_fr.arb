@@ -107,5 +107,7 @@
   "searchTranslation": "Traduction",
   "language": "Langue",
   "languageSystem": "Langue du téléphone",
-  "languageHint": "La langue des menus et des boutons de l'application. Les textes bibliques se choisissent sous Traduction."
+  "languageHint": "La langue des menus et des boutons de l'application. Les textes bibliques se choisissent sous Traduction.",
+  "pairedTranslation": "Lire avec l'hébreu",
+  "pairedNone": "Hébreu seul"
 }

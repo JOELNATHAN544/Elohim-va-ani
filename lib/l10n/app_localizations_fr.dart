@@ -375,4 +375,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get languageHint =>
       'La langue des menus et des boutons de l\'application. Les textes bibliques se choisissent sous Traduction.';
+
+  @override
+  String get pairedTranslation => 'Lire avec l\'hébreu';
+
+  @override
+  String get pairedNone => 'Hébreu seul';
 }

@@ -93,3 +93,9 @@ The reading text is added to `bible.db` as the translation `WLC` so the reader, 
 - Chapters follow the Hebrew numbering: Joel has 4 chapters and Malachi 3 (English: 3 and 4). Verse numbers differ from English in about 2,000 verses, so the verse of the day, its reminder and search use another text while Hebrew is selected; the parallel view (#44) uses the verse map.
 - Font: Noto Serif Hebrew (SIL Open Font License, `assets/fonts/OFL-NotoSerifHebrew.txt`). Every one of the 79 characters in the text is in the font (checked).
 - Book names are shown in Hebrew while Hebrew is selected.
+
+## Hebrew with a translation beside it (#44)
+
+While Hebrew is selected, a menu in the reader's top bar ("Read with Hebrew") chooses a second text shown with each verse, BSB by default, or "Hebrew only". On a phone the translation is under the Hebrew verse. On a screen 720 wide or more the two sit side by side, Hebrew on the right. Each verse is its own row, so the two always stay level and there is no scroll syncing to get wrong. Swiping or picking another chapter loads both together.
+
+The verses are matched with `assets/data/verse_map.csv` (1,977 rows, 26 KB), made from `hebrew.db` by `tools/export_verse_map.py`. A Hebrew verse with no row has the same number in English. A Hebrew verse that is part of a longer English verse shows that English verse.

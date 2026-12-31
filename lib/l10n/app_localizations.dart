@@ -744,6 +744,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The language of the app\'s menus and buttons. Bible texts are chosen under Translation.'**
   String get languageHint;
+
+  /// No description provided for @pairedTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Read with Hebrew'**
+  String get pairedTranslation;
+
+  /// No description provided for @pairedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Hebrew only'**
+  String get pairedNone;
 }
 
 class _AppLocalizationsDelegate

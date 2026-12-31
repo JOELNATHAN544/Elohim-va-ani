@@ -376,4 +376,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get languageHint =>
       'El idioma de los menús y botones de la aplicación. Los textos bíblicos se eligen en Traducción.';
+
+  @override
+  String get pairedTranslation => 'Leer con el hebreo';
+
+  @override
+  String get pairedNone => 'Solo hebreo';
 }

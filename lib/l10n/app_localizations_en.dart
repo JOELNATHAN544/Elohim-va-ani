@@ -465,4 +465,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchHebrewEntries => 'Hebrew dictionary entries';
+
+  @override
+  String get highlightWords => 'Highlight words';
+
+  @override
+  String get highlightWordsHint =>
+      'Touch and hold a word, drag to choose the words, then tap a color.';
+
+  @override
+  String get removeWordHighlights => 'Remove word highlights';
 }

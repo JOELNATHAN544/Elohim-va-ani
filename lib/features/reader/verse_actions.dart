@@ -21,6 +21,8 @@ class VerseActionBar extends StatelessWidget {
     required this.hasNote,
     required this.onBookmark,
     required this.onHighlight,
+    required this.onHighlightWords,
+    required this.hasWordHighlights,
     required this.onNote,
     required this.onCopy,
     required this.onShare,
@@ -33,6 +35,8 @@ class VerseActionBar extends StatelessWidget {
   final bool hasNote;
   final VoidCallback onBookmark;
   final VoidCallback onHighlight;
+  final VoidCallback onHighlightWords;
+  final bool hasWordHighlights;
   final VoidCallback onNote;
   final VoidCallback? onCopy;
   final VoidCallback? onShare;
@@ -86,6 +90,12 @@ class VerseActionBar extends StatelessWidget {
                     l10n.highlight,
                     onHighlight,
                     on: highlighted,
+                  ),
+                  action(
+                    Icons.border_color,
+                    l10n.highlightWords,
+                    onHighlightWords,
+                    on: hasWordHighlights,
                   ),
                   action(
                     Icons.sticky_note_2_outlined,

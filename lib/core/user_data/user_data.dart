@@ -6,7 +6,7 @@ library;
 /// Reference to one verse, independent of translation.
 typedef VerseRef = ({int book, int chapter, int verse});
 
-enum UserItemKind { bookmark, highlight, note }
+enum UserItemKind { bookmark, highlight, note, phrase }
 
 /// Highlight colors. The stored name is the enum name; never rename a value.
 enum HighlightColor { yellow, green, blue, pink }
@@ -49,6 +49,38 @@ class Highlight {
   VerseRef get ref => (book: book, chapter: chapter, verse: verse);
 }
 
+/// A phrase highlighted inside a verse. It belongs to one [translation]: the
+/// character range [start]..[end] is a position in that translation's text,
+/// and [quote] is the highlighted words themselves, so the highlight can be
+/// found again, or dropped, if the text changes (docs/DATA_MODEL.md).
+class PhraseHighlight {
+  const PhraseHighlight({
+    required this.id,
+    required this.book,
+    required this.chapter,
+    required this.verse,
+    required this.translation,
+    required this.start,
+    required this.end,
+    required this.quote,
+    required this.color,
+    required this.createdAt,
+  });
+
+  final String id;
+  final int book;
+  final int chapter;
+  final int verse;
+  final String translation;
+  final int start;
+  final int end;
+  final String quote;
+  final HighlightColor color;
+  final DateTime createdAt;
+
+  VerseRef get ref => (book: book, chapter: chapter, verse: verse);
+}
+
 class Note {
   const Note({
     required this.id,
@@ -84,6 +116,20 @@ abstract class UserDataRepository {
 
   /// Highlights a verse, replacing any earlier color on the same verse.
   Future<void> setHighlight(VerseRef ref, HighlightColor color);
+
+  Future<List<PhraseHighlight>> phraseHighlights();
+
+  /// Highlights the words [start]..[end] of a verse in [translation]. Any
+  /// earlier phrase highlight on that verse and translation that overlaps the
+  /// range is replaced.
+  Future<void> addPhraseHighlight(
+    VerseRef ref, {
+    required String translation,
+    required int start,
+    required int end,
+    required String quote,
+    required HighlightColor color,
+  });
 
   Future<List<Note>> notes();
 

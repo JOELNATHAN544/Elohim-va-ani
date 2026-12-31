@@ -132,5 +132,8 @@
   "wordAllOccurrences": "Entrada del diccionario y todos los versículos",
   "strongsNotFound": "No hay entrada para {number}.",
   "wordNeverUsed": "No se usa en el texto del Antiguo Testamento",
-  "searchHebrewEntries": "Entradas del diccionario hebreo"
+  "searchHebrewEntries": "Entradas del diccionario hebreo",
+  "highlightWords": "Resaltar palabras",
+  "highlightWordsHint": "Mantenga pulsada una palabra, arrastre para elegir las palabras y toque un color.",
+  "removeWordHighlights": "Quitar resaltado de palabras"
 }

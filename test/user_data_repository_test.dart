@@ -162,19 +162,19 @@ void main() {
       final ran = <int>[];
       repo = await SqliteUserDataRepository.openAt(
         path,
-        version: 3,
+        version: SqliteUserDataRepository.schemaVersion + 2,
         upgradeSteps: {
-          2: (db) async {
-            ran.add(2);
-            await db.execute('ALTER TABLE notes ADD COLUMN pinned INTEGER');
-          },
           3: (db) async {
             ran.add(3);
+            await db.execute('ALTER TABLE notes ADD COLUMN pinned INTEGER');
+          },
+          4: (db) async {
+            ran.add(4);
             await db.execute('ALTER TABLE bookmarks ADD COLUMN color TEXT');
           },
         },
       );
-      expect(ran, [2, 3]);
+      expect(ran, [3, 4]);
       expect((await repo.bookmarks()).single.ref, john316);
     });
 
@@ -183,7 +183,7 @@ void main() {
       await expectLater(
         SqliteUserDataRepository.openAt(
           path,
-          version: 2,
+          version: SqliteUserDataRepository.schemaVersion + 1,
           upgradeSteps: const {},
         ),
         throwsA(anything),
@@ -194,7 +194,12 @@ void main() {
     test('the schema matches docs/DATA_MODEL.md', () async {
       final db = await databaseFactory.openDatabase(path);
       addTearDown(db.close);
-      for (final table in ['bookmarks', 'highlights', 'notes']) {
+      for (final table in [
+        'bookmarks',
+        'highlights',
+        'notes',
+        'phrase_highlights',
+      ]) {
         final cols = [
           for (final r in await db.rawQuery('PRAGMA table_info($table)'))
             r['name'],
@@ -215,5 +220,77 @@ void main() {
         );
       }
     });
+  });
+
+  group('phrase highlights', () {
+    Future<void> add(int start, int end, String quote, {String tr = 'BSB'}) =>
+        repo.addPhraseHighlight(
+          john316,
+          translation: tr,
+          start: start,
+          end: end,
+          quote: quote,
+          color: HighlightColor.green,
+        );
+
+    test('are saved with their translation, range and words', () async {
+      await add(4, 7, 'God');
+      final p = (await repo.phraseHighlights()).single;
+      expect(p.ref, john316);
+      expect((p.translation, p.start, p.end, p.quote), ('BSB', 4, 7, 'God'));
+      expect(p.color, HighlightColor.green);
+    });
+
+    test('a verse can hold several, in different translations too', () async {
+      await add(0, 3, 'For');
+      await add(8, 12, 'loved');
+      await add(0, 3, 'Car', tr: 'LSG');
+      expect(await repo.phraseHighlights(), hasLength(3));
+    });
+
+    test(
+      'an overlapping one replaces the earlier, other translations stay',
+      () async {
+        await add(0, 10, 'For God so');
+        await add(0, 3, 'Car', tr: 'LSG');
+        await add(5, 15, 'od so loved');
+        final all = await repo.phraseHighlights();
+        expect(all.map((p) => p.quote), containsAll(['od so loved', 'Car']));
+        expect(all, hasLength(2));
+      },
+    );
+
+    test('empty or backwards ranges are ignored', () async {
+      await add(5, 5, 'x');
+      await add(7, 3, 'x');
+      await add(0, 3, '');
+      expect(await repo.phraseHighlights(), isEmpty);
+    });
+
+    test('delete and undo bring back only that phrase', () async {
+      await add(0, 3, 'For');
+      await add(8, 12, 'loved');
+      final first = (await repo.phraseHighlights()).first;
+      await repo.delete(UserItemKind.phrase, first.id);
+      expect(await repo.phraseHighlights(), hasLength(1));
+      await repo.restore(UserItemKind.phrase, first.id);
+      expect(await repo.phraseHighlights(), hasLength(2));
+    });
+
+    test(
+      'a database made before they existed is upgraded and keeps its data',
+      () async {
+        await repo.addBookmark(john316);
+        await repo.close();
+        final db = await databaseFactory.openDatabase(path);
+        await db.execute('DROP TABLE phrase_highlights');
+        await db.setVersion(1);
+        await db.close();
+        repo = await SqliteUserDataRepository.openAt(path);
+        expect(await repo.bookmarks(), hasLength(1));
+        await add(0, 3, 'For');
+        expect(await repo.phraseHighlights(), hasLength(1));
+      },
+    );
   });
 }

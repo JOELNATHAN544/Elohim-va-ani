@@ -243,5 +243,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "highlightWords": "Highlight words",
+  "highlightWordsHint": "Touch and hold a word, drag to choose the words, then tap a color.",
+  "removeWordHighlights": "Remove word highlights"
 }

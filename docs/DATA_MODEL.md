@@ -100,13 +100,33 @@ CREATE TABLE notes (
   body TEXT NOT NULL,
   created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER, dirty INTEGER NOT NULL DEFAULT 1
 );
+
+-- Version 2: highlights of words inside a verse (issue #72).
+CREATE TABLE phrase_highlights (
+  id TEXT PRIMARY KEY, book INTEGER NOT NULL, chapter INTEGER NOT NULL, verse INTEGER NOT NULL,
+  translation TEXT NOT NULL,
+  start_char INTEGER NOT NULL, end_char INTEGER NOT NULL,
+  quote TEXT NOT NULL,
+  color TEXT NOT NULL,
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER, dirty INTEGER NOT NULL DEFAULT 1
+);
 ```
+
+### Highlighting words inside a verse
+
+- **Anchor.** A phrase highlight belongs to one translation. It stores the translation code, the character range `start_char..end_char` in that translation's verse text, and the highlighted words themselves (`quote`).
+- **Other translations.** A phrase highlight is shown only in the translation it was made in, never in another one, because a position in one text means nothing in another. The whole-verse highlight (table `highlights`) is unchanged and still shows in every translation.
+- **After a content update.** The saved range is used only if the words at that range are still the saved `quote`. If the verse text was corrected, the quote is searched for and used if it occurs exactly once. Otherwise the highlight is not drawn (it is kept, and still listed under Saved), so it can never land on the wrong words.
+- **Overlaps.** A new phrase replaces any phrase on the same verse and translation that overlaps it. Different, non-overlapping phrases on a verse are all kept.
+- **Choosing the words.** "Highlight words" in the verse actions opens a sheet with the verse in selectable text: touch and hold a word and drag the handles (the phone's own selection, which works with TalkBack and VoiceOver), then tap a color.
+- **Sync (Phase 4).** Same columns and rules as the other tables (UUID, `updated_at` last-write-wins, tombstones), so it syncs the same way. The quote lets another device re-place a highlight if its text differs slightly.
 
 Rules:
 
 - User rows reference a verse by `(book, chapter, verse)`, **never** by a row id in `bible.db`. They survive any content rebuild and work across translations.
 - Reads always filter `deleted_at IS NULL`.
 - Reading plans (Phase 4) follow the same pattern.
+- `user.db` is at version 2 (version 1 plus `phrase_highlights`).
 - Schema changes use versioned migrations (`onUpgrade`) with a test that upgrades from every older version.
 
 ## 3. Preferences (`shared_preferences`)

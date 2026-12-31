@@ -466,4 +466,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get searchHebrewEntries => 'Entrées du dictionnaire hébreu';
+
+  @override
+  String get highlightWords => 'Surligner des mots';
+
+  @override
+  String get highlightWordsHint =>
+      'Touchez et maintenez un mot, faites glisser pour choisir les mots, puis touchez une couleur.';
+
+  @override
+  String get removeWordHighlights => 'Retirer les surlignages de mots';
 }

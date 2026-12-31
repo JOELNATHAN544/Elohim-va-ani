@@ -25,6 +25,14 @@ final highlightsProvider = FutureProvider<List<Highlight>>((ref) async {
   return (await ref.watch(userDataRepositoryProvider.future)).highlights();
 });
 
+final phraseHighlightsProvider = FutureProvider<List<PhraseHighlight>>((
+  ref,
+) async {
+  ref.watch(userDataRevisionProvider);
+  return (await ref.watch(userDataRepositoryProvider.future))
+      .phraseHighlights();
+});
+
 final notesProvider = FutureProvider<List<Note>>((ref) async {
   ref.watch(userDataRevisionProvider);
   return (await ref.watch(userDataRepositoryProvider.future)).notes();
@@ -36,11 +44,15 @@ class ChapterMarks {
     this.bookmarked = const {},
     this.highlights = const {},
     this.notes = const {},
+    this.phrases = const {},
   });
 
   final Set<int> bookmarked;
   final Map<int, Highlight> highlights;
   final Set<int> notes;
+
+  /// Highlighted phrases, by verse number.
+  final Map<int, List<PhraseHighlight>> phrases;
 
   /// Equal when the same verses have the same marks. Saving the text of a note
   /// reloads the lists but changes nothing here, so the reader is not rebuilt.
@@ -49,17 +61,44 @@ class ChapterMarks {
       other is ChapterMarks &&
       setEquals(other.bookmarked, bookmarked) &&
       setEquals(other.notes, notes) &&
+      other.phrases.length == phrases.length &&
+      phrases.entries.every(
+        (e) =>
+            phraseKey(e.value) == phraseKey(other.phrases[e.key] ?? const []),
+      ) &&
       other.highlights.length == highlights.length &&
       highlights.entries.every(
         (e) => other.highlights[e.key]?.color == e.value.color,
       );
 
   @override
-  int get hashCode =>
-      Object.hash(bookmarked.length, notes.length, highlights.length);
+  int get hashCode => Object.hash(
+    bookmarked.length,
+    notes.length,
+    highlights.length,
+    phrases.length,
+  );
 }
 
+/// A short text that is the same for the same phrase highlights, used to tell
+/// whether a verse needs redrawing.
+String phraseKey(List<PhraseHighlight> phrases) =>
+    phrases.map((p) => '${p.id}:${p.color.name}').join(',');
+
 typedef ChapterKey = ({int book, int chapter});
+
+Map<int, List<PhraseHighlight>> _groupByVerse(
+  List<PhraseHighlight> all,
+  ChapterKey key,
+) {
+  final byVerse = <int, List<PhraseHighlight>>{};
+  for (final p in all) {
+    if (p.book == key.book && p.chapter == key.chapter) {
+      (byVerse[p.verse] ??= []).add(p);
+    }
+  }
+  return byVerse;
+}
 
 final chapterMarksProvider = Provider.family<ChapterMarks, ChapterKey>((
   ref,
@@ -75,6 +114,10 @@ final chapterMarksProvider = Provider.family<ChapterMarks, ChapterKey>((
           in ref.watch(highlightsProvider).valueOrNull ?? <Highlight>[])
         if (h.book == key.book && h.chapter == key.chapter) h.verse: h,
     },
+    phrases: _groupByVerse(
+      ref.watch(phraseHighlightsProvider).valueOrNull ?? <PhraseHighlight>[],
+      key,
+    ),
     notes: {
       for (final n in ref.watch(notesProvider).valueOrNull ?? <Note>[])
         if (n.book == key.book && n.chapter == key.chapter) n.verse,
@@ -113,6 +156,36 @@ class UserDataActions {
     } else {
       for (final h in await repo.highlights()) {
         if (h.ref == ref) await repo.delete(UserItemKind.highlight, h.id);
+      }
+    }
+    _changed();
+  }
+
+  Future<void> addPhrase(
+    VerseRef ref, {
+    required String translation,
+    required int start,
+    required int end,
+    required String quote,
+    required HighlightColor color,
+  }) async {
+    await (await _repo).addPhraseHighlight(
+      ref,
+      translation: translation,
+      start: start,
+      end: end,
+      quote: quote,
+      color: color,
+    );
+    _changed();
+  }
+
+  /// Takes off every phrase highlight on a verse in [translation].
+  Future<void> clearPhrases(VerseRef ref, String translation) async {
+    final repo = await _repo;
+    for (final p in await repo.phraseHighlights()) {
+      if (p.ref == ref && p.translation == translation) {
+        await repo.delete(UserItemKind.phrase, p.id);
       }
     }
     _changed();

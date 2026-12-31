@@ -129,7 +129,7 @@ class SettingsScreen extends ConsumerWidget {
                   value: null,
                   title: Text(context.l10n.languageSystem),
                 ),
-                for (final language in BibleLanguage.values)
+                for (final language in BibleLanguage.menuLanguages)
                   RadioListTile<String?>(
                     key: Key('language-${language.name}'),
                     value: language.name,

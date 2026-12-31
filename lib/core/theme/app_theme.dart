@@ -6,6 +6,9 @@ const Color appSeedColor = Color(0xFF1F3A5F);
 /// Font family bundled in `assets/fonts` (Noto Serif, SIL Open Font License).
 const String readingFontFamily = 'NotoSerif';
 
+/// Font for Hebrew text: it draws the vowel points and cantillation marks.
+const String hebrewFontFamily = 'NotoSerifHebrew';
+
 /// Spacing scale. Use these instead of hard-coded numbers in feature code.
 class AppSpacing {
   const AppSpacing._();

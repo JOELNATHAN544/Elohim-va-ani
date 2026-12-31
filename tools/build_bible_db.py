@@ -113,8 +113,11 @@ def main() -> None:
             else:
                 book = book_ids.setdefault(raw, len(book_ids) + 1)
             rows.append((translation, book, int(r["chapter"]), int(r["verse"]), clean_text(r["text"])))
-    if max(r[1] for r in rows) != 66:
-        sys.exit("Expected 66 books, check the CSV book column.")
+    books = {r[1] for r in rows}
+    # Most texts have all 66 books. A text may have only the Old Testament (the
+    # Hebrew WLC has 39): then the books must still be numbered 1..39.
+    if books != set(range(1, 67)) and books != set(range(1, 40)):
+        sys.exit("Expected books 1..66 (or 1..39 for an Old Testament only text), check the CSV book column.")
     con.executemany("INSERT OR REPLACE INTO verses VALUES (?,?,?,?,?)", rows)
     finish(con, db_path)
     print(f"Wrote {len(rows)} verses ({translation}) to {db_path}")

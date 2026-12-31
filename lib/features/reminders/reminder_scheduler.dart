@@ -1,3 +1,5 @@
+import '../../core/data/languages.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,7 +43,7 @@ Future<int> syncReminders({
     final passage = await loadPassage(
       repository,
       planned.reference,
-      settings.translation,
+      translationOrFallback(settings.translation, defaultTranslation),
     );
     if (passage == null) continue;
     reminders.add(

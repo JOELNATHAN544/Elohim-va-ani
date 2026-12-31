@@ -29,6 +29,7 @@ const Map<String, String> translationNames = {
   'OEB': 'Open English Bible (New Testament only)',
   'LSG': 'Louis Segond (1910)',
   'PGR': 'Perret-Gentil et Rilliet (1866)',
+  'WLC': 'Westminster Leningrad Codex (Hebrew, Old Testament)',
   'RV1909': 'Reina-Valera (1909)',
 };
 

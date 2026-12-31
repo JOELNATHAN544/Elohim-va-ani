@@ -45,6 +45,10 @@ flutter:
     - family: NotoSerif
       fonts:
         - asset: assets/fonts/NotoSerif.ttf
+    # Hebrew with vowel points and cantillation marks (SIL Open Font License).
+    - family: NotoSerifHebrew
+      fonts:
+        - asset: assets/fonts/NotoSerifHebrew.ttf
 
 # Placeholder artwork, see tools/make_placeholder_icon.py. Replace with real
 # artwork and re-run `dart run flutter_launcher_icons`.

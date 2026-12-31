@@ -57,7 +57,7 @@ class ChapterLocation {
     final b = int.tryParse(book ?? '');
     final c = int.tryParse(chapter ?? '');
     if (b == null || c == null || b < 1 || b > bibleBooks.length) return null;
-    if (c < 1 || c > bookById(b).chapters) return null;
+    if (c < 1 || c > maxChapters(b)) return null;
     final v = int.tryParse(verse ?? '');
     return ChapterLocation(b, c, v != null && v >= 1 ? v : null);
   }

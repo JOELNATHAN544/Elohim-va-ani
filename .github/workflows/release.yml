@@ -77,6 +77,11 @@ jobs:
   publish:
     name: Build and publish the release
     needs: [version, check]
+    # When every merged PR is release:skip the version job says release=false and
+    # `check` is skipped. A skipped dependency does not stop a job by itself, so
+    # say it here too, or this would build "elohim-vaani-.apk" and a tag named "v".
+    # (An explicit `if` still needs `check` to have succeeded.)
+    if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

@@ -9,6 +9,7 @@ import '../l10n/context_l10n.dart';
 import '../features/reader/reader_screen.dart';
 import '../features/saved/saved_screen.dart';
 import '../features/search/search_screen.dart';
+import '../features/hebrew/lexicon_screen.dart';
 import '../features/settings/credits_screen.dart';
 import '../features/settings/settings_screen.dart';
 import 'app_shell.dart';
@@ -23,6 +24,9 @@ class AppRoutes {
   static const search = '/search';
   static const settings = '/settings';
   static const credits = '/settings/credits';
+
+  /// The dictionary entry for a Strong's number such as `H430`.
+  static String strongs(String number) => '/strongs/$number';
 
   /// A chapter, optionally with one verse highlighted and scrolled into view,
   /// or (with [resume]) scrolled to where the user stopped last time.
@@ -81,6 +85,11 @@ GoRouter createRouter({
       GoRoute(
         path: AppRoutes.search,
         builder: (context, state) => const SearchScreen(),
+      ),
+      GoRoute(
+        path: '/strongs/:number',
+        builder: (context, state) =>
+            LexiconScreen(number: state.pathParameters['number']!),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),

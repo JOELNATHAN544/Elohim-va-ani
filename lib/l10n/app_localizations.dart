@@ -870,6 +870,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'About'**
   String get aboutSection;
+
+  /// No description provided for @wordAllOccurrences.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictionary entry and all verses'**
+  String get wordAllOccurrences;
+
+  /// No description provided for @strongsNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no entry for {number}.'**
+  String strongsNotFound(String number);
+
+  /// No description provided for @wordNeverUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used in the Old Testament text'**
+  String get wordNeverUsed;
+
+  /// No description provided for @searchHebrewEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Hebrew dictionary entries'**
+  String get searchHebrewEntries;
 }
 
 class _AppLocalizationsDelegate

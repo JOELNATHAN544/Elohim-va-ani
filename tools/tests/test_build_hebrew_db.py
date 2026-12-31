@@ -55,6 +55,13 @@ class BuildHebrewDb(unittest.TestCase):
         self.assertIsNone(b.strongs_of("l"))
         self.assertIsNone(b.strongs_of("c/l"))
 
+    def test_plain_hebrew_keeps_only_the_letters(self):
+        self.assertEqual(b.plain_hebrew("בְּרֵאשִׁ֖ית"), "בראשית")
+        self.assertEqual(b.plain_hebrew("בְּ/רֵאשִׁ֖ית"), "בראשית")
+        self.assertEqual(b.plain_hebrew("אֱלֹהִ֑ים"), "אלהימ")  # final mem made ordinary
+        self.assertEqual(b.plain_hebrew("הָאָֽרֶץ"), "הארצ")
+        self.assertEqual(b.plain_hebrew(""), "")
+
     def test_book_numbers_follow_the_apps_order(self):
         self.assertEqual(len(b.BOOKS), 39)
         self.assertEqual(b.BOOK_NUMBER["Gen"], 1)
@@ -107,6 +114,14 @@ class BuildHebrewDb(unittest.TestCase):
             self.assertEqual(con.execute("SELECT COUNT(*) FROM lexicon").fetchone()[0], 2)
             self.assertEqual(con.execute("SELECT COUNT(*) FROM verse_map").fetchone()[0], 2)
             self.assertEqual(meta["words"], str(4 * 39))
+            self.assertEqual(
+                con.execute("SELECT plain FROM words WHERE position = 3").fetchone()[0],
+                "אלהימ",
+            )
+            self.assertEqual(
+                con.execute("SELECT lemma_plain FROM lexicon WHERE strongs = 'H430'").fetchone()[0],
+                "אלהימ",
+            )
             con.close()
 
 

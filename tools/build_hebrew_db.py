@@ -33,7 +33,18 @@ OSIS = "{http://www.bibletechnologies.net/2003/OSIS/namespace}"
 # OSIS book id, in the app's canonical order (1 = Genesis ... 39 = Malachi).
 # Bump when the content changes: the app re-installs its copy when this is higher
 # (it is the SQLite user_version, same scheme as bible.db).
-CONTENT_VERSION = 1
+CONTENT_VERSION = 2
+
+_FINAL_FORMS = str.maketrans("\u05da\u05dd\u05df\u05e3\u05e5", "\u05db\u05de\u05e0\u05e4\u05e6")
+_MARKS = re.compile("[\u0591-\u05c7\u034f/]")
+
+
+def plain_hebrew(text: str) -> str:
+    """Letters only: no vowel points, accents or joiners, final forms made
+    ordinary. What the app matches a typed Hebrew word against; the Dart version
+    (lib/core/data/hebrew_text.dart) must give the same result."""
+    return _MARKS.sub("", text).translate(_FINAL_FORMS)
+
 
 BOOKS = (
     "Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh "
@@ -153,7 +164,7 @@ def build(wlc_dir: str, strongs_xml: str, verse_map_xml: str, out: str) -> dict:
           book INTEGER NOT NULL, chapter INTEGER NOT NULL, verse INTEGER NOT NULL,
           position INTEGER NOT NULL,
           surface TEXT NOT NULL, trail TEXT NOT NULL,
-          lemma TEXT NOT NULL, strongs TEXT, morph TEXT NOT NULL,
+          lemma TEXT NOT NULL, strongs TEXT, morph TEXT NOT NULL, plain TEXT NOT NULL,
           PRIMARY KEY (book, chapter, verse, position)
         ) WITHOUT ROWID;
         CREATE INDEX words_strongs ON words (strongs);
@@ -161,7 +172,8 @@ def build(wlc_dir: str, strongs_xml: str, verse_map_xml: str, out: str) -> dict:
           strongs TEXT PRIMARY KEY,
           lemma TEXT NOT NULL, xlit TEXT NOT NULL, pron TEXT NOT NULL,
           language TEXT NOT NULL,
-          derivation TEXT NOT NULL, definition TEXT NOT NULL, kjv TEXT NOT NULL
+          derivation TEXT NOT NULL, definition TEXT NOT NULL, kjv TEXT NOT NULL,
+          lemma_plain TEXT NOT NULL
         ) WITHOUT ROWID;
         CREATE TABLE verse_map (
           wlc_book INTEGER NOT NULL, wlc_chapter INTEGER NOT NULL,
@@ -178,10 +190,16 @@ def build(wlc_dir: str, strongs_xml: str, verse_map_xml: str, out: str) -> dict:
     words = 0
     for name, number in BOOK_NUMBER.items():
         rows = parse_book(os.path.join(wlc_dir, f"{name}.xml"), number)
-        con.executemany("INSERT INTO words VALUES (?,?,?,?,?,?,?,?,?)", rows)
+        con.executemany(
+            "INSERT INTO words VALUES (?,?,?,?,?,?,?,?,?,?)",
+            [r + (plain_hebrew(r[4]),) for r in rows],
+        )
         words += len(rows)
     lex = parse_lexicon(strongs_xml)
-    con.executemany("INSERT INTO lexicon VALUES (?,?,?,?,?,?,?,?)", lex)
+    con.executemany(
+        "INSERT INTO lexicon VALUES (?,?,?,?,?,?,?,?,?)",
+        [r + (plain_hebrew(r[1]),) for r in lex],
+    )
     vmap = parse_verse_map(verse_map_xml)
     con.executemany("INSERT INTO verse_map VALUES (?,?,?,?,?,?,?,?,?)", vmap)
     meta = {

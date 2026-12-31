@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../models/hebrew_word.dart';
 import 'bible_db_installer.dart';
+import 'hebrew_text.dart';
 
 /// Word-by-word data for the Hebrew text: each word's lemma, Strong's number
 /// and grammar, and Strong's dictionary.
@@ -17,6 +18,11 @@ abstract class HebrewRepository {
   });
 
   Future<LexiconEntry?> lexicon(String strongs);
+
+  /// Dictionary entries for a typed Hebrew word: those whose dictionary form
+  /// or any form used in the text matches its letters (see [plainHebrew]),
+  /// most used first, at most [limit].
+  Future<List<LexiconEntry>> findWord(String text, {int limit = 8});
 
   /// How many words in the Old Testament carry [strongs].
   Future<int> countOccurrences(String strongs);
@@ -80,6 +86,22 @@ class SqliteHebrewRepository implements HebrewRepository {
       limit: 1,
     );
     return rows.isEmpty ? null : LexiconEntry.fromMap(rows.first);
+  }
+
+  @override
+  Future<List<LexiconEntry>> findWord(String text, {int limit = 8}) async {
+    final plain = plainHebrew(text);
+    if (plain.isEmpty) return const [];
+    // Entries whose dictionary form matches, plus entries of any word in the
+    // text spelled that way (so an inflected form finds its root).
+    final rows = await _db.rawQuery(
+      'SELECT l.*, (SELECT COUNT(*) FROM words w2 WHERE w2.strongs = l.strongs) '
+      'AS uses FROM lexicon l WHERE l.lemma_plain = ?1 OR l.strongs IN '
+      '(SELECT DISTINCT strongs FROM words WHERE plain = ?1 AND strongs IS NOT NULL) '
+      'ORDER BY uses DESC LIMIT ?2',
+      [plain, limit],
+    );
+    return rows.map(LexiconEntry.fromMap).toList();
   }
 
   @override

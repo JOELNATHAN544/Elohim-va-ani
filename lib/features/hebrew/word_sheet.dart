@@ -224,6 +224,16 @@ class _WordDetail extends ConsumerWidget {
           labelled(l10n.wordOrigin, lexicon?.derivation ?? ''),
           labelled(l10n.wordKjv, lexicon?.kjv ?? ''),
           if (strongs != null) _Occurrences(strongs: strongs, onOpen: onOpen),
+          if (strongs != null)
+            TextButton.icon(
+              key: const Key('open-lexicon'),
+              icon: const Icon(Icons.menu_book_outlined),
+              label: Text(l10n.wordAllOccurrences),
+              onPressed: () {
+                Navigator.of(context).pop();
+                context.push(AppRoutes.strongs(strongs));
+              },
+            ),
         ],
       ),
     );

@@ -232,5 +232,16 @@
   "creditsHebrew": "Hebrew",
   "creditsFonts": "Fonts",
   "creditsPackages": "Open-source software licences",
-  "aboutSection": "About"
+  "aboutSection": "About",
+  "wordAllOccurrences": "Dictionary entry and all verses",
+  "strongsNotFound": "There is no entry for {number}.",
+  "wordNeverUsed": "Not used in the Old Testament text",
+  "searchHebrewEntries": "Hebrew dictionary entries",
+  "@strongsNotFound": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }

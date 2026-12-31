@@ -51,6 +51,12 @@ def main(path: str) -> int:
     if empty:
         problems.append(f"{empty} words have an empty text, lemma or grammar code")
 
+    no_plain = one("SELECT COUNT(*) FROM words WHERE plain = ''") + one(
+        "SELECT COUNT(*) FROM lexicon WHERE lemma_plain = ''"
+    )
+    if no_plain:
+        problems.append(f"{no_plain} rows have no plain (letters only) form")
+
     # Positions must be exactly 1..n: a duplicate and a missing one in the same
     # verse would cancel out in a max-versus-count check, so also count distinct.
     gaps = one(

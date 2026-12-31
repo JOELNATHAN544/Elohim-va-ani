@@ -211,6 +211,9 @@ class _FakeHebrew implements HebrewRepository {
   );
 
   @override
+  Future<List<LexiconEntry>> findWord(String text, {int limit = 8}) async => [];
+
+  @override
   Future<int> countOccurrences(String strongs) async => 3;
 
   @override

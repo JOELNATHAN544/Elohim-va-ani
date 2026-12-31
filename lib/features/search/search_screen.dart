@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
 import '../../core/data/books.dart';
+import '../../core/data/hebrew_text.dart';
+import '../../core/models/hebrew_word.dart';
 import '../../core/data/search.dart';
 import '../../core/providers.dart';
 import '../../core/settings/settings.dart';
@@ -196,6 +198,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         hint: l10n.searchStartHint,
       );
     }
+    // A Strong's number (H430) or a Hebrew word looks in the Hebrew dictionary.
+    if (strongsNumberIn(_query) != null || hasHebrewLetter(_query)) {
+      return _HebrewEntries(query: _query);
+    }
     final typed = parseReference(_query);
     final goTo = typed == null
         ? null
@@ -274,6 +280,87 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       scope: _scope,
     )),
   );
+}
+
+final _hebrewEntriesProvider =
+    FutureProvider.family<List<LexiconEntry>, String>((ref, query) async {
+      final repo = await ref.watch(hebrewRepositoryProvider.future);
+      final number = strongsNumberIn(query);
+      if (number != null) {
+        final entry = await repo.lexicon(number);
+        return [?entry];
+      }
+      return repo.findWord(query);
+    });
+
+/// Dictionary entries for a typed Strong's number or Hebrew word.
+class _HebrewEntries extends ConsumerWidget {
+  const _HebrewEntries({required this.query});
+
+  final String query;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return ref
+        .watch(_hebrewEntriesProvider(query))
+        .when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) => _Message(
+            icon: Icons.error_outline,
+            title: l10n.searchError,
+            action: FilledButton(
+              onPressed: () => ref.invalidate(_hebrewEntriesProvider(query)),
+              child: Text(l10n.tryAgain),
+            ),
+          ),
+          data: (entries) => entries.isEmpty
+              ? _Message(
+                  icon: Icons.search_off,
+                  title: l10n.searchNoResults(query),
+                )
+              : ListView(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.xs,
+                      ),
+                      child: Text(
+                        l10n.searchHebrewEntries,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                    for (final e in entries)
+                      ListTile(
+                        key: ValueKey('entry-${e.strongs}'),
+                        leading: Text(
+                          e.strongs,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        title: Text(
+                          e.lemma,
+                          textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.start,
+                          style: const TextStyle(
+                            fontFamily: hebrewFontFamily,
+                            fontSize: 20,
+                          ),
+                        ),
+                        subtitle: Text(
+                          [
+                            e.transliteration,
+                            if (e.definition.isNotEmpty) e.definition,
+                          ].join(' · '),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        onTap: () => context.push(AppRoutes.strongs(e.strongs)),
+                      ),
+                  ],
+                ),
+        );
+  }
 }
 
 /// The verse text with the matched words in bold on a tinted background.

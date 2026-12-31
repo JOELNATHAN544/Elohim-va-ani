@@ -19,6 +19,8 @@ ChapterRef? previousChapter(
 
 /// The chapter after [book]:[chapter], crossing book boundaries
 /// (Genesis 50 -> Exodus 1). Null at Revelation 22.
+/// In Hebrew the Old Testament is all there is, so the chapter after Malachi's
+/// last is null rather than Matthew 1, which has no Hebrew text.
 ChapterRef? nextChapter(
   int book,
   int chapter, [
@@ -26,6 +28,9 @@ ChapterRef? nextChapter(
 ]) {
   if (chapter < chaptersIn(book, language)) {
     return (book: book, chapter: chapter + 1);
+  }
+  if (language == BibleLanguage.he && book >= hebrewChapterCounts.length) {
+    return null;
   }
   if (book < bibleBooks.length) return (book: book + 1, chapter: 1);
   return null;

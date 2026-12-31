@@ -37,7 +37,10 @@ void main() {
     });
 
     test('chapter navigation follows the language', () {
-      expect(nextChapter(39, 3, BibleLanguage.he), (book: 40, chapter: 1));
+      // Hebrew stops at the end of the Old Testament; English goes on.
+      expect(nextChapter(39, 3, BibleLanguage.he), isNull);
+      expect(nextChapter(38, 14, BibleLanguage.he), (book: 39, chapter: 1));
+      expect(nextChapter(39, 4), (book: 40, chapter: 1));
       expect(nextChapter(39, 3), (book: 39, chapter: 4));
       expect(previousChapter(30, 1, BibleLanguage.he), (book: 29, chapter: 4));
       expect(previousChapter(30, 1), (book: 29, chapter: 3));

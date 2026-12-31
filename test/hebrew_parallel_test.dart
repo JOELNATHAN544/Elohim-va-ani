@@ -21,6 +21,17 @@ void main() {
       expect(VerseMap.identity.englishFor(1, 1, 1), [(chapter: 1, verse: 1)]);
     });
 
+    test('a title is not paired with the verse that follows it', () {
+      final map = VerseMap.parse(
+        'book,hebrew_chapter,hebrew_verse,english_chapter,english_verse\n'
+        '19,3,2,3,1\n19,3,3,3,2\n',
+      );
+      expect(map.englishFor(19, 3, 1), isEmpty);
+      expect(map.englishFor(19, 3, 2), [(chapter: 3, verse: 1)]);
+      // Only the claimed verse is affected.
+      expect(map.englishFor(19, 4, 1), [(chapter: 4, verse: 1)]);
+    });
+
     test('listed verses go to their English verse, in order', () {
       final map = VerseMap.parse(
         'book,hebrew_chapter,hebrew_verse,english_chapter,english_verse\n'
@@ -44,6 +55,12 @@ void main() {
       expect(map.englishFor(29, 4, 1), [(chapter: 3, verse: 1)]);
       // The title of Psalm 3 is Hebrew verse 1, English has it unnumbered.
       expect(map.englishFor(19, 3, 2).single, (chapter: 3, verse: 1));
+      // The title of Psalm 3 is Hebrew verse 1. Hebrew verse 2 is English
+      // verse 1, so the title has no English verse and must not repeat it.
+      expect(map.englishFor(19, 3, 1), isEmpty);
+      expect(map.englishFor(19, 51, 1), isEmpty);
+      // A verse before the shift keeps its number.
+      expect(map.englishFor(19, 1, 1), [(chapter: 1, verse: 1)]);
       // Genesis 1 is numbered the same in both.
       expect(map.englishFor(1, 1, 1), [(chapter: 1, verse: 1)]);
     });

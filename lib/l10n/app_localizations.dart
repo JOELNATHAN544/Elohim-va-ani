@@ -828,6 +828,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The word data could not be loaded.'**
   String get wordLoadError;
+
+  /// No description provided for @credits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits and licences'**
+  String get credits;
+
+  /// No description provided for @creditsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The Bible texts, Hebrew data and fonts in this app, and what their licences ask of us. Thank you to everyone who made them free to use.'**
+  String get creditsIntro;
+
+  /// No description provided for @creditsBibleTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Bible texts'**
+  String get creditsBibleTexts;
+
+  /// No description provided for @creditsHebrew.
+  ///
+  /// In en, this message translates to:
+  /// **'Hebrew'**
+  String get creditsHebrew;
+
+  /// No description provided for @creditsFonts.
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts'**
+  String get creditsFonts;
+
+  /// No description provided for @creditsPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source software licences'**
+  String get creditsPackages;
+
+  /// No description provided for @aboutSection.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutSection;
 }
 
 class _AppLocalizationsDelegate

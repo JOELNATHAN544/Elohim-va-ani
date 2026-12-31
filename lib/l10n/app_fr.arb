@@ -121,5 +121,12 @@
   "wordOccurrences": "{count, plural, one{Apparaît une fois} other{Apparaît {count} fois}}",
   "wordOccurrencesShown": "{shown} premiers versets",
   "wordNoData": "Il n'y a pas de données de mots pour ce verset.",
-  "wordLoadError": "Les données des mots n'ont pas pu être chargées."
+  "wordLoadError": "Les données des mots n'ont pas pu être chargées.",
+  "credits": "Crédits et licences",
+  "creditsIntro": "Les textes bibliques, les données hébraïques et les polices de cette application, et ce que demandent leurs licences. Merci à tous ceux qui les ont rendus libres d'utilisation.",
+  "creditsBibleTexts": "Textes bibliques",
+  "creditsHebrew": "Hébreu",
+  "creditsFonts": "Polices",
+  "creditsPackages": "Licences des logiciels libres",
+  "aboutSection": "À propos"
 }

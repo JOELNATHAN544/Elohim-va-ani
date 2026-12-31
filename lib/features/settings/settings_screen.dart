@@ -1,3 +1,7 @@
+import 'package:go_router/go_router.dart';
+
+import '../../app/router.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/data/languages.dart';
@@ -178,6 +182,14 @@ class SettingsScreen extends ConsumerWidget {
             ),
             trailing: const Icon(Icons.schedule),
             onTap: () => _pickTime(context, ref),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          _Heading(context.l10n.aboutSection),
+          ListTile(
+            key: const Key('credits-tile'),
+            title: Text(context.l10n.credits),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(AppRoutes.credits),
           ),
         ],
       ),

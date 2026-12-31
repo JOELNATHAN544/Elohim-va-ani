@@ -430,4 +430,26 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get wordLoadError =>
       'Les données des mots n\'ont pas pu être chargées.';
+
+  @override
+  String get credits => 'Crédits et licences';
+
+  @override
+  String get creditsIntro =>
+      'Les textes bibliques, les données hébraïques et les polices de cette application, et ce que demandent leurs licences. Merci à tous ceux qui les ont rendus libres d\'utilisation.';
+
+  @override
+  String get creditsBibleTexts => 'Textes bibliques';
+
+  @override
+  String get creditsHebrew => 'Hébreu';
+
+  @override
+  String get creditsFonts => 'Polices';
+
+  @override
+  String get creditsPackages => 'Licences des logiciels libres';
+
+  @override
+  String get aboutSection => 'À propos';
 }

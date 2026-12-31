@@ -22,7 +22,7 @@ Last updated: 2026-12-24, `main` at `0f5e628`.
 - [ ] Daily verse reminder (#23), curated list of 365 references (#21), backup rules that exclude `bible.db` (#25), contributor guide (#57) — PR #67
 - [ ] Accessibility pass and localization scaffolding (#26), MVP 1 test suite (#27) — PR #68
 - [x] ~~Opt-in crash reporting with Firebase Crashlytics (#24)~~ Dropped for now, see decision 21
-- [ ] Riverpod 3 upgrade — PR #64 (Renovate) and PR #58 (Dependabot)
+- [x] Riverpod 3 upgrade (replaces the bot PRs #64 and #58)
 
 ### Planned
 

@@ -30,7 +30,7 @@ class NoteEditor extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notes = ref.watch(notesProvider);
-    final text = ref.watch(verseTextProvider(verse)).valueOrNull;
+    final text = ref.watch(verseTextProvider(verse)).value;
     final reference =
         '${bookName(verse.book, ref.watch(languageProvider))} ${verse.chapter}:${verse.verse}';
     return Padding(

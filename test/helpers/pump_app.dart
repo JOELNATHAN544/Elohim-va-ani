@@ -1,4 +1,5 @@
 import 'package:elohim_vaani/app/app.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:elohim_vaani/app/router.dart';
 import 'package:elohim_vaani/core/data/bible_repository.dart';
 import 'package:elohim_vaani/core/providers.dart';
@@ -31,22 +32,31 @@ Future<GoRouter> pumpApp(
   SharedPreferences.setMockInitialValues(prefs);
   final sharedPrefs = await SharedPreferences.getInstance();
   late GoRouter router;
+  final defaults = <Object, Override>{
+    sharedPreferencesProvider: sharedPreferencesProvider.overrideWithValue(
+      sharedPrefs,
+    ),
+    notificationServiceProvider: notificationServiceProvider.overrideWithValue(
+      FakeNotificationService(),
+    ),
+    userDataRepositoryProvider: userDataRepositoryProvider.overrideWith(
+      (ref) async => userData ?? FakeUserDataRepository(),
+    ),
+    bibleRepositoryProvider: bibleRepositoryProvider.overrideWith(
+      (ref) async => repository ?? FakeBibleRepository(),
+    ),
+  };
   await tester.pumpWidget(
     ProviderScope(
       // A fresh scope each call, so a test can restart the app by pumping again.
       key: UniqueKey(),
+      retry: noAutomaticRetry,
+      // Riverpod 3 refuses two overrides for one provider, so a test's own
+      // override replaces the default one instead of being added to it.
       overrides: [
-        sharedPreferencesProvider.overrideWithValue(sharedPrefs),
-        notificationServiceProvider.overrideWithValue(
-          FakeNotificationService(),
-        ),
-        userDataRepositoryProvider.overrideWith(
-          (ref) async => userData ?? FakeUserDataRepository(),
-        ),
+        for (final entry in defaults.entries)
+          if (!overrides.any((o) => o.origin == entry.key)) entry.value,
         ...overrides,
-        bibleRepositoryProvider.overrideWith(
-          (ref) async => repository ?? FakeBibleRepository(),
-        ),
         routerProvider.overrideWith((ref) {
           router = createRouter(
             initialLocation: location,

@@ -21,7 +21,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
-    final translations = ref.watch(translationsProvider).valueOrNull;
+    final translations = ref.watch(translationsProvider).value;
     final styles = AppTextStyles.of(context);
 
     return Scaffold(

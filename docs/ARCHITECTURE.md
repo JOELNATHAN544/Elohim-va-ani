@@ -16,7 +16,7 @@ Last updated: 2026-12-24, `main` at `e841274`. Decisions are logged in [DECISION
 | Reader extras: previous/next chapter, translation switch, saved position, settings | In review | PR #66, issues #17-#20 |
 | Daily reminder, backup rules, contributor docs | In review | PR #67, issues #23, #25, #57 |
 | Accessibility pass, localization scaffolding, MVP 1 test suite | In review | PR #68, issues #26, #27 |
-| Riverpod 3 upgrade | In review | PR #64 (Renovate), PR #58 (Dependabot) |
+| Riverpod 3 upgrade | Done | Replaced the bot PRs #64 and #58 |
 | `user.db`, search, bookmarks, highlights, notes, share | Planned | MVP 2, tracking #40 |
 | Hebrew study | Planned | Phase 3, tracking #47 |
 | Accounts, sync, French, reading plans, web | Planned | Phase 4, tracking #56 |
@@ -37,7 +37,7 @@ Last updated: 2026-12-24, `main` at `e841274`. Decisions are logged in [DECISION
 | UI | Flutter / Dart | One codebase for Android and iOS, good RTL and Hebrew text support |
 | UI toolkit | Flutter `material_ui` (Flutter >= 3.47) | Replaces the deprecated `material.dart` import (decision 10) |
 | Navigation | `go_router` | Deep links and per-tab state, see `lib/app/router.dart` (decision 11) |
-| State | Riverpod | Target is 3.x (decision 15). `main` has 2.x until PR #64 or #58 merges |
+| State | Riverpod | 3.x (decision 15). Failed providers are not retried automatically: the screens show the error with a Try again button (`noAutomaticRetry`) |
 | Local database | SQLite via `sqflite` | Two files: `bible.db` (content) and `user.db` (user data). Keep `sqflite`; search uses FTS4 (decision 20) |
 | Preferences | `shared_preferences` | Font size, theme, translation, last position, notification time |
 | Secrets | `flutter_secure_storage` (Phase 4) | iOS Keychain, Android Keystore |

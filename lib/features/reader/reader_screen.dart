@@ -330,9 +330,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     final loc = (book: widget.book, chapter: widget.chapter);
     final marks = ref.watch(chapterMarksProvider(loc));
     final verses = ref.watch(chapterProvider(loc));
-    final paired = ref.watch(pairedVersesProvider(loc)).valueOrNull;
+    final paired = ref.watch(pairedVersesProvider(loc)).value;
     final settings = ref.watch(settingsProvider);
-    final translations = ref.watch(translationsProvider).valueOrNull;
+    final translations = ref.watch(translationsProvider).value;
     final language = ref.watch(languageProvider);
     final bookTitle = bookName(widget.book, language);
     final prev = previousChapter(widget.book, widget.chapter, language);
@@ -423,7 +423,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                       _chapterBody(verses, settings.fontScale, marks, paired),
                 ),
               ),
-              if (_selected != null) _selectedBar(verses.valueOrNull, marks),
+              if (_selected != null) _selectedBar(verses.value, marks),
             ],
           ),
         ),

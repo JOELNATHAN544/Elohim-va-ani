@@ -9,6 +9,8 @@ import '../l10n/context_l10n.dart';
 import '../features/reader/reader_screen.dart';
 import '../features/saved/saved_screen.dart';
 import '../features/search/search_screen.dart';
+import '../features/hebrew/lexicon_screen.dart';
+import '../features/settings/credits_screen.dart';
 import '../features/settings/settings_screen.dart';
 import 'app_shell.dart';
 
@@ -21,6 +23,10 @@ class AppRoutes {
   static const saved = '/saved';
   static const search = '/search';
   static const settings = '/settings';
+  static const credits = '/settings/credits';
+
+  /// The dictionary entry for a Strong's number such as `H430`.
+  static String strongs(String number) => '/strongs/$number';
 
   /// A chapter, optionally with one verse highlighted and scrolled into view,
   /// or (with [resume]) scrolled to where the user stopped last time.
@@ -57,7 +63,7 @@ class ChapterLocation {
     final b = int.tryParse(book ?? '');
     final c = int.tryParse(chapter ?? '');
     if (b == null || c == null || b < 1 || b > bibleBooks.length) return null;
-    if (c < 1 || c > bookById(b).chapters) return null;
+    if (c < 1 || c > maxChapters(b)) return null;
     final v = int.tryParse(verse ?? '');
     return ChapterLocation(b, c, v != null && v >= 1 ? v : null);
   }
@@ -79,6 +85,11 @@ GoRouter createRouter({
       GoRoute(
         path: AppRoutes.search,
         builder: (context, state) => const SearchScreen(),
+      ),
+      GoRoute(
+        path: '/strongs/:number',
+        builder: (context, state) =>
+            LexiconScreen(number: state.pathParameters['number']!),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
@@ -160,6 +171,12 @@ GoRouter createRouter({
               GoRoute(
                 path: AppRoutes.settings,
                 builder: (context, state) => const SettingsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'credits',
+                    builder: (context, state) => const CreditsScreen(),
+                  ),
+                ],
               ),
             ],
           ),

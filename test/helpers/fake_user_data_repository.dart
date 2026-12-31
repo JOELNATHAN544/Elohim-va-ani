@@ -82,6 +82,8 @@ class FakeUserDataRepository implements UserDataRepository {
     required String quote,
     required HighlightColor color,
   }) async {
+    // Like the real repository: an empty or backwards range is ignored.
+    if (start < 0 || end <= start || quote.isEmpty) return;
     for (final p in await phraseHighlights()) {
       if (p.ref == ref &&
           p.translation == translation &&

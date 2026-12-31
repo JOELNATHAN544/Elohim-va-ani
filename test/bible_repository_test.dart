@@ -27,6 +27,7 @@ void main() {
       'OEB',
       'PGR',
       'RV1909',
+      'WLC',
     ]);
   });
 

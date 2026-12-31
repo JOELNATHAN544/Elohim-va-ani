@@ -26,6 +26,7 @@ import 'note_editor.dart';
 import '../../core/data/languages.dart';
 import '../../core/data/verse_map.dart';
 import 'verse_actions.dart';
+import '../hebrew/word_sheet.dart';
 
 /// Verses of one chapter in the selected translation.
 final chapterProvider =
@@ -438,6 +439,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       onCopy: v == null ? null : () => _copy(v),
       onShare: v == null ? null : () => _share(v),
       onClose: () => setState(() => _selected = null),
+      onWords: languageOf(ref.read(settingsProvider).translation).rightToLeft
+          ? () => showHebrewWordSheet(
+              context,
+              book: widget.book,
+              chapter: widget.chapter,
+              verse: selected,
+            )
+          : null,
     );
   }
 

@@ -756,6 +756,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hebrew only'**
   String get pairedNone;
+
+  /// No description provided for @wordStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Words'**
+  String get wordStudy;
+
+  /// No description provided for @wordSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hebrew words'**
+  String get wordSheetTitle;
+
+  /// No description provided for @wordTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a word to see its meaning.'**
+  String get wordTapHint;
+
+  /// No description provided for @strongsNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong\'s {number}'**
+  String strongsNumber(String number);
+
+  /// No description provided for @wordGrammar.
+  ///
+  /// In en, this message translates to:
+  /// **'Grammar'**
+  String get wordGrammar;
+
+  /// No description provided for @wordMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning'**
+  String get wordMeaning;
+
+  /// No description provided for @wordOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Origin'**
+  String get wordOrigin;
+
+  /// No description provided for @wordKjv.
+  ///
+  /// In en, this message translates to:
+  /// **'In the King James Bible'**
+  String get wordKjv;
+
+  /// No description provided for @wordOccurrences.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Occurs once} other{Occurs {count} times}}'**
+  String wordOccurrences(int count);
+
+  /// No description provided for @wordOccurrencesShown.
+  ///
+  /// In en, this message translates to:
+  /// **'First {shown} verses'**
+  String wordOccurrencesShown(int shown);
+
+  /// No description provided for @wordNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no word data for this verse.'**
+  String get wordNoData;
+
+  /// No description provided for @wordLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The word data could not be loaded.'**
+  String get wordLoadError;
 }
 
 class _AppLocalizationsDelegate

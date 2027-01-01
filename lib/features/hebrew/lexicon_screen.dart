@@ -76,7 +76,7 @@ class LexiconScreen extends ConsumerWidget {
   ) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final verses = occurrences.valueOrNull?.verses ?? const [];
+    final verses = occurrences.value?.verses ?? const [];
     Widget labelled(String label, String value) => value.isEmpty
         ? const SizedBox.shrink()
         : Padding(
@@ -130,7 +130,7 @@ class LexiconScreen extends ConsumerWidget {
           );
         }
         if (i == 1) {
-          final count = occurrences.valueOrNull?.count;
+          final count = occurrences.value?.count;
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             child: Semantics(
@@ -159,7 +159,7 @@ class _OccurrenceTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = ref.watch(_hebrewVerseProvider(o)).valueOrNull;
+    final text = ref.watch(_hebrewVerseProvider(o)).value;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(

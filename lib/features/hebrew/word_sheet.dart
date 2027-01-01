@@ -173,7 +173,7 @@ class _WordDetail extends ConsumerWidget {
     final theme = Theme.of(context);
     final strongs = word.strongs;
     final entry = strongs == null ? null : ref.watch(_lexiconProvider(strongs));
-    final lexicon = entry?.valueOrNull;
+    final lexicon = entry?.value;
 
     Widget labelled(String label, String value) => value.isEmpty
         ? const SizedBox.shrink()
@@ -249,7 +249,7 @@ class _Occurrences extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final data = ref.watch(_occurrencesProvider(strongs)).valueOrNull;
+    final data = ref.watch(_occurrencesProvider(strongs)).value;
     if (data == null) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

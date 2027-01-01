@@ -15,6 +15,7 @@ Future<Widget> host(BibleRepository repo) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
   return ProviderScope(
+    retry: noAutomaticRetry,
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       bibleRepositoryProvider.overrideWith((ref) async => repo),

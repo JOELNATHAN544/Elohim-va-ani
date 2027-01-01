@@ -13,7 +13,16 @@ final userDataRepositoryProvider = FutureProvider<UserDataRepository>((
 });
 
 /// Bumped after every change, so the lists below reload.
-final userDataRevisionProvider = StateProvider<int>((ref) => 0);
+class _Revision extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final userDataRevisionProvider = NotifierProvider<_Revision, int>(
+  _Revision.new,
+);
 
 final bookmarksProvider = FutureProvider<List<Bookmark>>((ref) async {
   ref.watch(userDataRevisionProvider);
@@ -106,20 +115,19 @@ final chapterMarksProvider = Provider.family<ChapterMarks, ChapterKey>((
 ) {
   return ChapterMarks(
     bookmarked: {
-      for (final b in ref.watch(bookmarksProvider).valueOrNull ?? <Bookmark>[])
+      for (final b in ref.watch(bookmarksProvider).value ?? <Bookmark>[])
         if (b.book == key.book && b.chapter == key.chapter) b.verse,
     },
     highlights: {
-      for (final h
-          in ref.watch(highlightsProvider).valueOrNull ?? <Highlight>[])
+      for (final h in ref.watch(highlightsProvider).value ?? <Highlight>[])
         if (h.book == key.book && h.chapter == key.chapter) h.verse: h,
     },
     phrases: _groupByVerse(
-      ref.watch(phraseHighlightsProvider).valueOrNull ?? <PhraseHighlight>[],
+      ref.watch(phraseHighlightsProvider).value ?? <PhraseHighlight>[],
       key,
     ),
     notes: {
-      for (final n in ref.watch(notesProvider).valueOrNull ?? <Note>[])
+      for (final n in ref.watch(notesProvider).value ?? <Note>[])
         if (n.book == key.book && n.chapter == key.chapter) n.verse,
     },
   );
@@ -134,7 +142,7 @@ class UserDataActions {
   Future<UserDataRepository> get _repo =>
       _ref.read(userDataRepositoryProvider.future);
 
-  void _changed() => _ref.read(userDataRevisionProvider.notifier).state++;
+  void _changed() => _ref.read(userDataRevisionProvider.notifier).bump();
 
   Future<void> toggleBookmark(VerseRef ref, {required bool on}) async {
     final repo = await _repo;

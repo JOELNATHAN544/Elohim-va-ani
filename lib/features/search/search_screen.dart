@@ -104,8 +104,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         _translation ??
         translationOrFallback(settings.translation, defaultTranslation);
     final translations = [
-      for (final t
-          in ref.watch(translationsProvider).valueOrNull ?? [translation])
+      for (final t in ref.watch(translationsProvider).value ?? [translation])
         if (!hebrewTranslations.contains(t)) t,
     ];
     final isBook =

@@ -87,8 +87,7 @@ class _PhraseSheetState extends ConsumerState<PhraseSheet> {
     final brightness = Theme.of(context).brightness;
     final phrases = [
       for (final p
-          in ref.watch(phraseHighlightsProvider).valueOrNull ??
-              <PhraseHighlight>[])
+          in ref.watch(phraseHighlightsProvider).value ?? <PhraseHighlight>[])
         if (p.ref == _ref && p.translation == _verse.translation) p,
     ];
     final segments = segmentVerse(

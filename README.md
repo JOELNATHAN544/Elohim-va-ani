@@ -36,7 +36,7 @@ Details in [docs/ROADMAP.md](docs/ROADMAP.md). Design: [screens](docs/SCREENS.md
 
 - **Flutter / Dart** (Flutter 3.47 or newer): one codebase for Android and iOS
 - **go_router**: navigation and deep links
-- **Riverpod**: state management (target 3.x; `main` has 2.x until PR #64 or #58 merges)
+- **Riverpod 3**: state management
 - **SQLite (`sqflite`)**: bundled Bible database, fully offline (search index: FTS4, device check is issue #31)
 - No backend yet. Firebase (Auth + Firestore) is planned for accounts and sync in Phase 4
 - No crash reporting or analytics: the app sends nothing anywhere (decision 21)

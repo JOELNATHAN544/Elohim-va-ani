@@ -5,6 +5,12 @@ import 'data/hebrew_repository.dart';
 import 'data/languages.dart';
 import 'settings/settings.dart';
 
+/// Riverpod 3 retries a failed provider on its own, hiding the error for
+/// several seconds. The screens already show the error with a Try again
+/// button, so automatic retries are turned off: pass this to every
+/// `ProviderScope`.
+Duration? noAutomaticRetry(int retryCount, Object error) => null;
+
 /// Translation shown by default. It must have the whole Bible: OEB is not used
 /// because its source has almost no Old Testament text. More translations are
 /// added as data, not code.

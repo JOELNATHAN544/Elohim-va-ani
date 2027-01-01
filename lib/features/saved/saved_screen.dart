@@ -117,7 +117,7 @@ class _Row extends ConsumerWidget {
       ref.chapter,
       ref.verse,
     );
-    final verse = widgetRef.watch(verseTextProvider(ref)).valueOrNull;
+    final verse = widgetRef.watch(verseTextProvider(ref)).value;
     return Dismissible(
       key: ValueKey('${kind.name}-$id'),
       direction: DismissDirection.endToStart,
@@ -221,7 +221,7 @@ class _HighlightsTab extends ConsumerWidget {
     final l10n = context.l10n;
     final brightness = Theme.of(context).brightness;
     final phrases =
-        ref.watch(phraseHighlightsProvider).valueOrNull ?? <PhraseHighlight>[];
+        ref.watch(phraseHighlightsProvider).value ?? <PhraseHighlight>[];
     return AsyncValueView<List<Highlight>>(
       value: ref.watch(highlightsProvider),
       errorMessage: l10n.errorGeneric,
